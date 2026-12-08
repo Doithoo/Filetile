@@ -433,7 +433,10 @@ struct Regression {
         }
         do {
             try fm.createDirectory(at: root, withIntermediateDirectories: false)
-            if CommandLine.arguments.contains("--batch-rename-only") {
+            if CommandLine.arguments.contains("--smart-folders-live") {
+                try await smartFolderTests(root)
+                try await liveSmartFolderTest()
+            } else if CommandLine.arguments.contains("--batch-rename-only") {
                 try await batchRenameTests(root)
             } else if CommandLine.arguments.contains("--localization-only") {
                 try await localizationTests(root)
@@ -492,6 +495,7 @@ struct Regression {
             } else {
                 try await localizationTests(root)
                 try await qualityTests(root)
+                try await smartFolderTests(root)
                 try await syncPreparationTests(root)
                 try renameTests(root)
                 try await batchRenameTests(root)

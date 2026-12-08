@@ -157,7 +157,7 @@ struct SidebarView: View {
 
     private func sectionHeader(_ title: String) -> some View {
         HStack(spacing: 4) {
-            Text(L10n.key(title))
+            Text(title == "Searches" ? L10n.tr("Smart Folders") : L10n.key(title))
                 .font(.system(size: 11.5 * s, weight: .semibold))
             Image(systemName: isCollapsed(title) ? "chevron.right" : "chevron.down")
                 .font(.system(size: 8 * s, weight: .bold))
@@ -173,7 +173,7 @@ struct SidebarView: View {
             watchDragEnd()
             return NSItemProvider(object: title as NSString)
         } preview: {
-            dragCard(L10n.key(title))
+            dragCard(title == "Searches" ? L10n.tr("Smart Folders") : L10n.key(title))
         }
     }
 
@@ -278,17 +278,17 @@ struct SidebarView: View {
                         .font(.system(size: 12.5 * s))
                         .foregroundStyle(Color.filetile)
                         .frame(width: 20 * s)
-                    Text(L10n.tr("New Saved Search…")).font(.system(size: 13 * s))
+                    Text(L10n.tr("New Smart Folder…")).font(.system(size: 13 * s))
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5 * s)
                 .contentShape(Rectangle())
-                .onTapGesture { app.savedSearchDialog = SavedSearch(folder: app.active.currentURL.path) }
+                .onTapGesture { app.savedSearchDialog = SavedSearch.draft(in: app.active) }
                 ForEach(store.items) { search in
                     let on = app.active.savedSearchID == search.id
                     HStack(spacing: 8 * s) {
-                        Image(systemName: "magnifyingglass")
+                        Image(systemName: "folder.badge.gearshape")
                             .font(.system(size: 12.5 * s))
                             .foregroundStyle(Color.filetile)
                             .frame(width: 20 * s)
@@ -303,17 +303,11 @@ struct SidebarView: View {
                     .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.primary.opacity(0.09) : Color.clear))
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        if on {
-                            app.active.clearTag()
-                            app.active.load()
-                        } else {
-                            app.active.showSaved(search)
-                        }
+                        app.active.showSaved(search)
                     }
                     .contextMenu {
-                        Button(L10n.tr("Edit…")) { app.savedSearchDialog = search }
-                        Button(L10n.tr("Remove from Sidebar")) {
-                            if on { app.active.clearTag(); app.active.load() }
+                        Button(L10n.tr("Edit Smart Folder")) { app.savedSearchDialog = search }
+                        Button(L10n.tr("Remove Smart Folder")) {
                             store.remove(search.id)
                         }
                     }

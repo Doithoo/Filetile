@@ -48,7 +48,7 @@ final class PaneGroup: Identifiable {
     var current: PaneModel { tabs[min(selected, tabs.count - 1)] }
 
     func newTab() {
-        tabs.append(PaneModel(url: current.currentURL))
+        tabs.append(current.savedSearchID == nil ? PaneModel(url: current.currentURL) : PaneSnapshot(current).makePane())
         selected = tabs.count - 1
     }
 
@@ -181,6 +181,12 @@ final class AppModel {
             if !errors.isEmpty {
                 alert = L10n.tr("Some items could not be checked or updated:") + "\n" + errors.prefix(3).joined(separator: "\n")
             }
+        }
+    }
+
+    static func smartFolderChanged(_ id: UUID, rule: SavedSearch?) {
+        for model in liveModels.allObjects {
+            for tab in model.groups.flatMap(\.tabs) where tab.savedSearchID == id { tab.smartFolderChanged(rule) }
         }
     }
 
@@ -853,7 +859,7 @@ final class AppModel {
         guard volume.path != "/" else { return }
         let root = FileOperationSafety.RelativeRoot(volume)
         for group in groups {
-            for tab in group.tabs where root.relative(tab.currentURL) != nil {
+            for tab in group.tabs where tab.savedSearchID == nil && root.relative(tab.currentURL) != nil {
                 tab.navigate(to: FileManager.default.homeDirectoryForCurrentUser)
             }
         }

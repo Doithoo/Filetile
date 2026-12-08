@@ -975,3 +975,17 @@
 "Remove “{0}” from files and folders and from Filetile? Files and other tags are kept. Items on offline or unindexed disks are updated when Filetile finds them." = "Remove “{0}” from files and folders and from Filetile? Files and other tags are kept. Items on offline or unindexed disks are updated when Filetile finds them.";
 "Some items could not be checked or updated:" = "Some items could not be checked or updated:";
 "Spotlight could not finish searching for tagged items." = "Spotlight could not finish searching for tagged items.";
+"Smart Folders" = "Smart Folders";
+"Smart Folder" = "Smart Folder";
+"New Smart Folder…" = "New Smart Folder…";
+"New Smart Folder" = "New Smart Folder";
+"Edit Smart Folder" = "Edit Smart Folder";
+"Remove Smart Folder" = "Remove Smart Folder";
+"Save as Smart Folder…" = "Save as Smart Folder…";
+"“{0}” is not connected." = "“{0}” is not connected.";
+"The search folder is missing or cannot be read." = "The search folder is missing or cannot be read.";
+"Spotlight could not start this search." = "Spotlight could not start this search.";
+"No matching items" = "No matching items";
+"Results come from locations indexed by Spotlight." = "Results come from locations indexed by Spotlight.";
+"Enter a valid size range in MB." = "Enter a valid size range in MB.";
+"Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file." = "Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.";

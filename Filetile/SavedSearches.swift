@@ -12,7 +12,7 @@ nonisolated enum SearchGroup {
                                      "ppt", "pptx", "key", "md"]
 
     static func extensionClauses(_ list: [String]) -> String {
-        list.map { "kMDItemFSName == \"*.\($0)\"c" }.joined(separator: " || ")
+        list.map { "kMDItemFSName == \"*.\(SavedSearch.literal($0))\"c" }.joined(separator: " || ")
     }
 
     static func clause(_ key: String) -> String? {
@@ -43,32 +43,49 @@ nonisolated struct SavedSearch: Codable, Identifiable, Hashable {
     /// Tag name; empty means any.
     var tag = ""
 
+    // Optional fields keep previously saved rules (including their type/extension union) intact.
+    var recursive: Bool?
+    var minBytes: Int64?
+    var maxBytes: Int64?
+    var intersectExtensions: Bool?
+    var excludeHidden: Bool?
+
     var extensionList: [String] {
-        extensions.split(whereSeparator: { ", ;".contains($0) })
+        extensions.split(whereSeparator: { ", ;，".contains($0) })
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ". ")).lowercased() }
             .filter { !$0.isEmpty }
     }
 
     var isEmpty: Bool {
         nameContains.trimmingCharacters(in: .whitespaces).isEmpty && groups.isEmpty && extensionList.isEmpty
-            && days == 0 && tag.isEmpty
+            && days == 0 && tag.isEmpty && minBytes == nil && maxBytes == nil
     }
 
     static func escape(_ text: String) -> String {
         text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     }
 
+    static func literal(_ text: String) -> String {
+        escape(text).replacingOccurrences(of: "*", with: "\\*").replacingOccurrences(of: "?", with: "\\?")
+    }
+
     /// Spotlight query text. `tagAliases` are the names the chosen tag can have on disk.
     func query(tagAliases: [String]) -> String {
         var parts: [String] = []
         let n = nameContains.trimmingCharacters(in: .whitespaces)
-        if !n.isEmpty { parts.append("kMDItemFSName == \"*\(Self.escape(n))*\"cd") }
+        if !n.isEmpty { parts.append("kMDItemFSName == \"*\(Self.literal(n))*\"cd") }
         var kinds = groups.compactMap { SearchGroup.clause($0) }
-        if !extensionList.isEmpty { kinds.append(SearchGroup.extensionClauses(extensionList)) }
+        if !extensionList.isEmpty {
+            let clause = SearchGroup.extensionClauses(extensionList)
+            if intersectExtensions == true { parts.append("(" + clause + ")") } else { kinds.append(clause) }
+        }
+        if let minBytes { parts.append("kMDItemFSSize >= \(minBytes)") }
+        if let maxBytes { parts.append("kMDItemFSSize <= \(maxBytes)") }
+        if minBytes != nil || maxBytes != nil { parts.append("kMDItemContentType != \"public.folder\"") }
         if !kinds.isEmpty { parts.append("(" + kinds.joined(separator: " || ") + ")") }
         if days > 0 { parts.append("kMDItemFSContentChangeDate >= $time.today(-\(days))") }
         if !tagAliases.isEmpty {
-            parts.append("(" + tagAliases.map { "kMDItemUserTags == \"\(Self.escape($0))\"c" }.joined(separator: " || ") + ")")
+            parts.append("(" + tagAliases.map { "kMDItemUserTags == \"\(Self.literal($0))\"c" }.joined(separator: " || ") + ")")
         }
         return parts.map { "(\($0))" }.joined(separator: " && ")
     }
@@ -82,11 +99,30 @@ nonisolated struct SavedSearch: Codable, Identifiable, Hashable {
         bits.append(contentsOf: extensionList)
         if days > 0 { bits.append(days == 365 ? L10n.tr("1 year") : L10n.tr("\(days) days")) }
         if !tag.isEmpty { bits.append(tag) }
-        return bits.isEmpty ? L10n.tr("Saved Search") : bits.joined(separator: ", ")
+        return bits.isEmpty ? L10n.tr("Smart Folder") : bits.joined(separator: ", ")
     }
 }
 
 extension SavedSearch {
+    @MainActor static func draft(in pane: PaneModel, importingFilters: Bool = false) -> SavedSearch {
+        let scope = pane.savedSearchID.flatMap { SavedSearchStore.shared.item($0)?.folder }
+            ?? (pane.currentURL.isFileURL && !pane.combinedTrash ? pane.currentURL.path : "")
+        var rule = SavedSearch(folder: scope)
+        rule.intersectExtensions = true
+        if importingFilters {
+            let criteria = pane.criteria
+            rule.nameContains = pane.filter
+            rule.extensions = criteria.extensions
+            rule.groups = criteria.kind.isEmpty ? [] : [criteria.kind]
+            rule.days = criteria.days
+            rule.minBytes = criteria.minBytes
+            rule.maxBytes = criteria.maxBytes
+            rule.recursive = pane.searchSubfolders
+            rule.excludeHidden = !pane.showHidden
+        }
+        return rule
+    }
+
     @MainActor func makeQuery() -> String {
         query(tagAliases: tag.isEmpty ? [] : TagStore.shared.aliases(of: tag))
     }
@@ -188,11 +224,13 @@ final class SavedSearchStore {
     func save(_ search: SavedSearch) {
         if let i = items.firstIndex(where: { $0.id == search.id }) { items[i] = search } else { items.append(search) }
         persist()
+        AppModel.smartFolderChanged(search.id, rule: search)
     }
 
     func remove(_ id: UUID) {
         items.removeAll { $0.id == id }
         persist()
+        AppModel.smartFolderChanged(id, rule: nil)
     }
 
     private func persist() {
@@ -277,16 +315,29 @@ struct SavedSearchSheet: View {
     @AppStorage("textSize") private var textSize = 1
     @State private var draft: SavedSearch
     @State private var count = ""
+    @State private var minimum: String
+    @State private var maximum: String
+
+    private static func megabytes(_ bytes: Int64?) -> String { bytes.map { String(Double($0) / 1_000_000) } ?? "" }
+
+    private var validSizes: Bool {
+        do {
+            let lo = try SearchCriteria.bytes(fromMB: minimum), hi = try SearchCriteria.bytes(fromMB: maximum)
+            if let lo, let hi { return lo <= hi }
+            return true
+        } catch { return false }
+    }
 
     init(app: AppModel, initial: SavedSearch) {
         self.app = app
         _draft = State(initialValue: initial)
+        _minimum = State(initialValue: Self.megabytes(initial.minBytes))
+        _maximum = State(initialValue: Self.megabytes(initial.maxBytes))
     }
 
     private var s: CGFloat { UIScale.value(textSize) }
     private static let dayValues = [0, 7, 30, 365]
     private var isEditing: Bool { SavedSearchStore.shared.item(draft.id) != nil }
-    private var liveQuery: String { draft.isEmpty ? "" : draft.makeQuery() }
 
     private var folderChoices: [FolderChoice] {
         var out = [FolderChoice(title: L10n.tr("This Mac"), path: "")]
@@ -315,18 +366,29 @@ struct SavedSearchSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(isEditing ? L10n.tr("Edit Saved Search") : L10n.tr("New Saved Search")).font(.system(size: 22 * s))
+            Text(isEditing ? L10n.tr("Edit Smart Folder") : L10n.tr("New Smart Folder")).font(.system(size: 22 * s))
 
             row(L10n.tr("Name")) {
                 TextField(draft.suggestedName, text: $draft.name).textFieldStyle(PathsTextFieldStyle(scale: s))
             }
             row(L10n.tr("Search in")) {
-                Picker("", selection: $draft.folder) {
-                    ForEach(folderChoices, id: \.self) { Text($0.title).tag($0.path) }
+                HStack {
+                    Picker("", selection: $draft.folder) {
+                        ForEach(folderChoices, id: \.self) { Text($0.title).tag($0.path) }
+                    }
+                    .labelsHidden().pickerStyle(.menu)
+                    Button(L10n.tr("Choose Folder…")) {
+                        let panel = NSOpenPanel()
+                        panel.canChooseDirectories = true
+                        panel.canChooseFiles = false
+                        if panel.runModal() == .OK, let url = panel.url { draft.folder = url.standardizedFileURL.path }
+                    }
                 }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .fixedSize()
+            }
+            if !draft.folder.isEmpty {
+                row(L10n.tr("Scope")) {
+                    Toggle(L10n.tr("Include subfolders"), isOn: Binding(get: { draft.recursive != false }, set: { draft.recursive = $0 }))
+                }
             }
             row(L10n.tr("Name contains")) {
                 TextField("", text: $draft.nameContains).textFieldStyle(PathsTextFieldStyle(scale: s))
@@ -340,6 +402,14 @@ struct SavedSearchSheet: View {
             }
             row(L10n.tr("Extensions")) {
                 TextField(L10n.tr("psd, ai, svg"), text: $draft.extensions).textFieldStyle(PathsTextFieldStyle(scale: s))
+            }
+            row(L10n.tr("Size")) {
+                HStack {
+                    TextField(L10n.tr("At least (MB)"), text: $minimum)
+                    TextField(L10n.tr("At most (MB)"), text: $maximum)
+                }
+                .onChange(of: minimum) { _, text in draft.minBytes = try? SearchCriteria.bytes(fromMB: text) }
+                .onChange(of: maximum) { _, text in draft.maxBytes = try? SearchCriteria.bytes(fromMB: text) }
             }
             row(L10n.tr("Modified")) {
                 SegmentedChoice(options: [L10n.tr("Any"), L10n.tr("7 days"), L10n.tr("30 days"), L10n.tr("1 year")],
@@ -358,7 +428,7 @@ struct SavedSearchSheet: View {
                 .fixedSize()
             }
 
-            Text(draft.isEmpty ? L10n.tr("Set at least one condition.") : count)
+            Text(!validSizes ? L10n.tr("Enter a valid size range in MB.") : draft.isEmpty ? L10n.tr("Set at least one condition.") : count)
                 .font(.system(size: 12 * s)).foregroundStyle(.secondary)
                 .padding(.leading, 122 * s)
 
@@ -371,26 +441,34 @@ struct SavedSearchSheet: View {
                     var result = draft
                     let typed = result.name.trimmingCharacters(in: .whitespaces)
                     result.name = typed.isEmpty ? result.suggestedName : typed
+                    let openAfterSaving = !isEditing
                     SavedSearchStore.shared.save(result)
-                    app.active.showSaved(result)
+                    if openAfterSaving { app.active.showSaved(result) }
                     dismiss()
                 }
                 .buttonStyle(PathsButtonStyle(scale: s, prominent: true))
                 .keyboardShortcut(.defaultAction)
-                .disabled(draft.isEmpty || (!draft.folder.isEmpty && VaultLibrary.shared.owner(of: URL(fileURLWithPath: draft.folder)) != nil))
+                .disabled(!validSizes || draft.isEmpty || (!draft.folder.isEmpty && VaultLibrary.shared.owner(of: URL(fileURLWithPath: draft.folder)) != nil))
             }
         }
         .font(.system(size: 13 * s))
         .padding(28)
         .frame(width: 560 * s)
-        .task(id: liveQuery + "|" + draft.folder) {
+        .task(id: draft) {
             guard !draft.isEmpty else { count = ""; return }
             count = L10n.tr("Searching…")
             try? await Task.sleep(for: .milliseconds(450))
             if Task.isCancelled { return }
-            let urls = await SpotlightSearch.run(liveQuery, onlyIn: draft.folder)
-            if Task.isCancelled { return }
-            count = urls.count >= 3000 ? L10n.tr("3000+ items found now") : (urls.count == 1 ? L10n.tr("1 item found now") : L10n.tr("\(urls.count) items found now"))
+            let query = SmartFolderQuery()
+            defer { query.stop() }
+            do {
+                for await result in try query.start(draft) {
+                    if Task.isCancelled { return }
+                    let n = result.paths.count
+                    count = result.truncated ? L10n.tr("3000+ items found now") : (n == 1 ? L10n.tr("1 item found now") : L10n.tr("\(n) items found now"))
+                    break
+                }
+            } catch { if !Task.isCancelled { count = error.localizedDescription } }
         }
     }
 }

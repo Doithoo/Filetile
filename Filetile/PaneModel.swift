@@ -81,12 +81,14 @@ final class PaneModel: Identifiable {
     /// Name of the tag whose files are shown (a Spotlight search over the whole Mac), nil in a normal folder.
     private(set) var tagFilter: String? { didSet { invalidateRows() } }
     /// Set when the list shows a saved search (tagFilter then holds its name).
-    var savedSearchID: UUID?
+    private(set) var savedSearchID: UUID?
+    private(set) var smartFolderIssue: String?
+    private(set) var smartFolderTruncated = false
     var tagResults: [FileItem] = [] { didSet { invalidateRows() } }
     var tagSearching = false
     @ObservationIgnored private var tagTask: Task<Void, Never>?
     var title: String {
-        if let vault = VaultLibrary.shared.owner(of: currentURL), (VaultLibrary.shared.mounted[vault.id] ?? []).contains(where: { $0.path == currentURL.path }) { return vault.name }
+        if savedSearchID == nil, let vault = VaultLibrary.shared.owner(of: currentURL), (VaultLibrary.shared.mounted[vault.id] ?? []).contains(where: { $0.path == currentURL.path }) { return vault.name }
         return tagFilter ?? (isAllTags ? L10n.tr("All Tags") : isRecents ? L10n.tr("Recents") : TrashLocation.isRoot(currentURL) ? L10n.tr("Trash") : CloudLocation.title(for: currentURL))
     }
     @ObservationIgnored private var searchTask: Task<Void, Never>?
@@ -105,17 +107,18 @@ final class PaneModel: Identifiable {
 
     private struct Location {
         let url: URL
+        let savedID: UUID?
         let catalogTag: String?
     }
     private var location: Location {
-        Location(url: currentURL, catalogTag: currentURL == Self.allTagsURL && savedSearchID == nil ? tagFilter : nil)
+        Location(url: currentURL, savedID: savedSearchID, catalogTag: currentURL == Self.allTagsURL && savedSearchID == nil ? tagFilter : nil)
     }
     private var backStack: [Location] = []
     private var forwardStack: [Location] = []
 
     var canGoBack: Bool { !backStack.isEmpty }
     var canGoForward: Bool { !forwardStack.isEmpty }
-    var canGoUp: Bool { currentURL.isFileURL && currentURL.path != "/" }
+    var canGoUp: Bool { savedSearchID == nil && currentURL.isFileURL && currentURL.path != "/" }
 
     // Views must observe row changes even on a cache hit. Selection is independent.
     private var rowRevision = 0
@@ -410,7 +413,7 @@ final class PaneModel: Identifiable {
         let old = location
         guard target != currentURL || tagFilter != nil else { return }
         clearTag()
-        if target == currentURL && old.catalogTag == nil { load(); return }
+        if target == currentURL && old.savedID == nil && old.catalogTag == nil { load(); return }
         backStack.append(old)
         forwardStack.removeAll()
         currentURL = target
@@ -427,7 +430,6 @@ final class PaneModel: Identifiable {
         guard let parent = targets.first?.deletingLastPathComponent(),
               targets.allSatisfy({ $0.deletingLastPathComponent().path == parent.path }) else { return }
         clearSearch()
-        clearTag()
         let revealHidden = !showHidden && targets.contains { $0.lastPathComponent.hasPrefix(".") }
         let sameFolder = currentURL.path == parent.path
         if revealHidden { showHidden = true }
@@ -479,7 +481,8 @@ final class PaneModel: Identifiable {
         currentURL = destination.url
         clearSearch()
         load()
-        if let name = destination.catalogTag { beginTag(name) }
+        if let id = destination.savedID, let rule = SavedSearchStore.shared.item(id) { showSaved(rule, remember: false) }
+        else if let name = destination.catalogTag { beginTag(name) }
     }
 
     func goUp() {
@@ -530,7 +533,7 @@ final class PaneModel: Identifiable {
     /// Re-reads the folder (and the tag view) after a change made in the app, keeping the selection.
     func reloadKeepingSelection() {
         reload(keepSelection: true)
-        if tagFilter != nil { startTagQuery() }
+        if tagFilter != nil && (savedSearchID == nil || smartFolderIssue != nil) { startTagQuery() }
         if searchActive { restartSearch() }
     }
 
@@ -589,6 +592,8 @@ final class PaneModel: Identifiable {
         loading = false
         expansionErrors.removeAll()
         errorMessage = nil
+        smartFolderIssue = nil
+        smartFolderTruncated = false
         if entering {
             if tagFilter == nil { directoryTree = (expanded, children) }
             expanded = []
@@ -600,7 +605,10 @@ final class PaneModel: Identifiable {
         }
     }
 
-    func showSaved(_ search: SavedSearch) {
+    func showSaved(_ search: SavedSearch, remember: Bool = true) {
+        guard savedSearchID != search.id else { return }
+        if remember { backStack.append(location); forwardStack.removeAll() }
+        stopWatching()
         switchQueryTree(entering: true)
         savedSearchID = search.id
         tagFilter = search.name
@@ -612,7 +620,7 @@ final class PaneModel: Identifiable {
     }
 
     func showTag(_ name: String) {
-        if currentURL == Self.allTagsURL, tagFilter != name {
+        if savedSearchID != nil || (currentURL == Self.allTagsURL && tagFilter != name) {
             backStack.append(location)
             forwardStack.removeAll()
         }
@@ -649,13 +657,14 @@ final class PaneModel: Identifiable {
         tagTask?.cancel()
         guard let name = tagFilter else { return }
         tagSearching = true
-        let saved = savedSearchID.flatMap { SavedSearchStore.shared.item($0) }
-        let query = saved.map { $0.makeQuery() }
-        let folder = saved?.folder ?? ""
-        let scanRoot = saved == nil ? tagScanRoot : nil
+        if let id = savedSearchID {
+            guard let rule = SavedSearchStore.shared.item(id) else { clearTag(); return }
+            runSmartFolder(rule)
+            return
+        }
+        let scanRoot = tagScanRoot
         tagTask = Task { [weak self] in
-            var urls: [URL]
-            if let query { urls = await SpotlightSearch.run(query, onlyIn: folder) } else { urls = await TagQuery.run(name) }
+            var urls = await TagQuery.run(name)
             guard let self, !Task.isCancelled, self.tagFilter == name else { return }
             self.showTagResults(urls, finished: scanRoot == nil)
             guard let scanRoot else { return }
@@ -664,6 +673,57 @@ final class PaneModel: Identifiable {
             let known = Set(urls)
             urls += extra.filter { !known.contains($0) }
             self.showTagResults(urls, finished: true)
+        }
+    }
+
+    func refreshSmartFolder() {
+        guard isVisible, savedSearchID != nil else { return }
+        startTagQuery()
+    }
+
+    func smartFolderChanged(_ rule: SavedSearch?) {
+        guard let rule else {
+            clearTag()
+            if isVisible { load() }
+            return
+        }
+        tagFilter = rule.name
+        refreshSmartFolder()
+    }
+
+    private func runSmartFolder(_ rule: SavedSearch) {
+        guard isVisible else { tagSearching = false; return }
+        smartFolderIssue = nil
+        tagTask = Task { [weak self] in
+            let query = SmartFolderQuery()
+            defer { query.stop() }
+            do {
+                for await batch in try query.start(rule) {
+                    guard !Task.isCancelled else { return }
+                    let worker = Task.detached(priority: .utility) {
+                        var rows: [FileItem] = []
+                        for path in batch.paths {
+                            try Task.checkCancellation()
+                            rows.append(Self.withParentFolder(FileItem(url: URL(fileURLWithPath: path))))
+                        }
+                        return rows
+                    }
+                    let rows = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+                    guard let self, !Task.isCancelled, self.savedSearchID == rule.id else { return }
+                    self.tagResults = rows
+                    self.selection.formIntersection(rows.map(\.url))
+                    self.smartFolderTruncated = batch.truncated
+                    self.tagSearching = false
+                    self.observeTags(rows)
+                }
+            } catch {
+                guard let self, !Task.isCancelled, self.savedSearchID == rule.id else { return }
+                self.tagResults = []
+                self.selection.removeAll()
+                self.smartFolderIssue = error.localizedDescription
+                self.smartFolderTruncated = false
+                self.tagSearching = false
+            }
         }
     }
 
@@ -687,6 +747,7 @@ final class PaneModel: Identifiable {
     }
 
     private func reload(keepSelection: Bool) {
+        if savedSearchID != nil { return }
         startWatching()
         needsDirectoryRefresh = false
         cancelExpandAll()

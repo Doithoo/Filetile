@@ -34,7 +34,7 @@ A window supports up to 16 panes. Tabs, folder locations and split proportions r
 | Preview | Built-in previews cover folders, ZIP listings, common text and source files, Markdown, JSON and property lists. Images, PDFs and other supported media use macOS Quick Look. A ZIP preview lists entries without extracting them. |
 | Compress and extract | Choose **Compress To → ZIP, 7z, TAR.GZ, TAR.XZ or TAR** to create one archive beside the selected items, including rows inside an expanded folder. If items come from different folders, choose where to save it. Choose **Extract → Extract Here** to unpack directly beside each archive, or **Extract to Folder…** to pick one destination. Internal folders are preserved; colliding items receive a numbered name. Extract these formats, bzip2-compressed TARs and individual gzip or bzip2 files. For other encrypted formats, RAR or split archives, use **Open With** to choose a compatible installed app, or **Other…** to select one manually. |
 
-For more tools, including duplicate detection, saved searches and image conversion, open **Help → Filetile Help**. The guide and keyboard shortcut reference work offline.
+For more tools, including duplicate detection, Smart Folders and image conversion, open **Help → Filetile Help**. The guide and keyboard shortcut reference work offline.
 
 ## First launch and folder access
 
@@ -43,3 +43,7 @@ For more tools, including duplicate detection, saved searches and image conversi
 **Trash or a protected folder won’t open.** In **Filetile → Settings → Folder Access**, use **Reveal Current App** to identify the installed copy. If the location requires Full Disk Access, add that copy in **System Settings → Privacy & Security → Full Disk Access**, then quit and reopen Filetile. macOS controls these permissions.
 
 File operations run locally. Update checks contact GitHub; the updater does not upload file contents or send a system profile. **Help → Report an Issue…** opens an editable GitHub draft with app and macOS versions. Nothing is submitted until you send it.
+
+## Smart Folders
+
+Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.

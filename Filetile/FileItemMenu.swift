@@ -45,6 +45,9 @@ struct FileItemMenu: View {
         }
         FileMenuCommand.touch.button { app.activate(pane); app.touch(targets) }
         FileMenuCommand.copyPath.button { app.copyPath(targets) }
+        if (pane.savedSearchID != nil || pane.isRecents || pane.tagFilter != nil || pane.searchActive), targets.count == 1 {
+            FileMenuCommand.showFolder.button { app.activate(pane); pane.navigateSelecting(item.url) }
+        }
         FileMenuCommand.finder.button { NSWorkspace.shared.activateFileViewerSelecting(Array(targets)) }
         FileMenuCommand.terminal.button { app.openTerminal(for: targets) }
         let folders = targets.count == 1 ? (item.isDirectory ? targets : []) : pane.folders(in: targets)

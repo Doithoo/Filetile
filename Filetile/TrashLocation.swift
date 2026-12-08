@@ -83,8 +83,8 @@ extension AppModel {
     func openTrash(at url: URL = TrashLocation.home) {
         showGoToFolder = false
         showSearchPopup = false
-        active.clearSearch(); active.clearTag()
-        if active.currentURL.standardizedFileURL == url.standardizedFileURL { active.load() }
+        active.clearSearch()
+        if active.tagFilter == nil && active.currentURL.standardizedFileURL == url.standardizedFileURL { active.load() }
         else { active.navigate(to: url) }
     }
 }

@@ -862,9 +862,7 @@ struct FileTableView: NSViewRepresentable {
                 menu.addItem(.separator())
                 menu.addItem(item(.showFolder) { [weak self] in
                     guard let pane = self?.parent.pane else { return }
-                    pane.filter = ""
-                    pane.navigate(to: url.deletingLastPathComponent())
-                    pane.selection = [url]
+                    pane.navigateSelecting(url)
                 })
             }
             menu.addItem(.separator())

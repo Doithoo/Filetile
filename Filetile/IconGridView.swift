@@ -28,6 +28,10 @@ struct IconGridView: View {
                             .foregroundStyle(selected ? Color.white : Color.primary)
                             .padding(.horizontal, 4)
                             .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Color.filetile : Color.clear))
+                        if pane.savedSearchID != nil {
+                            Text(item.folder).font(.caption2).foregroundStyle(.secondary)
+                                .lineLimit(1).truncationMode(.middle).help(item.folder)
+                        }
                     }
                     .padding(6)
                     .frame(maxWidth: .infinity)

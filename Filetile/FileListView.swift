@@ -28,7 +28,7 @@ struct FileListView: View {
             BreadcrumbBar(pane: pane, app: app)
                 .zIndex(1)
             Divider()
-            if TrashLocation.contains(pane.currentURL) {
+            if pane.savedSearchID == nil && TrashLocation.contains(pane.currentURL) {
                 HStack(spacing: 8) {
                     if let job = app.trashDeletionJob {
                         ProgressView(value: job.fraction).frame(width: 50)
@@ -60,6 +60,12 @@ struct FileListView: View {
                         .lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 4)
                     Text(!pane.currentURL.isFileURL ? pane.title : pane.searchSubfolders ? L10n.tr("Subfolders") : L10n.tr("This folder")).foregroundStyle(.secondary)
+                    if pane.currentURL.isFileURL && !pane.combinedTrash && VaultLibrary.shared.owner(of: pane.currentURL) == nil {
+                        Button(L10n.tr("Save as Smart Folder…")) {
+                            app.activate(pane)
+                            app.savedSearchDialog = SavedSearch.draft(in: pane, importingFilters: true)
+                        }
+                    }
                     Button(L10n.tr("Edit…")) { app.activate(pane); app.activateSearch() }
                     Button(L10n.tr("Clear")) { pane.clearSearch() }
                 }
@@ -68,7 +74,18 @@ struct FileListView: View {
             }
             table
                 .overlay {
-                    if pane.isRecents && !pane.loading && pane.items.isEmpty {
+                    if pane.savedSearchID != nil && pane.tagResults.isEmpty {
+                        if let issue = pane.smartFolderIssue {
+                            ContentUnavailableView {
+                                Label(issue, systemImage: "exclamationmark.circle")
+                            } description: { EmptyView() } actions: { Button(L10n.tr("Retry")) { pane.refreshSmartFolder() } }
+                        } else if pane.tagSearching {
+                            ProgressView(L10n.tr("Searching…"))
+                        } else {
+                            ContentUnavailableView(L10n.tr("No matching items"), systemImage: "folder.badge.gearshape",
+                                description: Text(L10n.tr("Results come from locations indexed by Spotlight.")))
+                        }
+                    } else if pane.isRecents && !pane.loading && pane.items.isEmpty {
                         ContentUnavailableView(L10n.tr("Recents"), systemImage: "clock", description: Text(L10n.tr("Files and folders you open in Filetile appear here.")))
                     } else if pane.tagFilter == nil && pane.loading && pane.items.isEmpty {
                         ProgressView(L10n.tr("Loading folder…"))
@@ -117,10 +134,15 @@ struct FileListView: View {
             if pane.isRecents { pane.refreshVisibleDirectory() }
         }
         .onDisappear { pane.setVisible(false, owner: visibilityOwner) }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            if let id = pane.savedSearchID, let rule = SavedSearchStore.shared.item(id), rule.days > 0 { pane.refreshSmartFolder() }
+        }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in
+            pane.refreshSmartFolder()
             if pane.combinedTrash || pane.isRecents { pane.refreshVisibleDirectory() }
         }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in
+            pane.refreshSmartFolder()
             if pane.combinedTrash || pane.isRecents { pane.refreshVisibleDirectory() }
         }
     }
@@ -175,7 +197,7 @@ struct FileListView: View {
         if let tag = pane.tagFilter {
             let n = pane.filter.isEmpty ? pane.tagResults.count : pane.sortedItems.count
             let count = n == 1 ? L10n.tr("1 item") : L10n.tr("\(n) items")
-            return (pane.tagSearching ? L10n.tr("Searching, ") : "") + (pane.savedSearchID != nil ? L10n.tr("\(count) in \(tag)") : L10n.tr("\(count) tagged \(tag)"))
+            return (pane.tagSearching ? L10n.tr("Searching, ") : "") + (pane.savedSearchID != nil ? L10n.tr("\(count) in \(tag)") : L10n.tr("\(count) tagged \(tag)")) + (pane.smartFolderTruncated ? L10n.tr(" · Limit reached; narrow your search") : "")
         }
         if pane.searchActive {
             let n = pane.searchResults.count

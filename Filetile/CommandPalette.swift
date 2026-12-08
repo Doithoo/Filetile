@@ -25,7 +25,7 @@ struct AppCommand: Identifiable {
                 app.archiveFolder = folder
             }
         },
-        AppCommand(id: "savedSearch", title: L10n.tr("New Saved Search…")) { $0.savedSearchDialog = SavedSearch(folder: $0.active.currentURL.path) },
+        AppCommand(id: "savedSearch", title: L10n.tr("New Smart Folder…")) { $0.savedSearchDialog = SavedSearch.draft(in: $0.active) },
         AppCommand(id: "rename", title: L10n.tr("Rename…"), keys: "F2", isEnabled: hasSelection) { $0.beginRename($0.active.selection) },
         AppCommand(id: "duplicate", title: L10n.tr("Duplicate"), keys: "⌘ D", isEnabled: hasSelection) { $0.duplicate($0.active.selection) },
         AppCommand(id: "copyTo", title: L10n.tr("Copy to…"), isEnabled: hasSelection) { $0.chooseFolderAndTransfer($0.active.selection, move: false) },

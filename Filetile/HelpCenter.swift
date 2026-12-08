@@ -86,6 +86,8 @@ enum HelpContent {
     static let topics: [HelpTopic] = [
         HelpTopic(title: L10n.tr("Browse and find files"), symbol: "folder",
                   text: L10n.tr("Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. The Go To toolbar button opens a folder browser; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.")),
+        HelpTopic(title: L10n.tr("Smart Folders"), symbol: "folder.badge.gearshape",
+                  text: L10n.tr("Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.")),
         HelpTopic(title: L10n.tr("Windows, tabs and panes"), symbol: "rectangle.split.2x1",
                   text: L10n.tr("Choose File → New Window for an independent workspace. Use + in a pane’s tab bar for a new tab. Right-click empty space to split horizontally (top/bottom) or vertically (left/right). Drag a divider to resize; double-click it to balance. Drag the dotted tab-bar grip to move a whole pane: drop in another pane’s center to swap, or at an edge to place it there. Closing the last tab closes its pane; closing the last pane closes the window.")),
         HelpTopic(title: L10n.tr("Expand folders in place"), symbol: "chevron.down.2",

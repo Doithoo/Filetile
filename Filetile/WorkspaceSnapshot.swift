@@ -13,6 +13,7 @@ struct WorkspaceSnapshot: Codable {
 struct PaneSnapshot: Codable {
     var recents: Bool?
     var allTags: Bool?
+    var savedID: UUID?
     var catalogTag: String?
     var columnLayouts: [String: ListColumnLayout]?
     let path: String
@@ -25,6 +26,7 @@ struct PaneSnapshot: Codable {
     init(_ pane: PaneModel) {
         recents = pane.currentURL == PaneModel.recentsURL ? true : nil
         allTags = pane.currentURL == PaneModel.allTagsURL ? true : nil
+        savedID = pane.savedSearchID
         catalogTag = allTags == true && pane.savedSearchID == nil ? pane.tagFilter : nil
         path = !pane.currentURL.isFileURL || VaultLibrary.shared.owner(of: pane.currentURL) != nil ? FileManager.default.homeDirectoryForCurrentUser.path : pane.currentURL.path
         columnLayouts = pane.columnLayouts.isEmpty ? nil : pane.columnLayouts
@@ -54,7 +56,8 @@ struct PaneSnapshot: Codable {
         case "tags": pane.sortOrder = [KeyPathComparator(\FileItem.tagsText, order: order)]
         default: pane.sortOrder = [KeyPathComparator(\FileItem.name, comparator: .localizedStandard, order: order)]
         }
-        if allTags == true, let catalogTag { pane.showTag(catalogTag) }
+        if let savedID, let rule = SavedSearchStore.shared.item(savedID) { pane.showSaved(rule, remember: false) }
+        else if allTags == true, let catalogTag { pane.showTag(catalogTag) }
         return pane
     }
 }

@@ -91,7 +91,7 @@ import Observation
             guard app.active === pane, app.groups.contains(where: { $0.tabs.contains(where: { $0 === pane }) }) else { return }
             switch result {
             case .success(let destination):
-                pane.clearSearch(); pane.clearTag()
+                pane.clearSearch()
                 if destination.directory { pane.navigate(to: destination.url) }
                 else { pane.navigateSelecting(destination.url) }
                 completion()

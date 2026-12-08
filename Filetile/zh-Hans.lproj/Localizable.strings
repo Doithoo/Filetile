@@ -975,3 +975,17 @@
 "Remove “{0}” from files and folders and from Filetile? Files and other tags are kept. Items on offline or unindexed disks are updated when Filetile finds them." = "从文件、文件夹和 Filetile 中删除“{0}”标签？文件和其他标签会保留。对于离线或未建立索引的磁盘，Filetile 会在发现相关项目时清理。";
 "Some items could not be checked or updated:" = "部分项目未能检查或更新：";
 "Spotlight could not finish searching for tagged items." = "Spotlight 未能完成带标签项目的搜索。";
+"Smart Folders" = "智能文件夹";
+"Smart Folder" = "智能文件夹";
+"New Smart Folder…" = "新建智能文件夹…";
+"New Smart Folder" = "新建智能文件夹";
+"Edit Smart Folder" = "编辑智能文件夹";
+"Remove Smart Folder" = "移除智能文件夹";
+"Save as Smart Folder…" = "存为智能文件夹…";
+"“{0}” is not connected." = "“{0}”未连接。";
+"The search folder is missing or cannot be read." = "搜索目录不存在或无法读取。";
+"Spotlight could not start this search." = "Spotlight 无法启动此搜索。";
+"No matching items" = "没有匹配的项目";
+"Results come from locations indexed by Spotlight." = "结果来自 Spotlight 已编入索引的位置。";
+"Enter a valid size range in MB." = "请输入有效的大小范围（MB）。";
+"Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file." = "在侧栏新建智能文件夹，或搜索后点击「存为智能文件夹」。Spotlight 会自动更新匹配的文件。「在文件夹中显示」可打开原件所在位置。移除智能文件夹只会移除规则；将搜索结果移到废纸篓则会移动原文件。";

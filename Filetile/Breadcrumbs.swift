@@ -113,7 +113,13 @@ struct BreadcrumbBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            if pane.currentURL == PaneModel.allTagsURL {
+            if let id = pane.savedSearchID, let rule = SavedSearchStore.shared.item(id) {
+                Label(rule.name, systemImage: "folder.badge.gearshape")
+                    .lineLimit(1).padding(.leading, 14)
+                Spacer(minLength: 4)
+                Button(L10n.tr("Edit…")) { app.activate(pane); app.savedSearchDialog = rule }
+                    .buttonStyle(.borderless).help(L10n.tr("Edit Smart Folder"))
+            } else if pane.currentURL == PaneModel.allTagsURL {
                 Button { app.activate(pane); pane.navigate(to: PaneModel.allTagsURL) } label: {
                     Label(L10n.tr("All Tags"), systemImage: "tag")
                 }.buttonStyle(.borderless).padding(.leading, 14)
@@ -138,7 +144,7 @@ struct BreadcrumbBar: View {
                 // Keep an editing target even when a long path fills the scroll view.
                 pathEditingArea(width: 28 * s)
             }
-            if let vault = VaultLibrary.shared.owner(of: pane.currentURL) {
+            if pane.savedSearchID == nil, let vault = VaultLibrary.shared.owner(of: pane.currentURL) {
                 Button { app.lockVault(vault) } label: {
                     Image(systemName: "lock.fill").frame(width: 30 * s, height: 30 * s)
                 }.buttonStyle(.borderless).help(L10n.tr("Lock Vault")).accessibilityLabel(L10n.tr("Lock Vault"))
