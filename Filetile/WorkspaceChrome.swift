@@ -1,11 +1,33 @@
 import SwiftUI
 
 extension View {
-    /// Measure the entire group before drawing its glass, including in icon-only mode.
-    func toolbarBezel(scale: CGFloat, showsLabels: Bool) -> some View {
-        let outline = RoundedRectangle(cornerRadius: 12 * scale, style: .continuous)
-        return frame(height: (showsLabels ? 52 : 36) * scale)
-            .background { ToolbarSurface(shape: outline) }
+    func toolbarBezel(scale: CGFloat) -> some View {
+        frame(height: 36 * scale)
+            .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 12 * scale, style: .continuous)) }
+    }
+
+    /// The caption participates in layout and hit testing, but never in the glass shape.
+    @ViewBuilder
+    func toolbarFace(scale: CGFloat, showsLabels: Bool, caption: String? = nil,
+                     captionWidth: CGFloat? = nil, grouped: Bool = false) -> some View {
+        if showsLabels {
+            VStack(spacing: 3 * scale) {
+                toolbarBezel(scale: scale)
+                if let caption {
+                    Text(verbatim: caption)
+                        .font(.system(size: 10.5 * scale))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(width: captionWidth, height: 14 * scale)
+                } else {
+                    Color.clear.frame(width: 0, height: 14 * scale).accessibilityHidden(true)
+                }
+            }
+        } else if grouped {
+            self
+        } else {
+            toolbarBezel(scale: scale)
+        }
     }
 }
 

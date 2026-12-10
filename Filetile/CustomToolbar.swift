@@ -105,7 +105,8 @@ struct CustomToolbar: View {
         GeometryReader { geo in
             let transfersWidth: CGFloat = app.transfers.hasActive ? 70 * s : 0
             // Reserve the trailing panel control before fitting movable items.
-            let base = geo.size.width - 28 - transfersWidth - 41 * s - 6
+            let panelWidth = (model.showLabels ? 64 : 41) * s
+            let base = geo.size.width - 28 - transfersWidth - panelWidth - 6
             let first = split(available: base)
             let parts = first.hidden.isEmpty ? first : split(available: base - 40 * s)
             let hiddenButtons = parts.hidden.filter { !["flex", "space", "title"].contains($0.kind) }
@@ -121,7 +122,12 @@ struct CustomToolbar: View {
                         HStack(spacing: 6) {
                             ForEach(cluster.entries) { entryView($0) }
                         }
-                        .toolbarBezel(scale: s, showsLabels: model.showLabels)
+                        .background {
+                            if !model.showLabels {
+                                Color.clear.toolbarBezel(scale: s)
+                            }
+                        }
+                        .frame(minHeight: 36 * s)
                     } else {
                         entryView(cluster.entries[0])
                     }
@@ -141,7 +147,7 @@ struct CustomToolbar: View {
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .frame(width: 36 * s)
-                    .toolbarBezel(scale: s, showsLabels: model.showLabels)
+                    .toolbarFace(scale: s, showsLabels: model.showLabels)
                     .toolbarHelp(L10n.tr("More Toolbar Actions"))
                     .modifier(FolderNavigationPopover(app: app,
                         enabled: model.contains("goTo") && !parts.visible.contains { $0.kind == "goTo" }))
@@ -152,17 +158,13 @@ struct CustomToolbar: View {
                 HStack(spacing: 8 * s) {
                     Divider().frame(height: 24 * s)
                     Button { app.showInfo.toggle() } label: {
-                        VStack(spacing: 3) {
-                            Image(systemName: "sidebar.right")
-                                .font(.system(size: 16 * s, weight: .regular))
-                                .frame(width: 32 * s, height: 30 * s)
-                            if model.showLabels {
-                                Text(" ").font(.system(size: 10.5 * s)).hidden()
-                            }
-                        }
-                        .toolbarBezel(scale: s, showsLabels: model.showLabels)
-                        .foregroundStyle(app.showInfo ? Color.filetile : Color.primary.opacity(0.6))
-                        .contentShape(Rectangle())
+                        Image(systemName: "sidebar.right")
+                            .font(.system(size: 16 * s, weight: .regular))
+                            .foregroundStyle(app.showInfo ? Color.filetile : Color.primary.opacity(0.6))
+                            .frame(width: 32 * s, height: 30 * s)
+                            .toolbarFace(scale: s, showsLabels: model.showLabels,
+                                         caption: L10n.tr("Info Panel"), captionWidth: 55 * s)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(ToolButtonStyle())
                     .toolbarHelp(app.showInfo ? L10n.tr("Hide Info Panel") : L10n.tr("Show Info Panel"))
@@ -217,6 +219,14 @@ struct CustomToolbar: View {
         def.id == "expandAll" && app.active.expandingAll ? L10n.tr("Stop Expanding") : def.title
     }
 
+    private func actionCaption(_ def: ToolDef) -> String {
+        switch def.id {
+        case "hidden": return L10n.tr("Hidden")
+        case "trash": return L10n.tr("Trash")
+        default: return actionTitle(def)
+        }
+    }
+
     private func isDisabled(_ def: ToolDef) -> Bool {
         (def.needsSelection && app.active.selection.isEmpty) || (def.needsDual && !app.dual) || !(def.isEnabled?(app) ?? true)
     }
@@ -226,25 +236,25 @@ struct CustomToolbar: View {
         switch entry.kind {
         case "convert":
             Menu { conversionButtons } label: {
-                VStack(spacing: 3) {
-                    Image(systemName: ToolCatalog.symbol("convert")).font(.system(size: 16 * s))
-                        .frame(width: 42 * s, height: 30 * s)
-                    if model.showLabels { Text(L10n.tr("Convert")).font(.system(size: 10.5 * s)) }
-                }.frame(width: buttonWidth - 4)
+                Image(systemName: ToolCatalog.symbol("convert")).font(.system(size: 16 * s))
+                    .frame(width: 42 * s, height: 30 * s)
+                    .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Convert"),
+                                 captionWidth: buttonWidth - 4, grouped: true)
+                    .frame(width: buttonWidth - 4)
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
             .disabled(ImageOutputFormat.choices(for: app.active.selection).isEmpty)
             .toolbarHelp(L10n.tr("Convert To")).accessibilityLabel(L10n.tr("Convert To"))
         case "goTo":
             Button { app.activateGoToFolder(focusPath: false) } label: {
-                VStack(spacing: 3) {
-                    HStack(spacing: 3) {
-                        Image(systemName: "folder").font(.system(size: 16 * s, weight: .regular))
-                        Image(systemName: "chevron.down").font(.system(size: 8 * s, weight: .semibold))
-                    }.frame(width: 42 * s, height: 30 * s)
-                    if model.showLabels { Text(L10n.tr("Go To")).font(.system(size: 10.5 * s)) }
+                HStack(spacing: 3) {
+                    Image(systemName: "folder").font(.system(size: 16 * s, weight: .regular))
+                    Image(systemName: "chevron.down").font(.system(size: 8 * s, weight: .semibold))
                 }
                 .foregroundStyle(app.showGoToFolder ? Color.filetile : Color.primary.opacity(0.7))
+                .frame(width: 42 * s, height: 30 * s)
+                .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Go To"),
+                             captionWidth: buttonWidth - 4, grouped: true)
                 .frame(width: buttonWidth - 4)
             }
             .buttonStyle(ToolButtonStyle()).toolbarHelp(L10n.tr("Go to Folder"))
@@ -255,34 +265,29 @@ struct CustomToolbar: View {
         case "space":
             Spacer().frame(width: 18 * s)
         case "backfwd":
-            VStack(spacing: 3) {
-                HStack(spacing: 0) {
-                    Button { app.active.goBack() } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 15 * s, weight: .regular))
-                            .frame(width: 34 * s, height: 28 * s)
-                            .contentShape(Rectangle())
-                    }
-                    .disabled(!app.active.canGoBack)
-                    .toolbarHelp(app.active.canGoBack ? L10n.tr("Back") : L10n.tr("Back — No previous folder"))
-                    .accessibilityLabel(L10n.tr("Back"))
-                    Button { app.active.goForward() } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 15 * s, weight: .regular))
-                            .frame(width: 34 * s, height: 28 * s)
-                            .contentShape(Rectangle())
-                    }
-                    .disabled(!app.active.canGoForward)
-                    .toolbarHelp(app.active.canGoForward ? L10n.tr("Forward") : L10n.tr("Forward — No next folder"))
-                    .accessibilityLabel(L10n.tr("Forward"))
+            HStack(spacing: 0) {
+                Button { app.active.goBack() } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 15 * s, weight: .regular))
+                        .frame(width: 34 * s, height: 28 * s)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(NavHalfStyle())
-                .clipShape(Capsule())
-                if model.showLabels {
-                    Text(L10n.tr("Back/Forward")).font(.system(size: 10.5 * s)).foregroundStyle(.secondary)
+                .disabled(!app.active.canGoBack)
+                .toolbarHelp(app.active.canGoBack ? L10n.tr("Back") : L10n.tr("Back — No previous folder"))
+                .accessibilityLabel(L10n.tr("Back"))
+                Button { app.active.goForward() } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 15 * s, weight: .regular))
+                        .frame(width: 34 * s, height: 28 * s)
+                        .contentShape(Rectangle())
                 }
+                .disabled(!app.active.canGoForward)
+                .toolbarHelp(app.active.canGoForward ? L10n.tr("Forward") : L10n.tr("Forward — No next folder"))
+                .accessibilityLabel(L10n.tr("Forward"))
             }
-            .toolbarBezel(scale: s, showsLabels: model.showLabels)
+            .buttonStyle(NavHalfStyle())
+            .clipShape(Capsule())
+            .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Back/Forward"))
             .frame(width: 100 * s, alignment: .leading)
         case "title":
             Text(app.active.title)
@@ -293,67 +298,54 @@ struct CustomToolbar: View {
                 .toolbarHelp(!app.active.currentURL.isFileURL ? app.active.title : app.active.currentURL.path)
         case "view":
             @Bindable var pane = app.active
-            VStack(spacing: 3) {
-                HStack(spacing: 2) {
-                    ForEach(Array(["list.bullet", "square.grid.2x2"].enumerated()), id: \.offset) { i, name in
-                        Image(systemName: name)
-                            .font(.system(size: 13 * s))
-                            .foregroundStyle(pane.viewMode == i ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
-                            .frame(width: 34 * s, height: 24 * s)
-                            .background {
-                                if pane.viewMode == i {
-                                    RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor))
-                                        .shadow(color: .black.opacity(0.12), radius: 0.8, y: 0.5)
-                                }
+            HStack(spacing: 2) {
+                ForEach(Array(["list.bullet", "square.grid.2x2"].enumerated()), id: \.offset) { i, name in
+                    Image(systemName: name)
+                        .font(.system(size: 13 * s))
+                        .foregroundStyle(pane.viewMode == i ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
+                        .frame(width: 34 * s, height: 24 * s)
+                        .background {
+                            if pane.viewMode == i {
+                                RoundedRectangle(cornerRadius: 6).fill(Color(nsColor: .controlBackgroundColor))
+                                    .shadow(color: .black.opacity(0.12), radius: 0.8, y: 0.5)
                             }
-                            .contentShape(Rectangle())
-                            .onTapGesture { pane.viewMode = i }
-                            .toolbarHelp(L10n.key(["List View", "Icon View"][i]))
-                            .accessibilityLabel(L10n.key(["List View", "Icon View"][i]))
-                            .accessibilityAddTraits(.isButton)
-                    }
-                }
-                .padding(.horizontal, 3 * s)
-                .frame(height: 30 * s)
-                if model.showLabels {
-                    Text(L10n.tr("View")).font(.system(size: 10.5 * s)).foregroundStyle(Color.primary.opacity(0.6))
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture { pane.viewMode = i }
+                        .toolbarHelp(L10n.key(["List View", "Icon View"][i]))
+                        .accessibilityLabel(L10n.key(["List View", "Icon View"][i]))
+                        .accessibilityAddTraits(.isButton)
                 }
             }
-            .toolbarBezel(scale: s, showsLabels: model.showLabels)
+            .padding(.horizontal, 3 * s)
+            .frame(height: 30 * s)
+            .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("View"))
             .frame(width: 82 * s)
         case "search":
             @Bindable var pane = app.active
-            VStack(spacing: 3) {
-                FilterField(text: $pane.filter, subfolders: $pane.searchSubfolders, focusTrigger: app.focusSearch)
-                    .onAppear { app.searchFieldVisible = true; app.showFilterBar = false }
-                    .onDisappear { app.searchFieldVisible = false }
-                if model.showLabels {
-                    Text(L10n.tr("Search")).font(.system(size: 10.5 * s)).foregroundStyle(.secondary)
-                }
-            }
-            .toolbarBezel(scale: s, showsLabels: model.showLabels)
-            .frame(width: 180 * s)
+            FilterField(text: $pane.filter, subfolders: $pane.searchSubfolders, focusTrigger: app.focusSearch)
+                .onAppear { app.searchFieldVisible = true; app.showFilterBar = false }
+                .onDisappear { app.searchFieldVisible = false }
+                .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Search"))
+                .frame(width: 180 * s)
         default:
             if let def = ToolCatalog.def(entry.kind) {
                 Button { def.run(app) } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: def.id == "expandAll" && app.active.expandingAll ? "stop.circle" : def.symbol)
-                            .font(.system(size: 16 * s, weight: .regular))
-                            .foregroundStyle((def.isOn?(app) ?? false) ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
-                            .frame(width: 42 * s, height: 30 * s)
-                            .overlay(alignment: .topTrailing) {
-                                if entry.kind == "customize" && app.updater.isAvailable {
-                                    Circle().fill(Color.filetile)
-                                        .frame(width: 9 * s, height: 9 * s)
-                                        .overlay(Circle().stroke(Color(nsColor: .windowBackgroundColor), lineWidth: 1.5))
-                                        .offset(x: -5 * s, y: 1 * s)
-                                }
+                    Image(systemName: def.id == "expandAll" && app.active.expandingAll ? "stop.circle" : def.symbol)
+                        .font(.system(size: 16 * s, weight: .regular))
+                        .foregroundStyle((def.isOn?(app) ?? false) ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
+                        .frame(width: 42 * s, height: 30 * s)
+                        .overlay(alignment: .topTrailing) {
+                            if entry.kind == "customize" && app.updater.isAvailable {
+                                Circle().fill(Color.filetile)
+                                    .frame(width: 9 * s, height: 9 * s)
+                                    .overlay(Circle().stroke(Color(nsColor: .windowBackgroundColor), lineWidth: 1.5))
+                                    .offset(x: -5 * s, y: 1 * s)
                             }
-                        if model.showLabels {
-                            Text(actionTitle(def)).font(.system(size: 10.5 * s)).foregroundStyle(Color.primary.opacity(0.6)).lineLimit(1)
                         }
-                    }
-                    .frame(width: buttonWidth - 4)
+                        .toolbarFace(scale: s, showsLabels: model.showLabels, caption: actionCaption(def),
+                                     captionWidth: buttonWidth - 4, grouped: true)
+                        .frame(width: buttonWidth - 4)
                 }
                 .buttonStyle(ToolButtonStyle())
                 .disabled(isDisabled(def))
@@ -373,26 +365,21 @@ struct TransferButton: View {
     var body: some View {
         let s = UIScale.value(textSize)
         Button { show.toggle() } label: {
-            VStack(spacing: 3) {
-                ZStack {
-                    Circle().stroke(Color.primary.opacity(0.18), lineWidth: 1.2 * s)
-                    Circle()
-                        .trim(from: 0, to: max(0.04, min(1, app.transfers.overall)))
-                        .stroke(Color.filetile, style: StrokeStyle(lineWidth: 1.6 * s, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .animation(.linear(duration: 0.25), value: app.transfers.overall)
-                    Image(systemName: "arrow.left.arrow.right")
-                        .font(.system(size: 8.5 * s, weight: .regular))
-                        .foregroundStyle(Color.primary.opacity(0.6))
-                }
-                .frame(width: 21 * s, height: 21 * s)
-                .frame(width: 42 * s, height: 30 * s)
-                if showLabel {
-                    Text("\(Int(app.transfers.overall * 100))%").font(.system(size: 10.5 * s)).foregroundStyle(Color.primary.opacity(0.6))
-                }
+            ZStack {
+                Circle().stroke(Color.primary.opacity(0.18), lineWidth: 1.2 * s)
+                Circle()
+                    .trim(from: 0, to: max(0.04, min(1, app.transfers.overall)))
+                    .stroke(Color.filetile, style: StrokeStyle(lineWidth: 1.6 * s, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 0.25), value: app.transfers.overall)
+                Image(systemName: "arrow.left.arrow.right")
+                    .font(.system(size: 8.5 * s, weight: .regular))
+                    .foregroundStyle(Color.primary.opacity(0.6))
             }
+            .frame(width: 21 * s, height: 21 * s)
+            .frame(width: 42 * s, height: 30 * s)
+            .toolbarFace(scale: s, showsLabels: showLabel, caption: "\(Int(app.transfers.overall * 100))%")
             .frame(width: 58 * s)
-            .toolbarBezel(scale: s, showsLabels: showLabel)
         }
         .buttonStyle(ToolButtonStyle())
         .toolbarHelp(L10n.tr("Show File Transfers"))

@@ -33,7 +33,7 @@ struct ContentView: View {
                                     .font(.system(size: 16 * UIScale.value(textSize), weight: .light))
                                     .foregroundStyle(Color.primary.opacity(0.6))
                                     .frame(width: 32 * UIScale.value(textSize))
-                                    .toolbarBezel(scale: UIScale.value(textSize), showsLabels: app.toolbarModel.showLabels)
+                                    .toolbarFace(scale: UIScale.value(textSize), showsLabels: app.toolbarModel.showLabels)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
