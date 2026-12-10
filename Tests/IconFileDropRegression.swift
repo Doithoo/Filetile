@@ -27,6 +27,7 @@ extension Regression {
         let frame = NSRect(x: 200, y: 200, width: 500, height: 250)
         let window = NSWindow(contentRect: frame, styleMask: .titled, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
         let source = FileDragTestSource(frame: NSRect(x: 10, y: 90, width: 50, height: 50))
         source.file = try file(root, "drag.txt", "grid")
@@ -46,7 +47,13 @@ extension Regression {
                   !rect.isEmpty else { return nil }
             return view.convert(NSPoint(x: rect.midX, y: rect.midY), to: nil)
         }
-        try await until("icon target laid out") { window.isKeyWindow && folderCenter() != nil }
+        // A key window can still be sliding into place in Stage Manager.
+        // Wait for WindowServer to route the drop point to the fixture itself.
+        try await until("icon target visible on screen") {
+            guard window.isKeyWindow, let point = folderCenter() else { return false }
+            return NSWindow.windowNumber(at: window.convertPoint(toScreen: point),
+                                         belowWindowWithWindowNumber: 0) == window.windowNumber
+        }
         let origin = source.convert(NSPoint(x: source.bounds.midX, y: source.bounds.midY), to: nil)
         let target = folderCenter()!
         func event(_ type: NSEvent.EventType, _ point: NSPoint) -> NSEvent {
