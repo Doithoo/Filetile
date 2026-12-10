@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     let app: AppModel
-    @AppStorage("appearance") private var appearance = 0
+    @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
     @AppStorage("showSidebar") private var showSidebar = true
     @AppStorage("textSize") private var textSize = 1
@@ -20,6 +20,7 @@ struct ContentView: View {
             SidebarView(app: app)
                 .navigationSplitViewColumnWidth(min: 160, ideal: 200 * UIScale.value(textSize), max: 420)
                 .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 34) }
+                .background { SidebarSurface().ignoresSafeArea() }
         } detail: {
             VStack(spacing: 0) {
                 CustomToolbar(app: app)
@@ -164,7 +165,7 @@ struct PaneContainer: View {
     var body: some View {
         VStack(spacing: 0) {
             TabStrip(group: group, app: app)
-            FileListView(pane: group.current, app: app, isActive: app.dual && app.activeGroup.id == group.id).id(group.current.id)
+            FileListView(pane: group.current, app: app).id(group.current.id)
         }
         .frame(minWidth: 280)
         .overlay {
@@ -196,8 +197,9 @@ struct TabStrip: View {
                     HStack(spacing: 4) {
                         ForEach(Array(group.tabs.enumerated()), id: \.element.id) { i, tab in
                             let name = tab.title
+                            let active = i == group.selected && app.activeGroup.id == group.id
                             HStack(spacing: 6) {
-                                Text(name).lineLimit(1)
+                                Text(name).fontWeight(active ? .semibold : .regular).lineLimit(1)
                                     .toolbarHelp(tab.currentURL.isFileURL ? tab.currentURL.path : name, identifier: .init("tab-title-" + tab.id.uuidString))
                                 // Reserve the close slot so hovering never shifts adjacent tabs.
                                 Color.clear.frame(width: 20, height: 20)
@@ -219,6 +221,12 @@ struct TabStrip: View {
                             .frame(maxWidth: 170)
                             .background(i == group.selected ? Color.primary.opacity(0.12) : Color.clear,
                                         in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(alignment: .bottom) {
+                                if active {
+                                    Capsule().fill(Color.filetile).frame(width: 18, height: 2)
+                                        .allowsHitTesting(false).accessibilityHidden(true)
+                                }
+                            }
                             .contentShape(Rectangle())
                             .onHover { inside in
                                 if inside { hoveredTab = tab.id }
@@ -260,7 +268,7 @@ struct TabStrip: View {
             .help(L10n.tr("New Tab (⌘T)"))
         }
         .font(.system(size: 12 * UIScale.value(textSize)))
-        .background(.bar)
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 }
 

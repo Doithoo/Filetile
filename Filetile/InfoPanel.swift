@@ -26,7 +26,7 @@ struct InfoPanel: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: 270 * s)
-        .background(Color.primary.opacity(0.025))
+        .background(Color(nsColor: .windowBackgroundColor))
         .task(id: urls) {
             thumbnail = nil
             if urls.count == 1, let url = urls.first {

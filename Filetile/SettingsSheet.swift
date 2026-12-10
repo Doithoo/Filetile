@@ -22,7 +22,7 @@ struct SettingsSheet: View {
         }
     }
     @State var page: Page = .general
-    @AppStorage("appearance") private var appearance = 0
+    @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
     @AppStorage("textSize") private var textSize = 1
     @AppStorage("listRowHeight") private var listRowHeight = 25.0

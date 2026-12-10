@@ -150,7 +150,6 @@ struct SidebarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollContentBackground(.hidden)
-        .background(Color.primary.opacity(0.04))
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in tick += 1 }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in tick += 1 }
     }
@@ -163,7 +162,7 @@ struct SidebarView: View {
                 .font(.system(size: 8 * s, weight: .bold))
             Spacer(minLength: 0)
         }
-        .foregroundStyle(Color.primary.opacity(0.4))
+        .foregroundStyle(.secondary)
         .padding(.horizontal, 8)
         .padding(.bottom, 2 * s)
         .contentShape(Rectangle())
@@ -222,7 +221,7 @@ struct SidebarView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.primary.opacity(0.09) : Color.clear))
+                .background { SidebarSelection(selected: on) }
                 .modifier(FavoriteRowModifier(enabled: isFavorites, url: p.url, app: app, dragging: $draggingFavorite,
                                               card: dragCard(p.name), onDragStart: watchDragEnd))
             }
@@ -241,7 +240,7 @@ struct SidebarView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8).padding(.vertical, 5 * s)
-            .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.primary.opacity(0.09) : .clear))
+            .background { SidebarSelection(selected: on) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -300,7 +299,7 @@ struct SidebarView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5 * s)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.primary.opacity(0.09) : Color.clear))
+                    .background { SidebarSelection(selected: on) }
                     .contentShape(Rectangle())
                     .onTapGesture {
                         app.active.showSaved(search)
@@ -337,7 +336,7 @@ struct SidebarView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5 * s)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(on ? Color.primary.opacity(0.09) : Color.clear))
+                    .background { SidebarSelection(selected: on) }
                     .contentShape(Rectangle())
                     .onTapGesture {
                         if on {
@@ -375,7 +374,7 @@ struct SidebarView: View {
             }
             .font(.system(size: 13 * s))
             .padding(.horizontal, 8).padding(.vertical, 5 * s)
-            .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Color.primary.opacity(0.09) : .clear))
+            .background { SidebarSelection(selected: selected) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -423,7 +422,7 @@ struct SidebarView: View {
         VStack(alignment: .leading, spacing: 6 * s) {
             Text(L10n.tr("Drop Stack"))
                 .font(.system(size: 11.5 * s, weight: .semibold))
-                .foregroundStyle(Color.primary.opacity(0.4))
+                .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
             if app.dropStack.isEmpty {
                 VStack(spacing: 4 * s) {

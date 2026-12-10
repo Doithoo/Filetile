@@ -13,7 +13,7 @@ struct SidebarRecents: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8).padding(.vertical, 5 * scale)
-            .background(RoundedRectangle(cornerRadius: 7).fill(app.active.isRecents ? Color.primary.opacity(0.09) : .clear))
+            .background { SidebarSelection(selected: app.active.isRecents) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

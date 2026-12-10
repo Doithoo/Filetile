@@ -52,6 +52,12 @@ struct NavigationRegressionScene: App {
             window.makeKeyAndOrderFront(nil)
             try await Task.sleep(for: .milliseconds(200))
 
+            if CommandLine.arguments.contains("--capture-workspace-appearance") {
+                try await Regression.captureWorkspaceAppearance(app: app, root: root, window: window)
+                cleanup()
+                NSApp.terminate(nil)
+                return
+            }
             if L10n.language == "zh-Hans" {
                 try await Regression.localizationSceneTests(app: app, window: window)
                 print("All \(Regression.checks) Chinese real-window checks passed.")

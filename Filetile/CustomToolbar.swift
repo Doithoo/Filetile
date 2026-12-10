@@ -31,7 +31,7 @@ private struct NavHalfStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(configuration.isPressed ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(Color.primary.opacity(0.6)))
+            .foregroundStyle(configuration.isPressed ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
             .background(configuration.isPressed ? Color.filetile.opacity(0.18) : Color.clear)
             .opacity(isEnabled ? 1 : 0.35)
     }
@@ -81,6 +81,26 @@ struct CustomToolbar: View {
         return (visible, Array(entries[index...]))
     }
 
+    // Layout-only groups: saved item IDs/order and overflow measurements stay unchanged.
+    private struct Cluster: Identifiable {
+        var entries: [ToolbarEntry]
+        let actions: Bool
+        var id: UUID { entries[0].id }
+    }
+
+    private func clusters(_ entries: [ToolbarEntry]) -> [Cluster] {
+        var result: [Cluster] = []
+        for entry in entries {
+            let action = !["backfwd", "title", "space", "flex", "view", "search"].contains(entry.kind)
+            if action && result.last?.actions == true {
+                result[result.count - 1].entries.append(entry)
+            } else {
+                result.append(Cluster(entries: [entry], actions: action))
+            }
+        }
+        return result
+    }
+
     var body: some View {
         GeometryReader { geo in
             let transfersWidth: CGFloat = app.transfers.hasActive ? 70 * s : 0
@@ -96,8 +116,16 @@ struct CustomToolbar: View {
                     Button(L10n.tr("Customize Toolbar…")) { app.showCustomize = true }
                     Button(L10n.tr("Restore Defaults")) { model.restoreDefaults() }
                 }
-                ForEach(parts.visible) { entry in
-                    entryView(entry)
+                ForEach(clusters(parts.visible)) { cluster in
+                    if cluster.actions {
+                        HStack(spacing: 6) {
+                            ForEach(cluster.entries) { entryView($0) }
+                        }
+                        .padding(.vertical, 3 * s)
+                        .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 14 * s)) }
+                    } else {
+                        entryView(cluster.entries[0])
+                    }
                 }
                 if !parts.visible.contains(where: { $0.kind == "flex" }) { Spacer(minLength: 0) }
                 if !hiddenButtons.isEmpty {
@@ -107,7 +135,7 @@ struct CustomToolbar: View {
                         }
                     } label: {
                         Image(systemName: "chevron.right.2")
-                            .font(.system(size: 16 * s, weight: .light))
+                            .font(.system(size: 16 * s, weight: .regular))
                             .foregroundStyle(Color.primary.opacity(0.6))
                             .frame(width: 32 * s, height: 30 * s)
                     }
@@ -251,7 +279,7 @@ struct CustomToolbar: View {
                 }
                 .buttonStyle(NavHalfStyle())
                 .clipShape(Capsule())
-                .background(Capsule().fill(Color.primary.opacity(0.07)))
+                .background { ToolbarSurface(shape: Capsule()) }
                 if model.showLabels {
                     Text(L10n.tr("Back/Forward")).font(.system(size: 10.5 * s)).foregroundStyle(.secondary)
                 }
@@ -271,7 +299,7 @@ struct CustomToolbar: View {
                     ForEach(Array(["list.bullet", "square.grid.2x2"].enumerated()), id: \.offset) { i, name in
                         Image(systemName: name)
                             .font(.system(size: 13 * s))
-                            .foregroundStyle(pane.viewMode == i ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(Color.primary.opacity(0.6)))
+                            .foregroundStyle(pane.viewMode == i ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
                             .frame(width: 34 * s, height: 24 * s)
                             .background {
                                 if pane.viewMode == i {
@@ -287,7 +315,7 @@ struct CustomToolbar: View {
                     }
                 }
                 .padding(2)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.07)))
+                .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 9 * s)) }
                 .frame(height: 30 * s)
                 if model.showLabels {
                     Text(L10n.tr("View")).font(.system(size: 10.5 * s)).foregroundStyle(Color.primary.opacity(0.6))
@@ -310,8 +338,8 @@ struct CustomToolbar: View {
                 Button { def.run(app) } label: {
                     VStack(spacing: 3) {
                         Image(systemName: def.id == "expandAll" && app.active.expandingAll ? "stop.circle" : def.symbol)
-                            .font(.system(size: 16 * s, weight: .light))
-                            .foregroundStyle((def.isOn?(app) ?? false) ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(Color.primary.opacity(0.6)))
+                            .font(.system(size: 16 * s, weight: .regular))
+                            .foregroundStyle((def.isOn?(app) ?? false) ? AnyShapeStyle(Color.filetile) : AnyShapeStyle(.secondary))
                             .frame(width: 42 * s, height: 30 * s)
                             .overlay(alignment: .topTrailing) {
                                 if entry.kind == "customize" && app.updater.isAvailable {
@@ -408,7 +436,7 @@ struct FilterField: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4 * s)
         .frame(width: 174 * s)
-        .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+        .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 9 * s)) }
     }
 }
 

@@ -18,7 +18,6 @@ struct FileListView: View {
         let revision: Int
     }
     @State private var measuredCapacity: (directory: URL, value: VolumeCapacity)?
-    var isActive = false
 
     private var scale: CGFloat { UIScale.value(textSize) }
 
@@ -118,7 +117,7 @@ struct FileListView: View {
                 .foregroundStyle(Color.primary.opacity(0.55))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 7 * scale)
-                .background(isActive ? Color.filetile.opacity(0.16) : Color.primary.opacity(0.025))
+                .background(Color(nsColor: .windowBackgroundColor))
                 .task(id: capacityRequest) { [request = capacityRequest] in
                     guard let request else { measuredCapacity = nil; return }
                     let value = await Task.detached(priority: .utility) {

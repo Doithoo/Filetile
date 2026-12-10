@@ -141,7 +141,7 @@ extension Regression {
         window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: VStack(spacing: 0) {
             CustomToolbar(app: app)
-            FileListView(pane: active, app: app, isActive: true)
+            FileListView(pane: active, app: app)
         })
         window.contentView = host
         window.makeKeyAndOrderFront(nil)

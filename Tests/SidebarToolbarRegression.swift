@@ -43,7 +43,7 @@ extension Regression {
             SidebarView(app: app, trashURL: trash).frame(width: 210)
             VStack(spacing: 0) {
                 CustomToolbar(app: app)
-                FileListView(pane: right, app: app, isActive: true)
+                FileListView(pane: right, app: app)
             }
         }.background(Color(nsColor: .windowBackgroundColor)))
         window.contentView = host
