@@ -52,7 +52,7 @@ struct CustomToolbar: View {
     private var model: ToolbarModel { app.toolbarModel }
     private var s: CGFloat { UIScale.value(textSize) }
 
-    private var buttonWidth: CGFloat { (model.showLabels ? 62 : 44) * s }
+    private var buttonWidth: CGFloat { 62 * s }
 
     private func width(_ kind: String) -> CGFloat {
         switch kind {
@@ -81,31 +81,11 @@ struct CustomToolbar: View {
         return (visible, Array(entries[index...]))
     }
 
-    // Layout-only groups: saved item IDs/order and overflow measurements stay unchanged.
-    private struct Cluster: Identifiable {
-        var entries: [ToolbarEntry]
-        let actions: Bool
-        var id: UUID { entries[0].id }
-    }
-
-    private func clusters(_ entries: [ToolbarEntry]) -> [Cluster] {
-        var result: [Cluster] = []
-        for entry in entries {
-            let action = !["backfwd", "title", "space", "flex", "view", "search"].contains(entry.kind)
-            if action && result.last?.actions == true {
-                result[result.count - 1].entries.append(entry)
-            } else {
-                result.append(Cluster(entries: [entry], actions: action))
-            }
-        }
-        return result
-    }
-
     var body: some View {
         GeometryReader { geo in
             let transfersWidth: CGFloat = app.transfers.hasActive ? 70 * s : 0
             // Reserve the trailing panel control before fitting movable items.
-            let panelWidth = (model.showLabels ? 64 : 41) * s
+            let panelWidth = 64 * s
             let base = geo.size.width - 28 - transfersWidth - panelWidth - 6
             let first = split(available: base)
             let parts = first.hidden.isEmpty ? first : split(available: base - 40 * s)
@@ -117,21 +97,7 @@ struct CustomToolbar: View {
                     Button(L10n.tr("Customize Toolbar…")) { app.showCustomize = true }
                     Button(L10n.tr("Restore Defaults")) { model.restoreDefaults() }
                 }
-                ForEach(clusters(parts.visible)) { cluster in
-                    if cluster.actions {
-                        HStack(spacing: 6) {
-                            ForEach(cluster.entries) { entryView($0) }
-                        }
-                        .background {
-                            if !model.showLabels {
-                                Color.clear.toolbarBezel(scale: s)
-                            }
-                        }
-                        .frame(minHeight: 36 * s)
-                    } else {
-                        entryView(cluster.entries[0])
-                    }
-                }
+                ForEach(parts.visible) { entryView($0) }
                 if !parts.visible.contains(where: { $0.kind == "flex" }) { Spacer(minLength: 0) }
                 if !hiddenButtons.isEmpty {
                     Menu {
@@ -239,7 +205,7 @@ struct CustomToolbar: View {
                 Image(systemName: ToolCatalog.symbol("convert")).font(.system(size: 16 * s))
                     .frame(width: 42 * s, height: 30 * s)
                     .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Convert"),
-                                 captionWidth: buttonWidth - 4, grouped: true)
+                                 captionWidth: buttonWidth - 4)
                     .frame(width: buttonWidth - 4)
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
@@ -254,7 +220,7 @@ struct CustomToolbar: View {
                 .foregroundStyle(app.showGoToFolder ? Color.filetile : Color.primary.opacity(0.7))
                 .frame(width: 42 * s, height: 30 * s)
                 .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Go To"),
-                             captionWidth: buttonWidth - 4, grouped: true)
+                             captionWidth: buttonWidth - 4)
                 .frame(width: buttonWidth - 4)
             }
             .buttonStyle(ToolButtonStyle()).toolbarHelp(L10n.tr("Go to Folder"))
@@ -287,7 +253,7 @@ struct CustomToolbar: View {
             }
             .buttonStyle(NavHalfStyle())
             .clipShape(Capsule())
-            .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Back/Forward"))
+            .toolbarFace(scale: s, showsLabels: model.showLabels, caption: L10n.tr("Back/Forward"), captionWidth: 84 * s)
             .frame(width: 100 * s, alignment: .leading)
         case "title":
             Text(app.active.title)
@@ -344,7 +310,7 @@ struct CustomToolbar: View {
                             }
                         }
                         .toolbarFace(scale: s, showsLabels: model.showLabels, caption: actionCaption(def),
-                                     captionWidth: buttonWidth - 4, grouped: true)
+                                     captionWidth: buttonWidth - 4)
                         .frame(width: buttonWidth - 4)
                 }
                 .buttonStyle(ToolButtonStyle())

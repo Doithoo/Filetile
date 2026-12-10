@@ -66,6 +66,30 @@ extension Regression {
             }
         }
         try await Task.sleep(for: .milliseconds(500))
+        func toolbarCenters() -> [String: CGFloat] {
+            let tips = ["Back", "Go to Folder", "Show Hidden Files", "Get Info", "Move to Trash",
+                        "List View", "Icon View", "More Toolbar Actions", "Show Info Panel", "Hide Info Panel"]
+            return Dictionary(uniqueKeysWithValues: tips.compactMap { label in
+                guard let view = help(label) else { return nil }
+                return (label, view.convert(view.bounds, to: host).midX)
+            })
+        }
+        for width: CGFloat in [1200, 780] {
+            window.setContentSize(NSSize(width: width, height: 700))
+            try await Task.sleep(for: .milliseconds(120))
+            let before = toolbarCenters()
+            app.toolbarModel.showLabels = true
+            try await Task.sleep(for: .milliseconds(120))
+            let after = toolbarCenters()
+            try check(before.count >= 4 && before.keys == after.keys
+                      && before.allSatisfy { abs($0.value - after[$0.key]!) < 1 }
+                      && (before["More Toolbar Actions"] != nil) == (width == 780),
+                      "toolbar controls retain their horizontal positions and overflow when captions toggle at width " + String(Int(width)))
+            app.toolbarModel.showLabels = false
+            try await Task.sleep(for: .milliseconds(120))
+        }
+        window.setContentSize(NSSize(width: 1200, height: 700))
+        try await Task.sleep(for: .milliseconds(120))
         try check(help("Get Info — Select") != nil && help("Move to Trash — Select") != nil,
                   "disabled icon-only toolbar actions expose native tooltips with selection guidance")
         try check(["List View", "Icon View"].allSatisfy { help($0) != nil } && help("Column View") == nil,

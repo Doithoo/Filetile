@@ -7,12 +7,11 @@ extension View {
     }
 
     /// The caption participates in layout and hit testing, but never in the glass shape.
-    @ViewBuilder
     func toolbarFace(scale: CGFloat, showsLabels: Bool, caption: String? = nil,
-                     captionWidth: CGFloat? = nil, grouped: Bool = false) -> some View {
-        if showsLabels {
-            VStack(spacing: 3 * scale) {
-                toolbarBezel(scale: scale)
+                     captionWidth: CGFloat? = nil) -> some View {
+        VStack(spacing: 3 * scale) {
+            toolbarBezel(scale: scale)
+            if showsLabels {
                 if let caption {
                     Text(verbatim: caption)
                         .font(.system(size: 10.5 * scale))
@@ -23,11 +22,8 @@ extension View {
                     Color.clear.frame(width: 0, height: 14 * scale).accessibilityHidden(true)
                 }
             }
-        } else if grouped {
-            self
-        } else {
-            toolbarBezel(scale: scale)
         }
+        .frame(width: captionWidth)
     }
 }
 
