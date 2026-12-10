@@ -121,8 +121,7 @@ struct CustomToolbar: View {
                         HStack(spacing: 6) {
                             ForEach(cluster.entries) { entryView($0) }
                         }
-                        .padding(.vertical, 3 * s)
-                        .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 14 * s)) }
+                        .toolbarBezel(scale: s, showsLabels: model.showLabels)
                     } else {
                         entryView(cluster.entries[0])
                     }
@@ -142,6 +141,7 @@ struct CustomToolbar: View {
                     .menuStyle(.borderlessButton)
                     .menuIndicator(.hidden)
                     .frame(width: 36 * s)
+                    .toolbarBezel(scale: s, showsLabels: model.showLabels)
                     .toolbarHelp(L10n.tr("More Toolbar Actions"))
                     .modifier(FolderNavigationPopover(app: app,
                         enabled: model.contains("goTo") && !parts.visible.contains { $0.kind == "goTo" }))
@@ -156,12 +156,11 @@ struct CustomToolbar: View {
                             Image(systemName: "sidebar.right")
                                 .font(.system(size: 16 * s, weight: .regular))
                                 .frame(width: 32 * s, height: 30 * s)
-                                .background(app.showInfo ? Color.filetile.opacity(0.12) : .clear,
-                                            in: RoundedRectangle(cornerRadius: 6))
                             if model.showLabels {
                                 Text(" ").font(.system(size: 10.5 * s)).hidden()
                             }
                         }
+                        .toolbarBezel(scale: s, showsLabels: model.showLabels)
                         .foregroundStyle(app.showInfo ? Color.filetile : Color.primary.opacity(0.6))
                         .contentShape(Rectangle())
                     }
@@ -279,11 +278,11 @@ struct CustomToolbar: View {
                 }
                 .buttonStyle(NavHalfStyle())
                 .clipShape(Capsule())
-                .background { ToolbarSurface(shape: Capsule()) }
                 if model.showLabels {
                     Text(L10n.tr("Back/Forward")).font(.system(size: 10.5 * s)).foregroundStyle(.secondary)
                 }
             }
+            .toolbarBezel(scale: s, showsLabels: model.showLabels)
             .frame(width: 100 * s, alignment: .leading)
         case "title":
             Text(app.active.title)
@@ -314,13 +313,13 @@ struct CustomToolbar: View {
                             .accessibilityAddTraits(.isButton)
                     }
                 }
-                .padding(2)
-                .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 9 * s)) }
+                .padding(.horizontal, 3 * s)
                 .frame(height: 30 * s)
                 if model.showLabels {
                     Text(L10n.tr("View")).font(.system(size: 10.5 * s)).foregroundStyle(Color.primary.opacity(0.6))
                 }
             }
+            .toolbarBezel(scale: s, showsLabels: model.showLabels)
             .frame(width: 82 * s)
         case "search":
             @Bindable var pane = app.active
@@ -332,6 +331,7 @@ struct CustomToolbar: View {
                     Text(L10n.tr("Search")).font(.system(size: 10.5 * s)).foregroundStyle(.secondary)
                 }
             }
+            .toolbarBezel(scale: s, showsLabels: model.showLabels)
             .frame(width: 180 * s)
         default:
             if let def = ToolCatalog.def(entry.kind) {
@@ -392,6 +392,7 @@ struct TransferButton: View {
                 }
             }
             .frame(width: 58 * s)
+            .toolbarBezel(scale: s, showsLabels: showLabel)
         }
         .buttonStyle(ToolButtonStyle())
         .toolbarHelp(L10n.tr("Show File Transfers"))
@@ -434,9 +435,7 @@ struct FilterField: View {
         }
         .font(.system(size: 12.5 * s))
         .padding(.horizontal, 8)
-        .padding(.vertical, 4 * s)
-        .frame(width: 174 * s)
-        .background { ToolbarSurface(shape: RoundedRectangle(cornerRadius: 9 * s)) }
+        .frame(width: 174 * s, height: 30 * s)
     }
 }
 

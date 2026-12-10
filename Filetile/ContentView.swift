@@ -24,7 +24,7 @@ struct ContentView: View {
         } detail: {
             VStack(spacing: 0) {
                 CustomToolbar(app: app)
-                    .padding(.leading, app.sidebarVisibility == .detailOnly && !app.toolbarModel.contains("sidebar") ? 36 : 0)
+                    .padding(.leading, app.sidebarVisibility == .detailOnly && !app.toolbarModel.contains("sidebar") ? 36 * UIScale.value(textSize) : 0)
                     .padding(.top, app.sidebarVisibility == .detailOnly ? 16 : 0)
                     .overlay(alignment: .leading) {
                         if app.sidebarVisibility == .detailOnly && !app.toolbarModel.contains("sidebar") {
@@ -32,7 +32,8 @@ struct ContentView: View {
                                 Image(systemName: "sidebar.left")
                                     .font(.system(size: 16 * UIScale.value(textSize), weight: .light))
                                     .foregroundStyle(Color.primary.opacity(0.6))
-                                    .frame(width: 32, height: 32)
+                                    .frame(width: 32 * UIScale.value(textSize))
+                                    .toolbarBezel(scale: UIScale.value(textSize), showsLabels: app.toolbarModel.showLabels)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)

@@ -15,7 +15,7 @@ extension Regression {
         app.groups[0].current.navigate(to: inbox)
         app.groups[1].current.navigate(to: library)
         app.favorites.insert([inbox, library], before: nil)
-        app.toolbarModel.entries = ["backfwd", "goTo", "title", "flex", "hidden", "newFolder", "quickLook", "view", "search"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["sidebar", "backfwd", "flex", "hidden", "newFolder", "quickLook", "view", "search"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = false
         app.sidebarVisibility = .all
         app.showInfo = true
@@ -32,9 +32,10 @@ extension Regression {
         let output = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
         for (name, appearance, solid, contrast) in [
             ("light", NSAppearance.Name.aqua, false, ColorSchemeContrast.standard),
-            ("dark", .darkAqua, false, .standard), ("reduced", .aqua, true, .standard),
+            ("labels", .aqua, false, .standard), ("dark", .darkAqua, false, .standard), ("reduced", .aqua, true, .standard),
             ("contrast", .accessibilityHighContrastDarkAqua, false, .increased)
         ] {
+            app.toolbarModel.showLabels = name == "labels"
             preview.contentView = NSHostingView(rootView: ContentView(app: app)
                 .environment(\._accessibilityReduceTransparency, solid)
                 .environment(\._colorSchemeContrast, contrast))

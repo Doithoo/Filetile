@@ -1,5 +1,14 @@
 import SwiftUI
 
+extension View {
+    /// Measure the entire group before drawing its glass, including in icon-only mode.
+    func toolbarBezel(scale: CGFloat, showsLabels: Bool) -> some View {
+        let outline = RoundedRectangle(cornerRadius: 12 * scale, style: .continuous)
+        return frame(height: (showsLabels ? 52 : 36) * scale)
+            .background { ToolbarSurface(shape: outline) }
+    }
+}
+
 /// Draws behind the controls so native help, menus and popovers retain their hit targets.
 struct ToolbarSurface<S: InsettableShape>: View {
     let shape: S
