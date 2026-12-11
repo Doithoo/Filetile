@@ -6,7 +6,7 @@ struct WorkspaceCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
             Button { SettingsCenter.shared.show(for: focusedWorkspace) } label: {
-                Label(L10n.tr("Settings…"), systemImage: "gearshape")
+                Label(L10n.tr("Settings…"), systemImage: SettingsMenuIcon.symbolName)
             }
             .keyboardShortcut(",", modifiers: .command)
             Button(L10n.tr("Check for Updates…")) { UpdateChecker.shared.check() }
@@ -197,6 +197,7 @@ struct ImageToolsMenu: View {
 /// image preference to the current Settings item when menu tracking starts.
 final class SettingsMenuIcon: NSObject {
     static let shared = SettingsMenuIcon()
+    static let symbolName = "gear"
 
     private weak var observedMenu: NSMenu?
 
@@ -221,7 +222,7 @@ final class SettingsMenuIcon: NSObject {
             observedMenu = menu
         }
         guard let item = menu.item(withTitle: L10n.tr("Settings…")) else { return }
-        if item.image == nil { item.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil) }
+        if item.image == nil { item.image = NSImage(systemSymbolName: Self.symbolName, accessibilityDescription: nil) }
         FileMenuImages.show(item)
     }
 }
