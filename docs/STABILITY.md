@@ -1,5 +1,11 @@
 # Filetile 稳定性评估 / Stabilization
 
+## 0.34.3 发布验证 · 2026-12-10
+
+发布构建 83 的本机回归通过 886 项基础检查、36 项英文真实窗口检查、35 项中文专项检查及 3 项中文真实窗口检查。工具栏专项在 1200 和 780 点宽的窗口切换文字，检查按钮的水平位置和溢出菜单。签名 ZIP 为 7,264,550 字节，包内普通文件合计 13,971,509 字节。以下性能数据仍是 0.29.x 的历史实测，不代表在 0.34.3 上重新跑过基准。
+
+## 历史基线
+
 **2026-12-03 · 0.29.3 → 0.29.4 · Apple M1、macOS 27.2.1、arm64。** 当前目标是把已有的文件操作做得可预测。0.29.4 是维护版本；不同文件系统、系统版本和长时间运行仍需要实际使用验证。
 
 **English:** This maintenance cycle focuses on consistent file destinations, responsive selection and repeatable releases. The figures below are local warm-cache medians, not guarantees. Before 1.0, repeat the disk, network, accessibility and upgrade scenarios below on more than one Mac.

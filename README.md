@@ -11,8 +11,10 @@
 - **Keep both ends in view.** Split a pane horizontally or vertically and give each pane its own tabs. A window supports up to 16 panes and restores your layout next time.
 - **Look inside without leaving.** Expand a folder inline, or press Space on a folder or ZIP archive to preview its contents.
 - **Finish a batch in place.** Drag files between folders, rename a set of photos, or compare two directories before syncing them.
+- **Keep a search in the sidebar.** Save recently modified PDFs in Downloads as a Smart Folder. Reopen it to see the originals that currently match in Spotlight.
+- **Give each folder its own layout.** Show Tags in a photo folder and Size in a delivery folder. Each tab remembers its columns per folder. Toolbar actions stay in place when you toggle captions.
 
-[All file operations and supported formats](docs/GUIDE.md) · [Release notes](https://github.com/Doithoo/Filetile/releases)
+[Toolbar setup](docs/GUIDE.md#set-up-the-toolbar) · [Smart Folders](docs/GUIDE.md#smart-folders) · [File operations and supported formats](docs/GUIDE.md#file-operations-and-format-support) · [Release notes](https://github.com/Doithoo/Filetile/releases)
 
 ## Install on macOS
 
@@ -23,8 +25,6 @@ The published app requires **macOS 26 or later** and a **Mac with Apple silicon*
 3. If macOS cannot verify the developer on first launch and you trust the copy downloaded from this project, go to **System Settings → Privacy & Security → Security → Open Anyway**, then confirm. Skip this step if Filetile opens normally.
 
 To change the interface language, open **Settings → General → Interface language**, choose a language, then quit and reopen the app.
-
-Already using an earlier version? Use **Check for Updates…** in your existing app to move to Filetile with your settings intact.
 
 For subsequent releases, choose **Filetile → Check for Updates…**, or enable **Settings → Updates → Automatically check for and install updates**. Sparkle verifies the signed update feed and download. Automatic updates install when you quit; you don’t have to replace the app by hand.
 
