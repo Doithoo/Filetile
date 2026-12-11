@@ -25,6 +25,7 @@ struct NavigationRegressionScene: App {
     var body: some Scene {
         WindowGroup("Filetile Navigation Regression") {
             ContentView(app: app)
+                .focusedSceneValue(\.filetileWorkspace, app)
                 .task {
                     guard !started else { return }
                     started = true
@@ -33,7 +34,7 @@ struct NavigationRegressionScene: App {
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1100, height: 700)
-        .commands { HelpCommands() }
+        .commands { WorkspaceCommands(); HelpCommands() }
     }
 
     private func verify() async {
@@ -58,6 +59,44 @@ struct NavigationRegressionScene: App {
                 NSApp.terminate(nil)
                 return
             }
+            let goTitle = L10n.tr("Go")
+            func menu(containing title: String) -> NSMenu? {
+                NSApp.mainMenu?.items.compactMap(\.submenu).first { $0.item(withTitle: title) != nil }
+            }
+            guard let go = NSApp.mainMenu?.item(withTitle: goTitle)?.submenu,
+                  let file = menu(containing: L10n.tr("New Window")),
+                  let appMenu = NSApp.mainMenu?.items.first?.submenu else {
+                throw FileOperationSafety.failure("Missing workspace menus")
+            }
+            SettingsMenuIcon.shared.update()
+            // Exercise actual AppKit tracking, including the macOS 27 visibility preference.
+            func track(_ menu: NSMenu, in host: NSWindow? = nil) {
+                let timer = Timer(timeInterval: 0.2, target: menu, selector: #selector(NSMenu.cancelTrackingWithoutAnimation), userInfo: nil, repeats: false)
+                RunLoop.main.add(timer, forMode: .eventTracking)
+                menu.popUp(positioning: nil, at: .zero, in: (host ?? window).contentView)
+            }
+            track(appMenu)
+            guard let settingsItem = appMenu.item(withTitle: L10n.tr("Settings…")) else {
+                throw FileOperationSafety.failure("Missing Settings menu item")
+            }
+            try Regression.check(settingsItem.image != nil && settingsItem.keyEquivalent == ",", "tracked Settings item has a gear and its keyboard shortcut")
+            if #available(macOS 27, *) {
+                try Regression.check((settingsItem.value(forKey: "preferredImageVisibility") as? Int) == 1, "AppKit displays the Settings gear")
+            }
+            window.makeKeyAndOrderFront(nil)
+            try await Task.sleep(for: .milliseconds(300))
+            track(file)
+            track(go)
+            try Regression.check(file.item(withTitle: L10n.tr("Rename…")) != nil && file.item(withTitle: L10n.tr("Move to…")) != nil
+                                 && menu(containing: L10n.tr("Go to Folder…")) === go, "file actions and navigation live in their native menus")
+            let pane = app.active
+            let other = app.groups.last!.current
+            let otherURL = other.currentURL
+            pane.navigate(to: root.appending(path: "Projects"))
+            try await Regression.until("Back menu enables") { go.update(); return go.item(withTitle: L10n.tr("Back"))?.isEnabled == true }
+            go.performActionForItem(at: go.indexOfItem(withTitle: L10n.tr("Back")))
+            try await Regression.until("Go Back navigates active pane") { pane.currentURL.path == root.path }
+            try Regression.check(other.currentURL == otherURL, "Go leaves the other pane alone")
             let settings = SettingsCenter.shared
             ToolCatalog.def("customize")?.run(app) // Toolbar Settings entry.
             guard let settingsWindow = settings.window, let closeButton = settingsWindow.standardWindowButton(.closeButton) else {
@@ -67,6 +106,13 @@ struct NavigationRegressionScene: App {
             try await Regression.until("settings window becomes key") { settingsWindow.isKeyWindow }
             try Regression.check(settingsWindow !== window && window.isVisible && window.attachedSheet == nil && closeButton.isEnabled,
                                  "settings opens as a separate nonmodal window")
+            try await Task.sleep(for: .milliseconds(150))
+            track(go, in: settingsWindow)
+            try await Regression.until("Go is disabled in Settings") {
+                let current = NSApp.mainMenu?.item(withTitle: goTitle)?.submenu
+                current?.update()
+                return current?.item(withTitle: L10n.tr("Go to Folder…"))?.isEnabled == false
+            }
             settings.show(for: app)
             try Regression.check(settings.window === settingsWindow, "opening settings twice reuses the same window")
             closeButton.performClick(nil)

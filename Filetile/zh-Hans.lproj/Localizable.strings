@@ -681,7 +681,7 @@
 "Updates and feedback" = "更新与反馈";
 "Updates download in the background and install when you quit. You can also check and install now." = "更新在后台下载，并在退出应用时安装。你也可以立即检查并安装更新。";
 "Updates from the Filetile release channel." = "从 Filetile 官方发布渠道获取更新。";
-"Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. The Go To toolbar button opens a folder browser; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders." = "使用侧栏可打开收藏夹、磁盘和废纸篓。点击路径导航中的箭头可浏览子文件夹。工具栏的“前往”按钮可打开文件夹浏览器；点击路径栏空白处可输入完整路径。路径输入支持中文名称和 Tab 补全。搜索会筛选当前窗格，并可选择包含子文件夹。";
+"Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. Use the Go menu to navigate the active pane. Go to Folder opens the same folder browser as the toolbar button; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders." = "使用侧栏可打开收藏夹、磁盘和废纸篓。点击路径导航中的箭头可浏览子文件夹。在“前往”菜单中可以导航当前窗格。“前往文件夹…”与工具栏按钮打开同一个文件夹浏览器；点击路径栏空白处可输入完整路径。路径输入支持中文名称和 Tab 补全。搜索会筛选当前窗格，并可选择包含子文件夹。";
 "User Guide" = "使用指南";
 "Version {0} is available." = "版本 {0} 已发布。";
 "Video" = "视频";
@@ -993,3 +993,4 @@
 "New windows" = "新建窗口";
 "Starting folder" = "起始文件夹";
 "These defaults apply to new windows. Restored windows keep their folders and pane layout." = "这些设置只用于新建窗口。恢复工作区时仍使用原来的文件夹和窗格布局。";
+"Image Tools" = "图像工具";

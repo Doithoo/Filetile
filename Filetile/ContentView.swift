@@ -92,9 +92,6 @@ struct ContentView: View {
             Group {
                 Button(L10n.tr("Back")) { app.active.goBack() }.keyboardShortcut(.leftArrow, modifiers: .command)
                 Button(L10n.tr("Forward")) { app.active.goForward() }.keyboardShortcut(.rightArrow, modifiers: .command)
-                Button(L10n.tr("Back ")) { app.active.goBack() }.keyboardShortcut("[", modifiers: .command)
-                Button(L10n.tr("Forward ")) { app.active.goForward() }.keyboardShortcut("]", modifiers: .command)
-                Button(L10n.tr("Enclosing")) { app.active.goUp() }.keyboardShortcut(.upArrow, modifiers: .command)
                 Button(L10n.tr("Hidden")) { app.active.toggleHidden() }.keyboardShortcut(".", modifiers: [.command, .shift])
                 Button(L10n.tr("Reload")) { app.active.load() }.keyboardShortcut(FileMenuCommand.refresh.shortcut)
                 if app.showPalette {

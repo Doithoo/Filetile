@@ -681,7 +681,7 @@
 "Updates and feedback" = "Updates and feedback";
 "Updates download in the background and install when you quit. You can also check and install now." = "Updates download in the background and install when you quit. You can also check and install now.";
 "Updates from the Filetile release channel." = "Updates from the Filetile release channel.";
-"Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. The Go To toolbar button opens a folder browser; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders." = "Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. The Go To toolbar button opens a folder browser; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.";
+"Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. Use the Go menu to navigate the active pane. Go to Folder opens the same folder browser as the toolbar button; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders." = "Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. Use the Go menu to navigate the active pane. Go to Folder opens the same folder browser as the toolbar button; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.";
 "User Guide" = "User Guide";
 "Version {0} is available." = "Version {0} is available.";
 "Video" = "Video";
@@ -993,3 +993,4 @@
 "New windows" = "New windows";
 "Starting folder" = "Starting folder";
 "These defaults apply to new windows. Restored windows keep their folders and pane layout." = "These defaults apply to new windows. Restored windows keep their folders and pane layout.";
+"Image Tools" = "Image Tools";

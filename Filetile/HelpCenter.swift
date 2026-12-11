@@ -85,7 +85,7 @@ struct HelpTopic: Identifiable {
 enum HelpContent {
     static let topics: [HelpTopic] = [
         HelpTopic(title: L10n.tr("Browse and find files"), symbol: "folder",
-                  text: L10n.tr("Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. The Go To toolbar button opens a folder browser; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.")),
+                  text: L10n.tr("Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. Use the Go menu to navigate the active pane. Go to Folder opens the same folder browser as the toolbar button; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.")),
         HelpTopic(title: L10n.tr("Smart Folders"), symbol: "folder.badge.gearshape",
                   text: L10n.tr("Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.")),
         HelpTopic(title: L10n.tr("Windows, tabs and panes"), symbol: "rectangle.split.2x1",

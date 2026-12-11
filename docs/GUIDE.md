@@ -15,6 +15,8 @@
 
 A window supports up to 16 panes. Tabs, folder locations and split proportions restore across launches. Open a separate window with **⌘N** or another tab in the current pane with **⌘T**.
 
+Use **Go** to move back (⌘[), forward (⌘]), up to the enclosing folder (⌘↑), or directly to a path (⇧⌘G). Navigation affects only the active pane. Use **File** for actions on selected items, such as renaming, moving or compressing them. Pane splits are in **View**.
+
 ## Settings and new windows
 
 Click the toolbar gear or choose **Filetile → Settings…** (⌘,) to open a separate window. The red close button and **⌘W** close only Settings. Reopening it restores the last category. Changes are saved immediately; a language change takes effect after relaunch.

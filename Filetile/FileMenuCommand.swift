@@ -164,9 +164,10 @@ extension PaneSplitAxis {
 /// The release can still be compiled with the macOS 26 SDK. This is the public
 /// macOS 27 NSMenuItem.preferredImageVisibility setter (visible = 1).
 enum FileMenuImages {
-    private static func show(_ item: NSMenuItem) {
+    static func show(_ item: NSMenuItem) {
         guard item.image != nil, #available(macOS 27, *),
-              item.responds(to: NSSelectorFromString("setPreferredImageVisibility:")) else { return }
+              item.responds(to: NSSelectorFromString("setPreferredImageVisibility:")),
+              (item.value(forKey: "preferredImageVisibility") as? Int) != 1 else { return }
         item.setValue(1, forKey: "preferredImageVisibility")
     }
     static func show(in menu: NSMenu) {
@@ -201,8 +202,5 @@ struct FileSelectionCommands: View {
                 app.favorites.insert(Array(app.active.folders(in: urls)), before: nil)
             }.disabled(app.active.folders(in: urls).isEmpty)
         }.disabled(urls.isEmpty)
-        ForEach(PaneSplitAxis.allCases, id: \.self) { axis in
-            axis.menuCommand.button { app.splitPane(app.active, axis: axis) }.disabled(!app.canSplitPane)
-        }
     }
 }
