@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Validate bilingual resources and literal L10n.tr coverage before building."""
 from collections import Counter
-import json
 from pathlib import Path
 import re
-import subprocess
+from apple_resources import read_strings
 
 ROOT = Path(__file__).resolve().parents[1] / "Filetile"
 
@@ -78,22 +77,6 @@ def message_key(literal):
             result += source[index]
             index += 1
     return re.sub(r"\\u\{([0-9a-fA-F]+)\}", lambda m: chr(int(m[1], 16)), result)
-
-
-def read_strings(path):
-    subprocess.run(["plutil", "-lint", str(path)], check=True, capture_output=True)
-    entries = {}
-    for line in path.read_text().splitlines():
-        if not line.strip() or line.lstrip().startswith("/*"):
-            continue
-        match = re.fullmatch(r'("(?:\\.|[^"\\])*") = ("(?:\\.|[^"\\])*");', line)
-        if not match:
-            raise ValueError(f"Invalid resource line in {path}: {line}")
-        key, value = (json.loads(x) for x in match.groups())
-        if key in entries:
-            raise ValueError(f"Duplicate key: {key}")
-        entries[key] = value
-    return entries
 
 
 def main():

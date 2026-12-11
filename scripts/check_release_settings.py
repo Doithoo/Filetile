@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 """Check the Xcode and scripted release channels without private keys or network."""
 import plistlib
-import json
-import subprocess
 import re
 
+from apple_resources import read_project, read_strings
 from build_support import BUNDLE_ID, CONFIG, FEED_URL, ROOT
 
 
 def main():
-    # plutil accepts Xcode's trailing commas. Read the app target, whose
-    # deployment setting takes precedence over the project-wide default.
-    project = json.loads(subprocess.check_output([
-        "plutil", "-convert", "json", "-o", "-", str(ROOT / "Filetile.xcodeproj/project.xcproj")
-    ]))
+    project = read_project(ROOT / "Filetile.xcodeproj/project.xcproj")
     target, = [t for t in project["targets"] if t["name"] == CONFIG["product_name"]]
     settings = {**project["build-settings"], **target["build-settings"]}
     expected = {
@@ -42,7 +37,7 @@ def main():
         raise SystemExit("Source and Xcode directory names must match the product, including case")
     for language in info["CFBundleLocalizations"]:
         table = sources / (language + ".lproj") / "InfoPlist.strings"
-        strings = json.loads(subprocess.check_output(["plutil", "-convert", "json", "-o", "-", str(table)]))
+        strings = read_strings(table)
         if not all(strings.get(k) == brand for k in ("CFBundleName", "CFBundleDisplayName")):
             raise SystemExit(f"Localized product name mismatch: {table}")
     # Only the actual upstream credit URL and the existing vault mount path
