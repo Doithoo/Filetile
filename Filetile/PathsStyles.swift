@@ -104,7 +104,7 @@ extension Color {
     /// The accent chosen in Settings.
     static var filetile: Color {
         let i = AccentStore.shared.index
-        return SettingsSheet.accents[min(max(i, 0), SettingsSheet.accents.count - 1)]
+        return SettingsView.accents[min(max(i, 0), SettingsView.accents.count - 1)]
     }
 }
 

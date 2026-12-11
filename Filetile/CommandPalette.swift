@@ -57,7 +57,7 @@ struct AppCommand: Identifiable {
         AppCommand(id: "shortcuts", title: L10n.tr("Keyboard Shortcuts"), keys: "⌥ ⌘ K") { $0.showShortcuts.toggle() },
         AppCommand(id: "customize", title: L10n.tr("Customize Toolbar…")) { $0.showCustomize = true },
         AppCommand(id: "restoreToolbar", title: L10n.tr("Restore Toolbar Defaults")) { $0.toolbarModel.restoreDefaults() },
-        AppCommand(id: "settings", title: L10n.tr("Settings…"), keys: "⌘ ,") { $0.showSettings = true },
+        AppCommand(id: "settings", title: L10n.tr("Settings…"), keys: "⌘ ,") { SettingsCenter.shared.show(for: $0) },
     ] + ImageOutputFormat.writable.map { format in
         AppCommand(id: "to" + format.rawValue, title: L10n.tr("Convert Image to \(format.rawValue)"),
                    isEnabled: { ImageOutputFormat.choices(for: $0.active.selection).contains(format) }) {

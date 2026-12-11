@@ -338,6 +338,22 @@ extension Regression {
             reopened.closeTab()
             try await until("reopened window closes") { !reopenedWindow.isVisible }
         }
+        let previousPath = defaults.object(forKey: NewWindowFolder.key)
+        defer { defaults.set(previousPath, forKey: NewWindowFolder.key) }
+        defaults.set(a.path, forKey: NewWindowFolder.key)
+        let fresh = AppModel()
+        try check(fresh.active.currentURL == a, "new unaddressed window uses the chosen starting folder")
+        fresh.active.navigate(to: b)
+        fresh.stop()
+        let restoredWindow = AppModel(workspaceID: fresh.workspaceID)
+        try check(restoredWindow.active.currentURL == b, "restored window keeps its saved folder over the start preference")
+        restoredWindow.stop()
+        let missing = root.appending(path: "not-mounted")
+        defaults.set(missing.path, forKey: NewWindowFolder.key)
+        try check(NewWindowFolder.resolve() == FileManager.default.homeDirectoryForCurrentUser
+                  && defaults.string(forKey: NewWindowFolder.key) == missing.path,
+                  "an unavailable starting folder falls back to Home without clearing the preference")
+        defaults.set(a.path, forKey: NewWindowFolder.key)
         for twoPanes in [false, true] {
             defaults.set(twoPanes, forKey: "startDual")
             let id = UUID()

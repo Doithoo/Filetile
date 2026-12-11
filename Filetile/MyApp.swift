@@ -27,6 +27,10 @@ private struct WorkspaceCommands: Commands {
     @FocusedValue(\.filetileWorkspace) private var focusedWorkspace
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button(L10n.tr("Settings…")) { SettingsCenter.shared.show(for: focusedWorkspace) }
+                .keyboardShortcut(",", modifiers: .command)
+        }
         CommandGroup(after: .appInfo) {
             Button(L10n.tr("Check for Updates…")) { UpdateChecker.shared.check() }
                 .disabled(!UpdateChecker.shared.canCheck)
@@ -79,10 +83,6 @@ private struct WorkspaceCommands: Commands {
                 Button(app.redoTitle ?? L10n.tr("Redo")) { app.redo() }
                     .keyboardShortcut("z", modifiers: [.command, .shift])
                     .disabled(app.historyBusy)
-            }
-            CommandGroup(replacing: .appSettings) {
-                Button(L10n.tr("Settings…")) { app.showSettings = true }
-                    .keyboardShortcut(",", modifiers: .command)
             }
             CommandGroup(after: .toolbar) {
                 if app.focusedPaneID != nil {
@@ -184,7 +184,10 @@ private struct WorkspaceCommands: Commands {
                 Button(L10n.tr("Synchronize…")) { app.synchronize() }
             }
             CommandGroup(replacing: .saveItem) {
-                Button(L10n.tr("Close Tab")) { app.closeTab() }
+                Button(L10n.tr("Close Tab")) {
+                    if let settings = SettingsCenter.shared.window, settings.isKeyWindow { settings.performClose(nil) }
+                    else { app.closeTab() }
+                }
                     .keyboardShortcut("w", modifiers: .command)
             }
         }

@@ -8,7 +8,7 @@ struct ContentView: View {
     @AppStorage("textSize") private var textSize = 1
 
     /// Sets the appearance on the whole app. `preferredColorScheme(nil)` does not reset the window after Light or Dark was chosen.
-    private static func applyAppearance(_ value: Int) {
+    static func applyAppearance(_ value: Int) {
         NSApp.appearance = value == 0 ? NSAppearance(named: .aqua) : (value == 1 ? NSAppearance(named: .darkAqua) : nil)
     }
 
@@ -81,7 +81,7 @@ struct ContentView: View {
             FolderAccess.askOnFirstLaunch(app)
         }
         .onChange(of: appearance) { _, v in Self.applyAppearance(v) }
-        .tint(SettingsSheet.accents[min(max(accent, 0), SettingsSheet.accents.count - 1)])
+        .tint(SettingsView.accents[min(max(accent, 0), SettingsView.accents.count - 1)])
         .navigationTitle(pane.title)
         .toolbar(removing: .sidebarToggle)
         // Preserve the toolbar host while native popovers are open. Replacing
@@ -126,9 +126,6 @@ struct ContentView: View {
         }
         .floatingPanel(isPresented: $model.showSearchPopup) {
             SearchPopup(app: app, pane: app.active)
-        }
-        .floatingPanel(isPresented: $model.showSettings) {
-            SettingsSheet(app: app)
         }
         .floatingPanel(isPresented: $model.showFolderAccess) {
             FolderAccessPrompt()

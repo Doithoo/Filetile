@@ -110,7 +110,6 @@ final class AppModel {
     var sidebarVisibility: NavigationSplitViewVisibility =
         (UserDefaults.standard.object(forKey: "showSidebar") as? Bool ?? true) ? .all : .detailOnly
     var showCustomize = false
-    var showSettings = false
     var showShortcuts = false
     var focusSearch = 0
     /// True while the toolbar Search field is on screen.
@@ -297,7 +296,8 @@ final class AppModel {
         self.workspaceID = workspaceID
         let startDual = UserDefaults.standard.object(forKey: "startDual") as? Bool ?? true
         let location = Self.windowLocations.removeValue(forKey: workspaceID)
-        let initialGroups = (0..<(startDual ? 2 : 1)).map { _ in PaneGroup(tabs: [PaneModel(url: location)]) }
+        let initialURL = location ?? NewWindowFolder.resolve()
+        let initialGroups = (0..<(startDual ? 2 : 1)).map { _ in PaneGroup(tabs: [PaneModel(url: initialURL)]) }
         groups = initialGroups
         layout = .row(initialGroups.map(\.id))
         Self.liveModels.add(self)
@@ -318,6 +318,7 @@ final class AppModel {
     // MARK: Session restore
 
     func stop() {
+        SettingsCenter.shared.detach(self)
         report = nil
         largeFiles = nil
         sync = nil

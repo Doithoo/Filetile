@@ -390,7 +390,7 @@ struct Regression {
         try check(app1.backgroundWrites == 0, "background write tracking clears after compression")
         try check(UpdateChecker.shared.feedURLString(for: SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil).updater) == "https://github.com/Doithoo/Filetile/releases/latest/download/appcast.xml" && UpdateChecker.repo == "Doithoo/Filetile", "updater uses the canonical Filetile repository feed")
 
-        let host = NSHostingView(rootView: SettingsSheet(app: app1).background(Color(nsColor: .windowBackgroundColor)))
+        let host = NSHostingView(rootView: SettingsView(app: app1).background(Color(nsColor: .windowBackgroundColor)))
         let size = host.fittingSize
         host.frame = NSRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: [.titled], backing: .buffered, defer: false)

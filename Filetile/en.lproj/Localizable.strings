@@ -989,3 +989,7 @@
 "Results come from locations indexed by Spotlight." = "Results come from locations indexed by Spotlight.";
 "Enter a valid size range in MB." = "Enter a valid size range in MB.";
 "Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file." = "Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.";
+"Startup" = "Startup";
+"New windows" = "New windows";
+"Starting folder" = "Starting folder";
+"These defaults apply to new windows. Restored windows keep their folders and pane layout." = "These defaults apply to new windows. Restored windows keep their folders and pane layout.";

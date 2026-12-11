@@ -58,6 +58,29 @@ struct NavigationRegressionScene: App {
                 NSApp.terminate(nil)
                 return
             }
+            let settings = SettingsCenter.shared
+            ToolCatalog.def("customize")?.run(app) // Toolbar Settings entry.
+            guard let settingsWindow = settings.window, let closeButton = settingsWindow.standardWindowButton(.closeButton) else {
+                throw FileOperationSafety.failure("Missing native settings close button")
+            }
+            let currentFolder = app.active.currentURL
+            try await Regression.until("settings window becomes key") { settingsWindow.isKeyWindow }
+            try Regression.check(settingsWindow !== window && window.isVisible && window.attachedSheet == nil && closeButton.isEnabled,
+                                 "settings opens as a separate nonmodal window")
+            settings.show(for: app)
+            try Regression.check(settings.window === settingsWindow, "opening settings twice reuses the same window")
+            closeButton.performClick(nil)
+            try await Regression.until("red close button dismisses settings only") { !settingsWindow.isVisible && settings.window == nil }
+            settings.show(for: nil)
+            guard let reopened = settings.window else { throw FileOperationSafety.failure("Settings requires no workspace") }
+            try await Regression.until("reopened settings becomes key") { reopened.isKeyWindow }
+            let commandW = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: reopened.windowNumber,
+                context: nil, characters: "w", charactersIgnoringModifiers: "w", isARepeat: false, keyCode: 13)!
+            try Regression.check(reopened.performKeyEquivalent(with: commandW) && !reopened.isVisible
+                                 && window.isVisible && app.active.currentURL == currentFolder,
+                                 "Command-W closes only settings and leaves the workspace intact")
+            window.makeKeyAndOrderFront(nil)
             if L10n.language == "zh-Hans" {
                 try await Regression.localizationSceneTests(app: app, window: window)
                 print("All \(Regression.checks) Chinese real-window checks passed.")

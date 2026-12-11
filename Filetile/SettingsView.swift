@@ -2,9 +2,8 @@ import SwiftUI
 import ServiceManagement
 
 /// Standard macOS controls, grouped without changing existing preference identities.
-struct SettingsSheet: View {
-    let app: AppModel
-    @Environment(\.closePanel) private var dismiss
+struct SettingsView: View {
+    let app: AppModel?
     enum Page: String, CaseIterable, Identifiable {
         case general = "General", appearance = "Appearance", browsing = "Browsing"
         case window = "Window & Toolbar", updates = "Updates", access = "Folder Access", about = "About"
@@ -21,7 +20,16 @@ struct SettingsSheet: View {
             }
         }
     }
-    @State var page: Page = .general
+    static let pageKey = "settings.lastPage"
+    @State private var page: Page
+    @AppStorage(NewWindowFolder.key) private var initialPath = ""
+    @AppStorage("showInfoPanel") private var defaultInfo = false
+    @AppStorage("toolbar.showLabels.v1") private var defaultLabels = true
+
+    init(app: AppModel?, page: Page? = nil) {
+        self.app = app
+        _page = State(initialValue: page ?? UserDefaults.standard.string(forKey: Self.pageKey).flatMap(Page.init(rawValue:)) ?? .general)
+    }
     @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
     @AppStorage("textSize") private var textSize = 1
@@ -72,28 +80,34 @@ struct SettingsSheet: View {
                     Text(L10n.key(page.rawValue)).font(.title2.bold())
                     Form { pageContent }
                         .formStyle(.grouped)
-                    HStack {
-                        Spacer()
-                        Button(L10n.tr("Done")) { dismiss() }
-                            .keyboardShortcut(.defaultAction)
-                    }
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(width: min(740, max(450, (NSApp.keyWindow?.contentLayoutRect.width ?? 850) - 40)),
-               height: min(560, max(320, (NSApp.keyWindow?.contentLayoutRect.height ?? 700) - 60)))
+        .frame(minWidth: 590, idealWidth: 740, minHeight: 400, idealHeight: 530)
         .background(Color(nsColor: .windowBackgroundColor))
-        .background { Button("") { dismiss() }.keyboardShortcut(.cancelAction).hidden() }
-        .onAppear { DisplayPreferences.migrate() }
-        .onChange(of: showHidden) { _, value in app.setHidden(value) }
-        .onChange(of: calcFolderSizes) { _, _ in app.reloadPanes() }
+        .tint(Self.accents[min(max(accent, 0), Self.accents.count - 1)])
+        .onChange(of: page) { _, value in UserDefaults.standard.set(value.rawValue, forKey: Self.pageKey) }
+        .onAppear { DisplayPreferences.migrate(); ContentView.applyAppearance(appearance) }
+        .onChange(of: appearance) { _, value in ContentView.applyAppearance(value) }
+        .onChange(of: showHidden) { _, value in app?.setHidden(value) }
+        .onChange(of: calcFolderSizes) { _, _ in app?.reloadPanes() }
+    }
+
+    private func chooseInitialFolder() {
+        guard let window = SettingsCenter.shared.window else { return }
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = NewWindowFolder.resolve()
+        panel.beginSheetModal(for: window) { response in
+            if response == .OK, let url = panel.url { initialPath = url.standardizedFileURL.path }
+        }
     }
 
     @ViewBuilder private var pageContent: some View {
-        @Bindable var toolbar = app.toolbarModel
-        @Bindable var model = app
         switch page {
         case .general:
             Section(L10n.tr("Language")) {
@@ -108,7 +122,7 @@ struct SettingsSheet: View {
                         .disabled(AppModel.hasActiveFileOperations)
                 }
             }
-            Section {
+            Section(L10n.tr("Startup")) {
                 Toggle(L10n.tr("Launch at login"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, on in
                         do {
@@ -120,8 +134,6 @@ struct SettingsSheet: View {
                         }
                     }
                 if let loginError { Text(loginError).foregroundStyle(.secondary) }
-                Toggle(L10n.tr("Open new windows with two panes"), isOn: $startDual)
-                Toggle(L10n.tr("Show hidden files"), isOn: $showHidden)
             }
         case .appearance:
             Section {
@@ -147,6 +159,7 @@ struct SettingsSheet: View {
                 }
             }
             Section(L10n.tr("Files")) {
+                Toggle(L10n.tr("Show hidden files"), isOn: $showHidden)
                 Toggle(L10n.tr("Show file extensions"), isOn: $showExtensions)
                 Toggle(L10n.tr("Show file thumbnails"), isOn: $iconPreviews)
                 Text(L10n.tr("Thumbnails load as files become visible. Space still opens system Quick Look."))
@@ -156,28 +169,44 @@ struct SettingsSheet: View {
                 Toggle(L10n.tr("Calculate all folder sizes"), isOn: $calcFolderSizes)
             }
         case .window:
+            Section(L10n.tr("New windows")) {
+                LabeledContent(L10n.tr("Starting folder")) {
+                    Menu {
+                        Button(L10n.tr("Home")) { initialPath = "" }
+                        Button(L10n.tr("Choose Folder…")) { chooseInitialFolder() }
+                    } label: {
+                        Text(initialPath.isEmpty ? L10n.tr("Home") : URL(fileURLWithPath: initialPath).lastPathComponent)
+                            .lineLimit(1).truncationMode(.middle)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .help(initialPath.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : initialPath)
+                }
+                Toggle(L10n.tr("Open new windows with two panes"), isOn: $startDual)
+                Text(L10n.tr("These defaults apply to new windows. Restored windows keep their folders and pane layout."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Section {
                 Toggle(L10n.tr("Show item count, available space and total capacity"), isOn: $statusBar)
                 Toggle(L10n.tr("Show sidebar"), isOn: $showSidebar)
-                Toggle(L10n.tr("Show info panel"), isOn: $model.showInfo)
+                Toggle(L10n.tr("Show info panel"), isOn: Binding(get: { app?.showInfo ?? defaultInfo }, set: { defaultInfo = $0; app?.showInfo = $0 }))
             }
             Section(L10n.tr("Toolbar")) {
-                Toggle(L10n.tr("Show labels"), isOn: $toolbar.showLabels)
-                    .onChange(of: toolbar.showLabels) { _, _ in app.toolbarModel.save() }
+                Toggle(L10n.tr("Show labels"), isOn: Binding(
+                    get: { app?.toolbarModel.showLabels ?? defaultLabels },
+                    set: { defaultLabels = $0; app?.toolbarModel.showLabels = $0; app?.toolbarModel.save() }))
                 Button(L10n.tr("Customize Toolbar…")) {
-                    dismiss()
-                    DispatchQueue.main.async { app.showCustomize = true }
-                }
+                    SettingsCenter.shared.customizeToolbar()
+                }.disabled(app == nil)
             }
         case .updates:
             Section {
                 Toggle(L10n.tr("Automatically check for and install updates"), isOn: Binding(
-                    get: { app.updater.automaticallyUpdates }, set: { app.updater.setAutomaticUpdates($0) }))
+                    get: { UpdateChecker.shared.automaticallyUpdates }, set: { UpdateChecker.shared.setAutomaticUpdates($0) }))
                 Text(L10n.tr("Updates download in the background and install when you quit. You can also check and install now."))
                     .font(.callout).foregroundStyle(.secondary)
-                Button(L10n.tr("Check for updates…")) { app.updater.check() }.disabled(!app.updater.canCheck)
-                Text(app.updater.message).foregroundStyle(.secondary)
-                if let date = app.updater.lastCheck {
+                Button(L10n.tr("Check for updates…")) { UpdateChecker.shared.check() }.disabled(!UpdateChecker.shared.canCheck)
+                Text(UpdateChecker.shared.message).foregroundStyle(.secondary)
+                if let date = UpdateChecker.shared.lastCheck {
                     Text(L10n.tr("Last checked: \(date.formatted(date: .abbreviated, time: .shortened))"))
                         .font(.caption).foregroundStyle(.secondary)
                 }

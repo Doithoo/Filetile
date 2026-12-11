@@ -15,6 +15,12 @@
 
 A window supports up to 16 panes. Tabs, folder locations and split proportions restore across launches. Open a separate window with **⌘N** or another tab in the current pane with **⌘T**.
 
+## Settings and new windows
+
+Click the toolbar gear or choose **Filetile → Settings…** (⌘,) to open a separate window. The red close button and **⌘W** close only Settings. Reopening it restores the last category. Changes are saved immediately; a language change takes effect after relaunch.
+
+Under **Window & Toolbar → New windows → Starting folder**, choose Home or another folder. The two-pane option also applies to new windows. Restoring a workspace or explicitly opening a folder in a new window uses that location instead. If the starting folder is missing or its disk is offline, Filetile uses Home without forgetting your choice. **Show hidden files** is under **Browsing → Files**.
+
 ## Set up the toolbar
 
 Right-click an empty part of the toolbar to switch between **Icon Only** and **Icon and Text**, or choose **Customize Toolbar…** to add, remove or reorder actions. Captions sit below the glass controls. At a given window width, toggling captions keeps buttons in place and leaves the same actions in the overflow menu. Back/Forward and the list/icon view switch stay paired.

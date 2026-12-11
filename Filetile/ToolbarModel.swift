@@ -91,7 +91,7 @@ enum ToolCatalog {
         ToolDef(id: "connect", title: L10n.tr("Connect"), symbol: "globe",
                 run: { $0.showConnect = true }),
         ToolDef(id: "customize", title: L10n.tr("Settings"), symbol: "gearshape",
-                run: { $0.showSettings = true }),
+                run: { SettingsCenter.shared.show(for: $0) }),
     ]
 
     static func def(_ id: String) -> ToolDef? { buttons.first { $0.id == id } }

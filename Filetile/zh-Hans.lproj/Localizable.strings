@@ -989,3 +989,7 @@
 "Results come from locations indexed by Spotlight." = "结果来自 Spotlight 已编入索引的位置。";
 "Enter a valid size range in MB." = "请输入有效的大小范围（MB）。";
 "Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file." = "在侧栏新建智能文件夹，或搜索后点击「存为智能文件夹」。Spotlight 会自动更新匹配的文件。「在文件夹中显示」可打开原件所在位置。移除智能文件夹只会移除规则；将搜索结果移到废纸篓则会移动原文件。";
+"Startup" = "启动";
+"New windows" = "新建窗口";
+"Starting folder" = "起始文件夹";
+"These defaults apply to new windows. Restored windows keep their folders and pane layout." = "这些设置只用于新建窗口。恢复工作区时仍使用原来的文件夹和窗格布局。";

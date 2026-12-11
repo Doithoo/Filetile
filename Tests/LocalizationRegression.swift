@@ -35,7 +35,7 @@ extension Regression {
         let localFS = try fm.attributesOfFileSystem(forPath: root.path)
         try check(local != nil && local?.total == (localFS[.systemSize] as? NSNumber)?.int64Value,
                   "a subdirectory reports the capacity of its containing volume")
-        let catalogKeys = SettingsSheet.Page.allCases.map(\.rawValue)
+        let catalogKeys = SettingsView.Page.allCases.map(\.rawValue)
             + HelpState.Page.allCases.map(\.rawValue)
             + Shortcuts.groups.flatMap { [$0.title] + $0.entries.map(\.name) }
             + ToolCatalog.special.values.map(\.title)
@@ -131,11 +131,12 @@ extension Regression {
         try await until("Chinese Help menu opens") { HelpCenter.shared.window?.isVisible == true }
         if let helpWindow = HelpCenter.shared.window { snapshotLocalization(helpWindow, name: "help-zh-Hans") }
         HelpCenter.shared.window?.close()
-        for page in SettingsSheet.Page.allCases {
-            let settings = NSWindow(contentRect: NSRect(x: 150, y: 150, width: 760, height: 540), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-            settings.isReleasedWhenClosed = false
-            settings.contentView = NSHostingView(rootView: SettingsSheet(app: app, page: page))
-            settings.makeKeyAndOrderFront(nil)
+        let previousPage = UserDefaults.standard.object(forKey: SettingsView.pageKey)
+        defer { UserDefaults.standard.set(previousPage, forKey: SettingsView.pageKey) }
+        for page in SettingsView.Page.allCases {
+            UserDefaults.standard.set(page.rawValue, forKey: SettingsView.pageKey)
+            SettingsCenter.shared.show(for: app)
+            guard let settings = SettingsCenter.shared.window else { throw FileOperationSafety.failure("Missing Settings window") }
             try await Task.sleep(for: .milliseconds(150))
             snapshotLocalization(settings, name: "settings-\(page.rawValue)-zh-Hans")
             if page == .general {
@@ -143,7 +144,7 @@ extension Regression {
                 try await Task.sleep(for: .milliseconds(150))
                 snapshotLocalization(settings, name: "settings-dark-zh-Hans")
             }
-            settings.orderOut(nil); settings.contentView = nil; settings.close()
+            settings.performClose(nil)
         }
         try check(app.active.currentURL.lastPathComponent.hasPrefix("FiletileScene-"), "opening every translated settings page preserves the current directory")
     }
