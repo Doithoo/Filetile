@@ -14,13 +14,13 @@ enum FolderAccess {
 
     private static let hadKey = "hadFullDiskAccess"
 
-    /// `lost`: A previous probe succeeded, but access no longer applies to this running process.
-    static var status: Status {
-        if hasFullDiskAccess {
-            UserDefaults.standard.set(true, forKey: hadKey)
-            return .on
-        }
-        return UserDefaults.standard.bool(forKey: hadKey) ? .lost : .off
+    /// Call only on lifecycle events. Writing defaults while SwiftUI constructs
+    /// the settings form can invalidate its @AppStorage and rebuild it forever.
+    static func refreshStatus(granted: Bool = hasFullDiskAccess, defaults: UserDefaults = .standard) -> Status {
+        let previouslyGranted = defaults.bool(forKey: hadKey)
+        guard granted else { return previouslyGranted ? .lost : .off }
+        if !previouslyGranted { defaults.set(true, forKey: hadKey) }
+        return .on
     }
 
     static func openPrivacySettings() {
@@ -83,7 +83,7 @@ enum FolderAccess {
 
     /// Shows the notice once, and only when the access is not on yet.
     @MainActor static func askOnFirstLaunch(_ app: AppModel) {
-        guard status != .on, !UserDefaults.standard.bool(forKey: askedKey) else { return }
+        guard refreshStatus() != .on, !UserDefaults.standard.bool(forKey: askedKey) else { return }
         UserDefaults.standard.set(true, forKey: askedKey)
         Task {
             try? await Task.sleep(for: .seconds(0.7))
@@ -95,7 +95,7 @@ enum FolderAccess {
 /// Status and button, shown in Settings.
 struct FolderAccessBox: View {
     let scale: CGFloat
-    @State private var status = FolderAccess.status
+    @State private var status: FolderAccess.Status = .off
 
     var body: some View {
         let s = scale
@@ -125,10 +125,15 @@ struct FolderAccessBox: View {
         }
         .padding(12 * s)
         .background(RoundedRectangle(cornerRadius: 8 * s).strokeBorder(Color.primary.opacity(0.12)))
-        .onAppear { status = FolderAccess.status }
+        .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            status = FolderAccess.status
+            refresh()
         }
+    }
+
+    private func refresh() {
+        let current = FolderAccess.refreshStatus()
+        if status != current { status = current }
     }
 
     private var title: String {

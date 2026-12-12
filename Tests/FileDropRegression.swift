@@ -13,7 +13,8 @@ extension Regression {
         try await until("drop folder loads") { !pane.loading }
         let model = FileTableView(pane: pane, app: app, items: pane.sortedItems, selection: [],
                                   sortOrder: pane.sortOrder, scale: 1, striped: false, compact: false)
-        let coordinator = model.makeCoordinator(), table = NSTableView()
+        let coordinator = model.makeCoordinator(), table = QLTableView()
+        table.qlSource = coordinator
         coordinator.items = pane.sortedItems
         let row = coordinator.items.firstIndex { $0.name == "Images" }!
         let fixture = PaneDraggingFixture()
@@ -26,7 +27,13 @@ extension Regression {
         stage(photo)
         try check(coordinator.tableView(table, validateDrop: fixture, proposedRow: row, proposedDropOperation: .on) == .move,
                   "folder-row hover proposes a same-volume move")
+        try check(pane.dropHint != nil, "folder hover displays the drop operation")
+        table.draggingEnded(fixture)
+        try check(pane.dropHint == nil && FileOperationSafety.exists(photo) && !app.transfers.hasActive,
+                  "cancelling a table drag clears the hint without transferring files")
+        _ = coordinator.tableView(table, validateDrop: fixture, proposedRow: row, proposedDropOperation: .on)
         try check(coordinator.tableView(table, acceptDrop: fixture, row: row, dropOperation: .on), "folder row accepts the drop")
+        table.draggingEnded(fixture)
         try await until("file drop finishes") { !app.transfers.hasActive }
         let nested = destination.appending(path: photo.lastPathComponent)
         try check(contents(nested) == "original" && !FileOperationSafety.exists(photo), "drag into Images moves the original")

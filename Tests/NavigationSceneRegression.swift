@@ -115,6 +115,18 @@ struct NavigationRegressionScene: App {
             }
             settings.show(for: app)
             try Regression.check(settings.window === settingsWindow, "opening settings twice reuses the same window")
+            // Switch pages within one live form, rather than opening a new window per page.
+            let titleHeight = settingsWindow.frame.height - settingsWindow.contentLayoutRect.height
+            for page in [SettingsView.Page.updates, .access, .about, .access, .general] {
+                let index = SettingsView.Page.allCases.firstIndex(of: page)!
+                click(settingsWindow, x: 80, fromTop: titleHeight + 25 + CGFloat(index) * 38)
+                try await Regression.until("settings sidebar switches to " + page.rawValue) {
+                    UserDefaults.standard.string(forKey: SettingsView.pageKey) == page.rawValue
+                }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            try Regression.check(settingsWindow.isKeyWindow && app.active.currentURL == currentFolder,
+                                 "settings stays responsive across repeated Folder Access visits")
             closeButton.performClick(nil)
             try await Regression.until("red close button dismisses settings only") { !settingsWindow.isVisible && settings.window == nil }
             settings.show(for: nil)

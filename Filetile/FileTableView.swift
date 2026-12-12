@@ -776,7 +776,7 @@ final class QLTableView: NSTableView {
     }
 
     override func draggingEnded(_ sender: NSDraggingInfo) {
-        super.draggingEnded(sender)
+        // draggingEnded is optional; NSTableView implements draggingExited but not this callback.
         qlSource?.endDrop()
     }
 

@@ -344,6 +344,27 @@ struct Regression {
         try check(preview.urls.isEmpty, "closing the owning workspace releases its preview")
     }
 
+    static func folderAccessTests() throws {
+        final class TrackingDefaults: UserDefaults {
+            var writes = 0
+            override func set(_ value: Bool, forKey key: String) {
+                writes += 1
+                super.set(value, forKey: key)
+            }
+        }
+        let domain = "FiletileAccessTests-\(UUID().uuidString)"
+        let defaults = TrackingDefaults(suiteName: domain)!
+        defer { defaults.removePersistentDomain(forName: domain) }
+        func refresh(_ granted: Bool) -> FolderAccess.Status {
+            FolderAccess.refreshStatus(granted: granted, defaults: defaults)
+        }
+        try check(refresh(false) == .off && defaults.writes == 0, "missing access does not write preferences")
+        try check(refresh(true) == .on && defaults.writes == 1, "first grant records access history")
+        for _ in 0..<100 { _ = refresh(true) }
+        try check(refresh(false) == .lost && refresh(true) == .on && defaults.writes == 1,
+                  "rechecking and restoring access preserve history without more preference writes")
+    }
+
     static func updateTests(_ root: URL) async throws {
         let domain = "FiletileUpdatePreferences-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
@@ -521,6 +542,7 @@ struct Regression {
                 try await nativeUITests(root)
                 try await folderPreviewTests(root)
                 try await enhancedPreviewTests(root)
+                try folderAccessTests()
                 try await updateTests(root)
                 try await browsingTests(root)
                 try await navigationTests(root)
