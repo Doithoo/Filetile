@@ -1,0 +1,86 @@
+const menu = document.querySelector('.menu');
+const bar = document.querySelector('nav');
+const links = document.querySelector('#links');
+const menuOpen = () => menu.getAttribute('aria-expanded') === 'true';
+function toggleMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) links.querySelector('a').focus({ preventScroll: true });
+}
+menu.hidden = false;
+menu.onclick = () => toggleMenu(!menuOpen());
+document.addEventListener('click', event => {
+  if (menuOpen() && (!bar.contains(event.target) || event.target.closest('a'))) toggleMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuOpen()) {
+    toggleMenu(false);
+    menu.focus();
+  }
+});
+bar.addEventListener('focusout', event => {
+  if (menuOpen() && event.relatedTarget && !bar.contains(event.relatedTarget)) toggleMenu(false);
+});
+
+const screenLink = document.querySelector('.screen');
+const shot = screenLink.querySelector('img');
+const nightShot = screenLink.querySelector('source');
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const darkURL = url => url.replace(/-(two|three|four)\.webp$/, '-dark-$1.webp');
+const choices = document.querySelector('.switch');
+let pending;
+choices.hidden = false;
+for (const button of choices.children) {
+  button.onclick = async () => {
+    pending = button;
+    const next = new Image();
+    const url = button.dataset.image;
+    next.src = dark.matches ? darkURL(url) : url;
+    try {
+      await next.decode();
+    } catch {
+      // Keep the last working screenshot if the network drops.
+      return;
+    }
+    if (pending !== button) return;
+    nightShot.srcset = darkURL(url);
+    screenLink.href = shot.src = url;
+    shot.alt = button.dataset.alt;
+    for (const choice of choices.children) choice.setAttribute('aria-pressed', String(choice === button));
+  };
+}
+
+const dialog = document.querySelector('dialog');
+const photo = dialog.querySelector('img');
+const note = dialog.querySelector('.note');
+function preview(title, url, large = false) {
+  dialog.querySelector('#preview-title').textContent = title;
+  photo.hidden = !url;
+  note.hidden = !!url;
+  photo.classList.toggle('large', large);
+  if (url) {
+    photo.src = url;
+    photo.alt = title;
+  }
+  dialog.showModal();
+  dialog.scrollLeft = 0;
+}
+screenLink.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  preview(shot.alt, shot.currentSrc, true);
+};
+dialog.querySelector('button').onclick = () => dialog.close();
+dialog.addEventListener('click', event => {
+  if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener('keydown', event => {
+  if (event.code === 'Space') {
+    event.preventDefault();
+    if (!event.repeat) dialog.close();
+  }
+});
+document.querySelector('.hint').hidden = false;
+for (const file of document.querySelectorAll('[data-preview]')) {
+  file.hidden = false;
+  file.onclick = () => preview(file.dataset.preview, file.querySelector('img')?.src);
+}
