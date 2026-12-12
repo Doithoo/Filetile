@@ -32,6 +32,24 @@ nav {
   -webkit-backdrop-filter: saturate(170%) blur(22px);
   backdrop-filter: saturate(170%) blur(22px);
 }
+nav::after {
+  content: "";
+  position: absolute; inset: auto 0 -1px; height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0071e3, #37b9ef 55%, #596bfa);
+  transform-origin: left;
+  transform: scaleX(var(--scroll-progress, 0));
+}
+@supports (animation-timeline: scroll(root block)) {
+  nav::after {
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes reading-progress {
+    from { transform: scaleX(0) }
+    to { transform: scaleX(1) }
+  }
+}
 .bar, .brand, #links, .utilities, .language, .button, .actions, footer, .text-link {
   display: flex; align-items: center;
 }
@@ -239,7 +257,7 @@ body:has(dialog[open]) { overflow: hidden }
   .menu { display: grid; place-items: center; height: 44px; width: 28px }
   .menu[aria-expanded=false] .i-close,.menu[aria-expanded=true] .i-menu { display: none }
   #links { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; font-size: 13px; gap: 5px; padding-bottom: 10px }
-  nav:has(.menu[hidden]) { position: static }
+  nav:has(.menu[hidden]) { position: relative }
   .bar:has(.menu[aria-expanded=false]:not([hidden])) #links { display: none }
   .bar:has(.menu[aria-expanded=true]) #links { flex-direction: column; align-items: stretch; font-size: 16px; padding: 6px 0 16px }
   #links a { padding: 8px 0 }
@@ -306,6 +324,7 @@ body:has(dialog[open]) { overflow: hidden }
   @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(.98) } }
 }
 @media (forced-colors: active) {
+  nav::after { background: Highlight; forced-color-adjust: none }
   h1 span { -webkit-text-fill-color: currentColor }
   .button,.switch button[aria-pressed=true],.filters button[aria-pressed=true],.ratios label:has(:checked) { border: 1px solid }
 }
