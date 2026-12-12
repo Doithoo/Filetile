@@ -1,113 +1,266 @@
-import SwiftUI
+import AppKit
 
-/// File actions for the icon view.
-struct FileItemMenu: View {
-    let item: FileItem
+/// Both list and icon panes use the same native menu and capture the same
+/// concrete selection. The menu items retain their actions, not the view.
+struct FileItemMenu {
     let pane: PaneModel
     let app: AppModel
     var clipboard: FileClipboard = .shared
-    private var targets: Set<URL> { pane.selection.contains(item.url) ? pane.selection : [item.url] }
 
-    var body: some View {
-        FileMenuCommand.open.button { app.activate(pane); app.openItems(targets, in: pane) }
-        if targets.count == 1 && item.canShowPackageContents {
-            FileMenuCommand.package.button { app.activate(pane); pane.showPackageContents(item.url) }
+    func menu(for clicked: FileItem?) -> NSMenu {
+        let menu = NSMenu()
+        let chosen: [FileItem]
+        if let clicked {
+            if !pane.selection.contains(clicked.url) { pane.selection = [clicked.url] }
+            chosen = pane.selection.count == 1 ? [clicked] : pane.sortedItems.filter { pane.selection.contains($0.url) }
+        } else {
+            pane.selection.removeAll()
+            chosen = []
         }
-        OpenWithContextMenu(urls: targets, app: app)
-        if item.isDirectory && !item.isPackage {
-            FileMenuCommand.openTab.button { app.activate(pane); app.activeGroup.newTab(at: item.url) }
-            FileMenuCommand.openWindow.button { app.openWindow?(item.url) }
-        }
-        Divider()
-        FileMenuCommand.cut.button { app.activate(pane); clipboard.write(targets, cut: true) }
-        FileMenuCommand.copy.button { app.activate(pane); clipboard.write(targets) }
-        FileMenuCommand.paste.button {
-            app.activate(pane)
-            clipboard.paste(in: pane, app: app)
-        }
-        .disabled(!clipboard.canPaste || pane.creationDirectory == nil)
-        FileUndoMenuButton(app: app, pane: pane)
-        Divider()
-        FileMenuCommand.rename.button { app.activate(pane); app.beginRename(targets) }
-        FileMenuCommand.duplicate.button { app.activate(pane); app.duplicate(targets) }
-        FileMenuCommand.copyTo.button { app.activate(pane); app.chooseFolderAndTransfer(targets, move: false) }
-        FileMenuCommand.moveTo.button { app.activate(pane); app.chooseFolderAndTransfer(targets, move: true) }
-        Divider()
-        FileMenuCommand.preview.button { app.activate(pane); app.quickLook(targets) }
-        let images = targets
-        if !ImageOutputFormat.choices(for: images).isEmpty {
-            FileMenuCommand.convert.menu {
-                ImageFormatButtons(urls: images) { format in app.activate(pane); app.convertImages(images, to: format) }
+        populate(menu, chosen: chosen)
+        return menu
+    }
+
+    func populate(_ menu: NSMenu, chosen: [FileItem]) {
+        menu.removeAllItems()
+        menu.autoenablesItems = false
+        defer { FileMenuImages.show(in: menu) }
+        app.activate(pane)
+        let canCreate = pane.creationDirectory != nil
+        if chosen.isEmpty {
+            let folder = item(.folder) { app.newFolder(in: pane) }
+            folder.isEnabled = canCreate
+            menu.addItem(folder)
+            let file = heading(.file)
+            let types = NSMenu()
+            for kind in NewFileKind.allCases {
+                types.addItem(item(kind.title) { app.newFile(kind, in: pane) })
             }
+            file.submenu = types
+            file.isEnabled = canCreate
+            menu.addItem(file)
+            let project = item(.project) { app.activate(pane); app.projectDialog = true }
+            project.isEnabled = canCreate
+            menu.addItem(project)
+            menu.addItem(.separator())
+            let paste = item(.paste) { clipboard.paste(in: pane, app: app) }
+            paste.isEnabled = canCreate && clipboard.canPaste
+            menu.addItem(paste)
+            menu.addItem(undoFileItem(app))
+            menu.addItem(.separator())
+            let select = item(.selectAll) { pane.selection = Set(pane.sortedItems.map(\.url)) }
+            select.isEnabled = !pane.sortedItems.isEmpty
+            menu.addItem(select)
+            menu.addItem(item(.refresh) { pane.reloadKeepingSelection() })
+            menu.addItem(.separator())
+            for axis in PaneSplitAxis.allCases {
+                let split = item(axis.menuCommand) { app.splitPane(pane, axis: axis) }
+                split.isEnabled = app.canSplitPane
+                split.toolTip = app.canSplitPane ? nil : L10n.tr("Up to 16 panes per window")
+                menu.addItem(split)
+            }
+            return
         }
-        if let url = ImageCrop.target(images) {
-            FileMenuCommand.crop.button { app.activate(pane); app.cropURL = url }
+        let urls = Set(chosen.map(\.url))
+        if urls.count == 1, let url = urls.first, chosen.first?.expandable == true {
+            menu.addItem(item(.openTab) { app.activeGroup.newTab(at: url) })
+            menu.addItem(item(.openWindow) { app.openWindow?(url) })
+            menu.addItem(.separator())
         }
-        FileMenuCommand.touch.button { app.activate(pane); app.touch(targets) }
-        FileMenuCommand.copyPath.button { app.copyPath(targets) }
-        if (pane.savedSearchID != nil || pane.isRecents || pane.tagFilter != nil || pane.searchActive), targets.count == 1 {
-            FileMenuCommand.showFolder.button { app.activate(pane); pane.navigateSelecting(item.url) }
+        menu.addItem(item(.open) { app.openItems(urls, in: pane) })
+        if urls.count == 1, let url = urls.first, chosen.first?.canShowPackageContents == true {
+            menu.addItem(item(.package) {
+                app.activate(pane)
+                pane.showPackageContents(url)
+            })
         }
-        FileMenuCommand.finder.button { NSWorkspace.shared.activateFileViewerSelecting(Array(targets)) }
-        FileMenuCommand.terminal.button { app.openTerminal(for: targets) }
-        let folders = targets.count == 1 ? (item.isDirectory ? targets : []) : pane.folders(in: targets)
+        menu.addItem(item(.preview) { app.quickLook(urls) })
+        let apps = app.openApps(for: urls)
+        do {
+            let with = heading(.openWith)
+            let sub = NSMenu()
+            for appURL in apps {
+                let mi = item(FileManager.default.displayName(atPath: appURL.path)) {
+                    app.open(urls, with: appURL)
+                }
+                let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+                icon.size = NSSize(width: 16, height: 16)
+                mi.image = icon
+                sub.addItem(mi)
+            }
+            if !apps.isEmpty { sub.addItem(.separator()) }
+            sub.addItem(item(.other) { app.chooseApplication(for: urls) })
+            with.submenu = sub
+            menu.addItem(with)
+        }
+        menu.addItem(.separator())
+        menu.addItem(item(.cut) { clipboard.write(urls, cut: true) })
+        menu.addItem(item(.copy) { clipboard.write(urls) })
+        let paste = item(.paste) { clipboard.paste(in: pane, app: app) }
+        paste.isEnabled = canCreate && clipboard.canPaste
+        menu.addItem(paste)
+        menu.addItem(undoFileItem(app))
+        menu.addItem(.separator())
+        menu.addItem(item(.rename) { app.beginRename(urls) })
+        menu.addItem(item(.duplicate) { app.duplicate(urls) })
+        menu.addItem(item(.copyTo) { app.chooseFolderAndTransfer(urls, move: false) })
+        menu.addItem(item(.moveTo) {
+            app.activate(pane)
+            app.chooseFolderAndTransfer(urls, move: true)
+        })
+        if app.dual {
+            menu.addItem(item(.copyPane) { app.transfer(urls, move: false) })
+            menu.addItem(item(.movePane) { app.transfer(urls, move: true) })
+        }
+        menu.addItem(.separator())
+        menu.addItem(tagsItem(urls, chosen: chosen))
+        menu.addItem(.separator())
+        for action in ArchiveMenuAction.available(for: urls) {
+            let entry: NSMenuItem
+            switch action {
+            case .compress:
+                entry = heading(action.menuCommand)
+                let formats = NSMenu()
+                for format in ArchiveOutputFormat.allCases {
+                    formats.addItem(item(format.rawValue) { app.compress(urls, as: format) })
+                }
+                entry.submenu = formats
+            case .encrypt, .decrypt:
+                entry = item(action.menuCommand) {
+                        app.encryptionDialog(urls, in: pane, decrypt: action == .decrypt)
+                }
+            case .manage:
+                entry = item(action.menuCommand) { app.managedArchive = urls.first }
+            case .extract:
+                entry = heading(action.menuCommand)
+                let destinations = NSMenu()
+                for choice in ArchiveExtractionChoice.allCases {
+                    let option = item(choice.title) { app.decompress(urls, choice: choice) }
+                    option.image = NSImage(systemSymbolName: choice.symbol, accessibilityDescription: nil)
+                    destinations.addItem(option)
+                }
+                entry.submenu = destinations
+            }
+            entry.toolTip = action.help
+            menu.addItem(entry)
+        }
+        if urls.count == 1, let only = urls.first, chosen.first?.expandable == true {
+            menu.addItem(item(.archiveProject) { app.archiveFolder = only })
+        }
+        if chosen.allSatisfy({ !$0.isDirectory && FileTools.isImage($0.url) }) {
+            menu.addItem(.separator())
+            let formats = ImageOutputFormat.choices(for: urls)
+            if !formats.isEmpty {
+                let convert = heading(.convert)
+                let submenu = NSMenu()
+                for format in formats {
+                    submenu.addItem(item(format.rawValue) { app.convertImages(urls, to: format) })
+                }
+                convert.submenu = submenu
+                menu.addItem(convert)
+            }
+            if let url = ImageCrop.target(urls) {
+                menu.addItem(item(.crop) { app.cropURL = url })
+            }
+            menu.addItem(item(.optimize) { app.optimizeImages(urls) })
+            menu.addItem(item(.strip) { app.stripMetadata(urls) })
+        }
+        menu.addItem(.separator())
+        menu.addItem(item(.copyPath) { app.copyPath(urls) })
+        menu.addItem(item(.touch) { app.touch(urls) })
+        menu.addItem(item(.info) { app.getInfo(urls) })
+        let shareItems = urls.sorted { $0.path < $1.path }
+        let shareMenu = NSMenu()
+        for name in [NSSharingService.Name.sendViaAirDrop, .composeEmail, .composeMessage] {
+            guard let service = NSSharingService(named: name), service.canPerform(withItems: shareItems) else { continue }
+            let mi = item(service.menuItemTitle) { service.perform(withItems: shareItems) }
+            let img = service.image.copy() as? NSImage
+            img?.size = NSSize(width: 16, height: 16)
+            mi.image = img
+            shareMenu.addItem(mi)
+        }
+        if shareMenu.items.isEmpty == false {
+            let shareItem = heading(.share)
+            shareItem.submenu = shareMenu
+            menu.addItem(shareItem)
+        }
+        menu.addItem(item(.finder) { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) })
+        menu.addItem(item(.terminal) { app.openTerminal(for: urls) })
+        let folders = chosen.filter(\.isDirectory).map(\.url)
         if !folders.isEmpty {
-            FileMenuCommand.favorite.button { app.favorites.insert(Array(folders), before: nil) }
+            menu.addItem(.separator())
+            menu.addItem(item(.favorite) {
+                app.favorites.insert(Array(folders), before: nil)
+            })
         }
-        FileMenuCommand.info.button { app.getInfo(targets) }
-        FileMenuCommand.tags.menu {
-            ForEach(TagStore.shared.sidebar) { tag in
-                Button(tag.name) { app.activate(pane); app.toggleTag(tag.name, on: targets) }
-            }
-            Divider()
-            FileMenuCommand.newTag.button { app.activate(pane); app.newTag(for: targets) }
-            FileMenuCommand.removeTags.button { app.activate(pane); app.removeAllTags(targets) }
+        if pane.isRecents || pane.searchActive || pane.tagFilter != nil, urls.count == 1, let url = urls.first {
+            menu.addItem(.separator())
+            menu.addItem(item(.showFolder) {
+                pane.navigateSelecting(url)
+            })
         }
-        ArchiveContextActions(urls: targets, app: app, pane: pane)
-        if !targets.allSatisfy({ TrashLocation.contains($0) }) {
-            FileMenuCommand.trash.button { app.activate(pane); app.trash(targets, from: pane) }
+        menu.addItem(.separator())
+        if !urls.allSatisfy({ TrashLocation.contains($0) }) {
+            menu.addItem(item(.trash) {
+                app.trash(urls, from: pane)
+            })
         }
-        FileMenuCommand.deleteNow.button(role: .destructive) { app.activate(pane); app.deleteImmediately(targets) }
+        menu.addItem(item(.deleteNow) { app.deleteImmediately(Set(urls)) })
     }
-}
 
-private struct FileUndoMenuButton: View {
-    let app: AppModel
-    let pane: PaneModel
+    private func tagsItem(_ urls: Set<URL>, chosen: [FileItem]) -> NSMenuItem {
+        let store = TagStore.shared
+        let top = heading(.tags)
+        let sub = NSMenu()
+        for tag in store.sidebar {
+            let n = chosen.filter { f in f.tags.contains { store.matches($0, tag.name) } }.count
+            let mi = item(tag.name) { app.toggleTag(tag.name, on: urls) }
+            mi.state = n == 0 ? .off : (n == chosen.count ? .on : .mixed)
+            mi.attributedTitle = FinderTags.menuTitle(tag.name, color: tag.color)
+            sub.addItem(mi)
+        }
+        sub.addItem(.separator())
+        sub.addItem(item(.newTag) { app.newTag(for: urls) })
+        if chosen.contains(where: { !$0.tags.isEmpty }) {
+            sub.addItem(item(.removeTags) { app.removeAllTags(urls) })
+        }
+        top.submenu = sub
+        return top
+    }
 
-    var body: some View {
+    private func undoFileItem(_ app: AppModel) -> NSMenuItem {
         let id = app.undoSteps.last?.id
-        FileMenuCommand.undo.button(app.undoTitle) {
-            app.activate(pane)
-            app.undoFileOperation(ifCurrent: id)
-        }
-        .disabled(!app.canUndoFileOperation)
+        let entry = item(.undo, title: app.undoTitle) { app.undoFileOperation(ifCurrent: id) }
+        entry.isEnabled = app.canUndoFileOperation
+        return entry
     }
-}
 
-struct FolderBackgroundMenu: View {
-    let pane: PaneModel
-    let app: AppModel
-    private var canCreate: Bool { pane.creationDirectory != nil }
+    private func heading(_ command: FileMenuCommand) -> NSMenuItem {
+        let heading = NSMenuItem(title: command.title, action: nil, keyEquivalent: "")
+        command.decorate(heading)
+        return heading
+    }
 
-    var body: some View {
-        FileMenuCommand.folder.button { app.newFolder(in: pane) }.disabled(!canCreate)
-        FileMenuCommand.file.menu {
-            ForEach(NewFileKind.allCases) { kind in
-                Button(kind.title) { app.newFile(kind, in: pane) }
-            }
-        }.disabled(!canCreate)
-        Divider()
-        FileMenuCommand.paste.button {
+    private func item(_ command: FileMenuCommand, title: String? = nil, _ action: @escaping () -> Void) -> NSMenuItem {
+        let entry = item(title ?? command.title, action)
+        command.decorate(entry)
+        return entry
+    }
+
+    private func item(_ title: String, _ action: @escaping () -> Void) -> NSMenuItem {
+        let box = ActionBox {
             app.activate(pane)
-            FileClipboard.shared.paste(in: pane, app: app)
-        }.disabled(!canCreate || !FileClipboard.shared.canPaste)
-        FileUndoMenuButton(app: app, pane: pane)
-        Divider()
-        FileMenuCommand.refresh.button { app.activate(pane); pane.reloadKeepingSelection() }
-        Divider()
-        ForEach(PaneSplitAxis.allCases, id: \.self) { axis in
-            axis.menuCommand.button { app.splitPane(pane, axis: axis) }.disabled(!app.canSplitPane)
+            action()
         }
+        let mi = NSMenuItem(title: title, action: #selector(ActionBox.run), keyEquivalent: "")
+        mi.target = box
+        mi.representedObject = box
+        return mi
+    }
+
+    private final class ActionBox: NSObject {
+        let action: () -> Void
+        init(_ action: @escaping () -> Void) { self.action = action }
+        @objc func run() { action() }
     }
 }

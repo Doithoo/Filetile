@@ -5,23 +5,9 @@ struct BreadcrumbBar: View {
     let pane: PaneModel
     let app: AppModel
     @AppStorage("textSize") private var textSize = 1
-    @State private var contentWidth: CGFloat = 0
-    @State private var viewWidth: CGFloat = 0
     @State private var editing = false
 
     private var s: CGFloat { UIScale.value(textSize) }
-
-    /// Shows the end of a long path, or the start when everything fits. Runs again whenever the pane is resized,
-    /// so an offset from an earlier, narrower layout never sticks.
-    private func align(_ proxy: ScrollViewProxy) {
-        DispatchQueue.main.async {
-            if contentWidth <= viewWidth + 0.5 {
-                proxy.scrollTo("start", anchor: .leading)
-            } else {
-                proxy.scrollTo("end", anchor: .trailing)
-            }
-        }
-    }
 
     /// Mounted volume (under /Volumes) the pane is in, if any. Its crumbs start at the volume, not at the boot disk.
     private var volumeRoot: URL? {
@@ -175,7 +161,7 @@ struct BreadcrumbBar: View {
         .onChange(of: app.showSearchPopup) { _, open in if open { editing = false } }
     }
 
-    private func pathEditingArea(width: CGFloat) -> some View {
+    private func pathEditingArea(width: CGFloat?) -> some View {
         Button(action: editPath) {
             Color.clear
                 .frame(width: width, height: 44 * s)
@@ -186,60 +172,80 @@ struct BreadcrumbBar: View {
         .accessibilityLabel(L10n.tr("Edit path"))
     }
 
+    // Reserve the leaf first. Keep the volume and as many trailing
+    // components as fit, with a single menu for the omitted ancestors.
+    private func omitted(_ paths: [URL], width: CGFloat, root: String) -> Range<Int> {
+        guard paths.count > 1 else { return 0..<0 }
+        let font = NSFont.systemFont(ofSize: 14 * s, weight: .medium)
+        func cost(_ i: Int) -> CGFloat {
+            let name = i == 0 ? root : paths[i].lastPathComponent
+            return ceil((name as NSString).size(withAttributes: [.font: font]).width) + 52 * s
+        }
+        var space = width - 28 - cost(paths.count - 1)
+        let first = cost(0)
+        if paths.count == 2 && space >= first { return 0..<0 }
+        let start = space >= first + 34 * s ? 1 : 0
+        if start == 1 { space -= first }
+        var end = paths.count - 1
+        while end > start {
+            let next = cost(end - 1)
+            if space < next + (end - 1 == start ? 0 : 34 * s) { break }
+            space -= next
+            end -= 1
+        }
+        return start..<end
+    }
+
     private var breadcrumbs: some View {
-            ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 0) {
-                Color.clear.frame(width: 0, height: 1).id("start")
-                HStack(spacing: 6 * s) {
-                    ForEach(Array(crumbs.enumerated()), id: \.offset) { i, url in
-                        HStack(spacing: 1) {
-                        Button { app.activate(pane); pane.navigate(to: url) } label: {
-                            HStack(spacing: 5 * s) {
-                                if i == 0 {
-                                    Image(systemName: rootIcon)
-                                        .font(.system(size: 12 * s))
-                                        .foregroundStyle(Color.primary.opacity(0.55))
-                                } else {
-                                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                                        .resizable()
-                                        .frame(width: 15 * s, height: 15 * s)
+        let paths = crumbs
+        let root = rootName
+        return GeometryReader { geometry in
+            let skipped = omitted(paths, width: geometry.size.width, root: root)
+            HStack(spacing: 6 * s) {
+                ForEach(paths.indices.filter { !skipped.contains($0) || $0 == skipped.lowerBound }, id: \.self) { i in
+                    if skipped.contains(i) {
+                        Menu {
+                            ForEach(skipped, id: \.self) { index in
+                                Button(index == 0 ? root : paths[index].lastPathComponent) {
+                                    app.activate(pane)
+                                    pane.navigate(to: paths[index])
                                 }
-                                Text(i == 0 ? rootName : url.lastPathComponent)
-                                    .font(.system(size: 14 * s))
-                                    .lineLimit(1)
                             }
+                        } label: {
+                            Image(systemName: "ellipsis").frame(width: 26 * s, height: 28 * s)
                         }
-                        .buttonStyle(.plain)
-                        .contextMenu { crumbMenu(url, isRoot: i == 0) }
-                        BreadcrumbFoldersButton(app: app, pane: pane, url: url, scale: s)
+                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                        .accessibilityLabel(L10n.tr("Parent folders")).help(L10n.tr("Parent folders"))
+                    } else {
+                        let url = paths[i]
+                        let last = i == paths.count - 1
+                        HStack(spacing: 1) {
+                            Button { app.activate(pane); pane.navigate(to: url) } label: {
+                                HStack(spacing: 5 * s) {
+                                    if i == 0 {
+                                        Image(systemName: rootIcon).font(.system(size: 12 * s))
+                                    } else {
+                                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                                            .resizable().frame(width: 15 * s, height: 15 * s)
+                                    }
+                                    Text(i == 0 ? root : url.lastPathComponent)
+                                        .font(.system(size: 14 * s, weight: last ? .medium : .regular))
+                                        .foregroundStyle(last ? Color.primary : Color.secondary)
+                                        .lineLimit(1).truncationMode(.middle)
+                                }
+                            }
+                            .buttonStyle(.plain).help(url.path)
+                            .contextMenu { crumbMenu(url, isRoot: i == 0) }
+                            BreadcrumbFoldersButton(app: app, pane: pane, url: url, scale: s)
                         }
-                        .id(i)
                     }
                 }
-                .padding(.horizontal, 14)
-                Color.clear.frame(width: 0, height: 1).id("end")
-                }
-                .background(GeometryReader { g in
-                    Color.clear.onChange(of: g.size.width, initial: true) { _, w in contentWidth = w; align(proxy) }
-                })
+                // Keep the editing button beside the disclosures, never below
+                // them: overlapping SwiftUI buttons compete for the same click.
+                pathEditingArea(width: nil).layoutPriority(-1)
             }
-            .background(GeometryReader { g in
-                Color.clear.onChange(of: g.size.width, initial: true) { _, w in viewWidth = w; align(proxy) }
-            })
-            // Soft fade at the left edge, so a long path that scrolls under it never ends hard against the border.
-            .mask(
-                HStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 24 * s)
-                    Rectangle()
-                }
-            )
-            .onChange(of: pane.currentURL) { _, _ in align(proxy) }
-            .overlay(alignment: .trailing) {
-                // Only unused space edits the address; folder buttons keep their own actions.
-                pathEditingArea(width: max(0, viewWidth - contentWidth))
-            }
+            .padding(.leading, 14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
 }
@@ -268,7 +274,8 @@ private struct BreadcrumbFoldersButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .help(L10n.tr("Browse subfolders of ") + (url.path == "/" ? "/" : url.lastPathComponent))
+        .toolbarHelp(L10n.tr("Browse subfolders of ") + (url.path == "/" ? "/" : url.lastPathComponent),
+                     identifier: .init("breadcrumb-" + pane.id.uuidString + ":" + url.path))
         .accessibilityLabel(L10n.tr("Browse subfolders of ") + url.lastPathComponent)
         .accessibilityIdentifier("breadcrumb-folders:" + url.path)
         .popover(isPresented: $presented, arrowEdge: .bottom) {

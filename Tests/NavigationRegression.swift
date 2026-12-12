@@ -183,8 +183,21 @@ extension Regression {
         NSApp.appearance = NSAppearance(named: .aqua)
         app.showGoToFolder = false
         try await until("toolbar popover closed") { popover() == nil }
-        // The trailing breadcrumb disclosure is kept visible by the path bar's scroll alignment.
-        click(window, x: 909, fromTop: 86)
+        // The location of a disclosure depends on which ancestors fit.
+        let id = NSUserInterfaceItemIdentifier("breadcrumb-" + right.id.uuidString + ":" + nested.path)
+        func disclosure(_ view: NSView) -> ToolbarHelpView? {
+            if let tip = view as? ToolbarHelpView, tip.identifier == id, !tip.visibleRect.isEmpty { return tip }
+            return view.subviews.lazy.compactMap(disclosure).first
+        }
+        try await until("right disclosure layout after popover closes") {
+            host.layoutSubtreeIfNeeded()
+            guard let tip = disclosure(host) else { return false }
+            let frame = tip.convert(tip.bounds, to: nil)
+            return frame.midX > window.contentLayoutRect.midX && frame.width > 0 && frame.width < 50
+        }
+        let tip = disclosure(host)!
+        let rect = tip.convert(tip.bounds, to: nil)
+        click(window, x: rect.midX, fromTop: window.contentLayoutRect.height - rect.midY)
         try await until("right breadcrumb popover") { app.active === right && popover() != nil }
         try await Task.sleep(for: .milliseconds(300))
         try check(app.active === right && popover() != nil, "mouse click on the right breadcrumb activates its pane and keeps its popover open")

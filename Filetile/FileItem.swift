@@ -45,6 +45,16 @@ nonisolated struct FileItem: Identifiable, Hashable, Sendable {
 
     private static let keySet = Set(keys)
 
+    private static let commonKinds: [String: String] = [
+        "txt": L10n.tr("Plain text document"), "md": L10n.tr("Markdown document"),
+        "pdf": L10n.tr("PDF document"), "zip": L10n.tr("ZIP archive"),
+        "7z": L10n.tr("7-Zip archive"), "rar": L10n.tr("RAR archive"),
+        "png": L10n.tr("PNG image"), "jpg": L10n.tr("JPEG image"), "jpeg": L10n.tr("JPEG image"),
+        "heic": L10n.tr("HEIC image"), "webp": L10n.tr("WebP image"), "gif": L10n.tr("GIF image"),
+        "mp4": L10n.tr("MPEG-4 movie"), "mov": L10n.tr("QuickTime movie"),
+        "dmg": L10n.tr("Disk image")
+    ]
+
     init(url: URL, displayedURL: URL? = nil) {
         let v = try? url.resourceValues(forKeys: Self.keySet)
         self.url = (displayedURL ?? url).standardizedFileURL
@@ -54,10 +64,32 @@ nonisolated struct FileItem: Identifiable, Hashable, Sendable {
         self.isSymbolicLink = v?.isSymbolicLink ?? false
         self.size = Int64(v?.fileSize ?? 0)
         self.modified = v?.contentModificationDate ?? .distantPast
-        self.kind = v?.localizedTypeDescription ?? ""
+        let fallback = v?.localizedTypeDescription ?? ""
+        if isSymbolicLink { kind = L10n.tr("Symbolic link") }
+        else if isDirectory && !isPackage { kind = L10n.tr("Folder") }
+        else if isPackage && url.pathExtension.lowercased() == "app" { kind = L10n.tr("Application") }
+        else if isDirectory { kind = fallback }
+        else { kind = Self.commonKinds[url.pathExtension.lowercased()] ?? fallback }
         self.created = v?.creationDate ?? .distantPast
         self.added = v?.addedToDirectoryDate ?? .distantPast
         self.lastOpened = v?.contentAccessDate ?? .distantPast
         self.tags = v?.tagNames ?? []
+    }
+}
+
+enum FilePresentation {
+    static func size(_ bytes: Int64) -> String {
+        if L10n.language == "zh-Hans", bytes >= 0, bytes < 1000 { return L10n.tr("\(bytes) bytes") }
+        return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+
+    static func date(_ value: Date, detailed: Bool = false) -> String {
+        guard value != .distantPast else { return "—" }
+        let calendar = Calendar.current
+        let time = value.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        if calendar.isDateInToday(value) { return L10n.tr("Today, ") + time }
+        if calendar.isDateInYesterday(value) { return L10n.tr("Yesterday, ") + time }
+        let date = value.formatted(.dateTime.day().month(.abbreviated).year())
+        return detailed ? date + " " + time : date
     }
 }

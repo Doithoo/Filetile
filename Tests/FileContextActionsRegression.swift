@@ -66,7 +66,7 @@ extension Regression {
             try check(PaneModel(url: url).creationDirectory == nil, "no create or paste destination in \(url.lastPathComponent)")
         }
         let resultsPane = PaneModel(url: PaneModel.recentsURL)
-        let resultsMenu = FileMenuImages.hosted { FileItemMenu(item: FileItem(url: marker), pane: resultsPane, app: app, clipboard: clipboard) }
+        let resultsMenu = FileItemMenu(pane: resultsPane, app: app, clipboard: clipboard).menu(for: FileItem(url: marker))
         try check(resultsMenu.item(withTitle: FileMenuCommand.paste.title)?.isEnabled == false,
                   "icon results do not offer Paste into a clicked file's real parent")
         try check(!app.canUndoFileOperation, "file undo is unavailable without history")
@@ -201,7 +201,7 @@ extension Regression {
         func hasTagChoices(_ expected: Bool) -> Bool {
             let list = NSMenu()
             coordinator.populateContextMenu(list, row: 0)
-            let icons = FileMenuImages.hosted { FileItemMenu(item: FileItem(url: newest), pane: right, app: app) }
+            let icons = FileItemMenu(pane: right, app: app).menu(for: FileItem(url: newest))
             return [list, icons].allSatisfy { menu in
                 guard let tags = menu.item(withTitle: FileMenuCommand.tags.title)?.submenu else { print("Missing Tags:", menu.items.map(\.title)); return false }
                 tags.update()
@@ -221,7 +221,7 @@ extension Regression {
             guard let item = menu.item(withTitle: command.title), item.image != nil, item.keyEquivalent == key else { return false }
             return key.isEmpty || item.keyEquivalentModifierMask == modifiers
         }
-        let iconMenu = FileMenuImages.hosted { FileItemMenu(item: FileItem(url: newest), pane: right, app: app) }
+        let iconMenu = FileItemMenu(pane: right, app: app).menu(for: FileItem(url: newest))
         for (context, rendered) in [("list", menu), ("icon", iconMenu as NSMenu)] {
             if #available(macOS 27, *) {
                 try check(rendered.items.filter { $0.image != nil }.allSatisfy { ($0.value(forKey: "preferredImageVisibility") as? NSNumber)?.intValue == 1 },

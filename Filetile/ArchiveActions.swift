@@ -68,26 +68,6 @@ struct ExtractionMenu: View {
     }
 }
 
-struct ArchiveContextActions: View {
-    let urls: Set<URL>
-    let app: AppModel
-    let pane: PaneModel
-    var body: some View {
-        ForEach(ArchiveMenuAction.available(for: urls)) { action in
-            switch action {
-            case .compress:
-                CompressionFormatMenu { format in app.activate(pane); app.compress(urls, as: format) }
-            case .encrypt, .decrypt:
-                action.menuCommand.button { app.encryptionDialog(urls, in: pane, decrypt: action == .decrypt) }.help(action.help)
-            case .manage:
-                action.menuCommand.button { app.activate(pane); app.managedArchive = urls.first }.help(action.help)
-            case .extract:
-                ExtractionMenu { choice in app.activate(pane); app.decompress(urls, choice: choice) }
-            }
-        }
-    }
-}
-
 struct OpenWithContextMenu: View {
     let urls: Set<URL>
     let app: AppModel
@@ -233,6 +213,13 @@ extension AppModel {
                 let count = FileOperationSafety.topLevel(list).count
                 pushUndo(L10n.tr("Add \(count) to \(archive.lastPathComponent)"), paths: [archive], undo: { await history.toggle() }, redo: { await history.toggle() })
                 transfers.playTransferSound()
+            }
+            if !result.cancelled, result.failures.isEmpty, let first = result.outputs.first {
+                switch operation {
+                case .compress: notice = Notice(text: L10n.tr("Archive created"), output: first)
+                case .extract: notice = Notice(text: L10n.tr("Extraction complete"), output: first)
+                case .add: notice = Notice(text: L10n.tr("Added to archive"), undoID: undoSteps.last?.id)
+                }
             }
             pane.reloadKeepingSelection()
             if !result.failures.isEmpty {

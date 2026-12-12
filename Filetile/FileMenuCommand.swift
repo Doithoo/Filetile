@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The file panes use different menu renderers. Both use the same command identity,
+/// The menu bar and context menus use the same command identity,
 /// including when a title is translated or changes to name the undoable operation.
 enum FileMenuCommand: String, CaseIterable {
     case open = "Open"
@@ -175,13 +175,6 @@ enum FileMenuImages {
             show(item)
             if let sub = item.submenu { show(in: sub) }
         }
-    }
-
-    static func hosted<Content: View>(@ViewBuilder _ content: () -> Content) -> NSMenu {
-        let menu = NSHostingMenu(rootView: content())
-        menu.update()
-        show(in: menu)
-        return menu
     }
 }
 

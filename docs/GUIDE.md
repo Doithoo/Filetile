@@ -17,6 +17,16 @@ A window supports up to 16 panes. Tabs, folder locations and split proportions r
 
 Use **Go** to move back (⌘[), forward (⌘]), up to the enclosing folder (⌘↑), or directly to a path (⇧⌘G). Navigation affects only the active pane. Use **File** for actions on selected items, such as renaming, moving or compressing them. Pane splits are in **View**.
 
+## Pick up where you left off
+
+**Back** and **Forward** restore the tab’s selection, scroll position, expanded folders, sorting and search filters. Each tab keeps up to 64 back steps in memory. These steps disappear when the tab closes. In a deep folder, click **…** in the path bar to jump to a hidden ancestor.
+
+In smaller panes the default list progressively hides columns to keep room for names. Long names shorten in the middle. Right-click the header to choose the columns yourself. A saved layout takes precedence over automatic sizing.
+
+While dragging files, pause over a folder to open it or over a tab to switch to it. Hold near the top or bottom to scroll. Check the destination hint before releasing. To collect items from different locations first, drag them to **Drop Stack** in the sidebar. Hide it in **Settings → Window & Toolbar**.
+
+A short message follows a successful file transfer or archive operation. **Undo** applies only to the indicated operation, while **Show** selects the first archive result. Right-clicking an item in either view offers the same actions for its type.
+
 ## Settings and new windows
 
 Click the toolbar gear or choose **Filetile → Settings…** (⌘,) to open a separate window. The red close button and **⌘W** close only Settings. Reopening it restores the last category. Changes are saved immediately; a language change takes effect after relaunch.

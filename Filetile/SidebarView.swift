@@ -139,7 +139,7 @@ struct SidebarView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14 * s) {
-                dropStack
+                if showDropStack { dropStack }
                 VaultSidebar(app: app)
                 ForEach(order, id: \.self) { title in
                     sectionView(title)
@@ -166,7 +166,7 @@ struct SidebarView: View {
         .padding(.horizontal, 8)
         .padding(.bottom, 2 * s)
         .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.15)) { toggleCollapsed(title) } }
+        .onTapGesture { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { toggleCollapsed(title) } }
         .onDrag {
             draggingSection = title
             watchDragEnd()
@@ -381,6 +381,8 @@ struct SidebarView: View {
         .toolbarHelp(title)
     }
 
+    @AppStorage("showDropStack") private var showDropStack = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dropTargeted = false
 
     private var shared: some View {
@@ -420,14 +422,20 @@ struct SidebarView: View {
 
     private var dropStack: some View {
         VStack(alignment: .leading, spacing: 6 * s) {
-            Text(L10n.tr("Drop Stack"))
-                .font(.system(size: 11.5 * s, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
-            if app.dropStack.isEmpty {
+            HStack(spacing: 8 * s) {
+                Image(systemName: "square.3.layers.3d").frame(width: 20 * s)
+                Text(L10n.tr("Drop Stack")).lineLimit(1)
+                Spacer(minLength: 0)
+                if !app.dropStack.isEmpty {
+                    Text(app.dropStack.count.formatted()).monospacedDigit().foregroundStyle(.secondary)
+                }
+            }
+            .font(.system(size: 13 * s))
+            .foregroundStyle(dropTargeted ? Color.filetile : Color.secondary)
+            .padding(.horizontal, 8).padding(.vertical, 5 * s)
+            .help(L10n.tr("Drag files here to collect them"))
+            if app.dropStack.isEmpty && dropTargeted {
                 VStack(spacing: 4 * s) {
-                    Image(systemName: "square.3.layers.3d")
-                        .font(.system(size: 16 * s, weight: .light))
                     Text(L10n.tr("Drag files here to collect them"))
                         .font(.system(size: 13 * s))
                         .multilineTextAlignment(.center)
@@ -437,7 +445,7 @@ struct SidebarView: View {
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12 * s)
-            } else {
+            } else if !app.dropStack.isEmpty {
                 VStack(spacing: 0) {
                     DropStackList(urls: app.dropStack, scale: s) { removed in
                         app.dropStack.removeAll { removed.contains($0) }
@@ -457,9 +465,11 @@ struct SidebarView: View {
         .overlay(
             RoundedRectangle(cornerRadius: 8)
                 .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                .foregroundStyle(dropTargeted ? Color.filetile : Color.primary.opacity(0.3))
-                .padding(.top, 20 * s)
+                .foregroundStyle(dropTargeted ? Color.filetile : Color.clear)
+                .allowsHitTesting(false)
         )
+        .contentShape(Rectangle())
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: dropTargeted)
         .dropDestination(for: URL.self) { urls, _ in
             for u in urls where !app.dropStack.contains(u) { app.dropStack.append(u) }
             return true
@@ -518,7 +528,7 @@ struct FavoriteRowDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         guard let d = dragging, d != url else { return }
-        withAnimation(.easeInOut(duration: 0.22)) { app.favorites.move(d, onto: url) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .easeInOut(duration: 0.16)) { app.favorites.move(d, onto: url) }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -548,7 +558,7 @@ struct SectionDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         guard let d = dragging, d != title else { return }
-        withAnimation(.easeInOut(duration: 0.22)) { move(d, title) }
+        withAnimation(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : .easeInOut(duration: 0.16)) { move(d, title) }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {

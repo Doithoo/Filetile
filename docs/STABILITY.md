@@ -1,5 +1,21 @@
 # Filetile 稳定性评估 / Stabilization
 
+## 0.36.0 工作区与搜索 · 2026-12-12
+
+使用本机临时目录中的 4,937 个文件和 63 个文件夹，运行优化构建 `python3 scripts/build.py --benchmark`。预热后取五次中位数，以下是本次采样，不与旧版可执行文件跨版本比较。
+
+| 场景 | 耗时 |
+| --- | ---: |
+| 读取 5,000 项元数据 | 407.43 ms |
+| 按名称排序 | 112.05 ms |
+| 同一组扩展名、文件名和日期条件，每项单独准备 | 27.52 ms |
+| 同一组条件，每次筛选准备一次 | 7.11 ms |
+| 已排序结果读取 10,000 次（总耗时） | 3.76 ms |
+
+另运行 `.build/pro/BrowsingBenchmark --stress` 连续读取、排序和筛选 100 次。第 20、40、60、80、100 次的进程驻留内存均为 52,101,120 字节，峰值 53,821,440 字节。该测试覆盖窗格数据模型，不含缩略图、完整窗口或长时间网络访问。后退记录按标签页保存在内存中，最多 64 步；已关闭的保险库不应从历史中重新打开。
+
+**English:** On this Mac, preparing the filter once per 5,000-entry listing took 7.11 ms versus 27.52 ms when preparing the same conditions for each item. This comparison isolates filtering, not end-to-end browsing. Five memory samples remained flat over 100 listing cycles; this is a model stress test, not a day-long UI soak.
+
 ## 0.34.3 发布验证 · 2026-12-10
 
 发布构建 83 的本机回归通过 886 项基础检查、36 项英文真实窗口检查、35 项中文专项检查及 3 项中文真实窗口检查。工具栏专项在 1200 和 780 点宽的窗口切换文字，检查按钮的水平位置和溢出菜单。签名 ZIP 为 7,264,550 字节，包内普通文件合计 13,971,509 字节。以下性能数据仍是 0.29.x 的历史实测，不代表在 0.34.3 上重新跑过基准。

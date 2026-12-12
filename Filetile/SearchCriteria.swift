@@ -26,34 +26,55 @@ nonisolated struct SearchCriteria: Equatable, Sendable {
     }
 
     func matches(_ item: FileItem, name: String, now: Date = Date()) -> Bool {
-        matches(url: item.url, directory: item.isDirectory && !item.isPackage,
-                size: item.size, modified: item.modified, name: name, now: now)
+        matcher(name: name, now: now).matches(item)
     }
 
     func matches(url: URL, directory: Bool, size: Int64?, modified: Date?, name: String, now: Date) -> Bool {
-        if !name.isEmpty && url.lastPathComponent.range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
-        let ext = url.pathExtension.lowercased()
-        if !extensionList.isEmpty && (directory || !extensionList.contains(ext)) { return false }
-        switch kind {
-        case "folders": if !directory { return false }
-        case "images": if directory || UTType(filenameExtension: ext)?.conforms(to: .image) != true { return false }
-        case "video": if directory || UTType(filenameExtension: ext)?.conforms(to: .movie) != true { return false }
-        case "pdf": if directory || ext != "pdf" { return false }
-        case "documents": if directory || !SearchGroup.documentExtensions.contains(ext) { return false }
-        case "design": if directory || !SearchGroup.designExtensions.contains(ext) { return false }
-        default: break
+        matcher(name: name, now: now).matches(url: url, directory: directory, size: size, modified: modified)
+    }
+
+    /// Prepare extension and calendar rules once per listing, not once per file.
+    func matcher(name: String, now: Date = Date()) -> Matcher {
+        let calendar = Calendar.current
+        let cutoff = days > 0 ? calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) ?? .distantFuture : nil
+        return Matcher(name: name, kind: kind, extensions: Set(extensionList), cutoff: cutoff,
+                       minBytes: minBytes, maxBytes: maxBytes)
+    }
+
+    struct Matcher: Sendable {
+        let name: String
+        let kind: String
+        let extensions: Set<String>
+        let cutoff: Date?
+        let minBytes: Int64?
+        let maxBytes: Int64?
+
+        func matches(_ item: FileItem) -> Bool {
+            matches(url: item.url, directory: item.isDirectory && !item.isPackage,
+                    size: item.size, modified: item.modified)
         }
-        if days > 0 {
-            let start = Calendar.current.startOfDay(for: now)
-            guard let cutoff = Calendar.current.date(byAdding: .day, value: -days, to: start),
-                  let modified, modified >= cutoff else { return false }
+
+        func matches(url: URL, directory: Bool, size: Int64?, modified: Date?) -> Bool {
+            if !name.isEmpty && url.lastPathComponent.range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
+            let ext = kind.isEmpty && extensions.isEmpty ? "" : url.pathExtension.lowercased()
+            if !extensions.isEmpty && (directory || !extensions.contains(ext)) { return false }
+            switch kind {
+            case "folders": if !directory { return false }
+            case "images": if directory || UTType(filenameExtension: ext)?.conforms(to: .image) != true { return false }
+            case "video": if directory || UTType(filenameExtension: ext)?.conforms(to: .movie) != true { return false }
+            case "pdf": if directory || ext != "pdf" { return false }
+            case "documents": if directory || !SearchGroup.documentExtensions.contains(ext) { return false }
+            case "design": if directory || !SearchGroup.designExtensions.contains(ext) { return false }
+            default: break
+            }
+            if let cutoff { guard let modified, modified >= cutoff else { return false } }
+            if minBytes != nil || maxBytes != nil {
+                guard !directory, let size else { return false }
+                if let minBytes, size < minBytes { return false }
+                if let maxBytes, size > maxBytes { return false }
+            }
+            return true
         }
-        if minBytes != nil || maxBytes != nil {
-            guard !directory, let size else { return false }
-            if let minBytes, size < minBytes { return false }
-            if let maxBytes, size > maxBytes { return false }
-        }
-        return true
     }
 
     var summary: String {

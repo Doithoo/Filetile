@@ -31,6 +31,9 @@ extension Regression {
         let nested = destination.appending(path: photo.lastPathComponent)
         try check(contents(nested) == "original" && !FileOperationSafety.exists(photo), "drag into Images moves the original")
         try check(thuds == 1, "a successful file drop plays one move sound")
+        let firstNotice = app.notice
+        try check(firstNotice?.undoID != nil && firstNotice?.undoID == app.undoSteps.last?.id,
+                  "the success notice points at the new undo step")
         stage(nested)
         fixture.draggingSourceOperationMask = .copy
         try check(coordinator.tableView(table, validateDrop: fixture, proposedRow: -1, proposedDropOperation: .on) == .copy,
@@ -45,6 +48,10 @@ extension Regression {
         try await until("batch move finishes") { !app.transfers.hasActive }
         try check(thuds == 3 && !FileOperationSafety.exists(a) && !FileOperationSafety.exists(b),
                   "a batch move plays once for the whole transfer")
+        let batchNotice = app.notice
+        app.undoFileOperation(ifCurrent: firstNotice?.undoID)
+        try check(batchNotice?.id != firstNotice?.id && batchNotice?.undoID == app.undoSteps.last?.id && !app.historyBusy,
+                  "one batch replaces the previous notice and stale undo cannot affect it")
         app.transfers.start(items: [(nested, destination)], move: true)
         try await until("no-op finishes") { !app.transfers.hasActive }
         app.transfers.start(items: [(photo, destination)], move: true, conflict: .skip)
@@ -54,6 +61,7 @@ extension Regression {
         let good = try file(dir, "valid.txt")
         app.transfers.start(items: [(good, destination), (dir.appending(path: "missing"), destination)], move: true)
         try await until("partially failed move finishes") { !app.transfers.hasActive }
+        try check(app.notice?.id == batchNotice?.id, "failed or skipped jobs do not emit success notices")
         try check(thuds == 3 && app.alert != nil && !FileOperationSafety.exists(good) && FileOperationSafety.exists(photo),
                   "no-op, skipped, cancelled and partially failed moves stay silent")
 

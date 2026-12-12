@@ -19,7 +19,9 @@ struct BrowsingBenchmark {
             }
         }
         let pane = PaneModel(url: root)
-        var samples: [[Double]] = [[], [], []]
+        var samples: [[Double]] = [[], [], [], [], []]
+        let criteria = SearchCriteria(extensions: ".txt，md, pdf", days: 7)
+        let now = Date()
         func timed(_ action: () throws -> Void) rethrows -> Double {
             let start = DispatchTime.now().uptimeNanoseconds
             try action()
@@ -32,13 +34,46 @@ struct BrowsingBenchmark {
                 pane.items = items
                 let sort = timed { precondition(pane.sortedItems.count == 5000) }
                 let select = timed { precondition(FileOperationSafety.topLevel(folders).count == folders.count) }
+                let perItem = timed {
+                    precondition(items.filter { criteria.matches($0, name: "File", now: now) }.count == 5000 - folders.count)
+                }
+                let prepared = timed {
+                    let matcher = criteria.matcher(name: "File", now: now)
+                    precondition(items.filter { matcher.matches($0) }.count == 5000 - folders.count)
+                }
                 if trial > 0 {
-                    for (i, ms) in [read, sort, select].enumerated() { samples[i].append(ms) }
+                    for (i, ms) in [read, sort, select, perItem, prepared].enumerated() { samples[i].append(ms) }
                 }
             }
         }
-        for (label, values) in zip(["read_5000", "sort_5000", "prepare_63_sibling_folders"], samples) {
+        for (label, values) in zip(["read_5000", "sort_5000", "prepare_63_sibling_folders", "filter_per_item_5000", "filter_prepared_5000"], samples) {
             print("\(label) median_ms=\(String(format: "%.2f", values.sorted()[2])) samples_ms=\(values.map { String(format: "%.2f", $0) }.joined(separator: ","))")
+        }
+        let cached = timed {
+            for _ in 0..<10000 { precondition(pane.sortedItems.count == 5000) }
+        }
+        print("cached_reads_10000 total_ms=\(String(format: "%.2f", cached))")
+        if CommandLine.arguments.contains("--stress") {
+            for pass in 1...100 {
+                try autoreleasepool {
+                    pane.items = try PaneModel.readDirectory(root, hidden: false)
+                    precondition(pane.sortedItems.count == 5000)
+                    pane.filter = "目录"
+                    precondition(pane.sortedItems.count == folders.count)
+                    pane.filter = ""
+                }
+                if pass.isMultiple(of: 20) {
+                    var info = mach_task_basic_info()
+                    var count = mach_msg_type_number_t(MemoryLayout.size(ofValue: info) / MemoryLayout<integer_t>.size)
+                    let status = withUnsafeMutablePointer(to: &info) {
+                        $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                            task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count)
+                        }
+                    }
+                    precondition(status == KERN_SUCCESS)
+                    print("stress_pass=\(pass) resident_bytes=\(info.resident_size)")
+                }
+            }
         }
     }
 }

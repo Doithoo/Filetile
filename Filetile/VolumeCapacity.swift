@@ -29,8 +29,8 @@ nonisolated struct VolumeCapacity: Equatable, Sendable {
     }
 
     @MainActor var statusText: String {
-        let free = ByteCountFormatter.string(fromByteCount: available, countStyle: .file)
-        let size = ByteCountFormatter.string(fromByteCount: total, countStyle: .file)
+        let free = FilePresentation.size(available)
+        let size = FilePresentation.size(total)
         return L10n.tr("\(free) available of \(size)")
     }
 }

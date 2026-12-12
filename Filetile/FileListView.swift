@@ -102,13 +102,22 @@ struct FileListView: View {
                             }
                             Button(L10n.tr("Retry")) { pane.load() }
                         }
+                    } else if !pane.isAllTags && pane.sortedItems.isEmpty && !pane.loading {
+                        emptyState.allowsHitTesting(false)
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if let hint = pane.dropHint {
+                        Text(hint).font(.callout).lineLimit(1).truncationMode(.middle)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(.regularMaterial, in: Capsule()).padding(10).allowsHitTesting(false)
                     }
                 }
             if statusBar || pane.searchActive {
                 Divider()
                 HStack(spacing: 10) {
                     if pane.searching { ProgressView().controlSize(.small) }
-                    Text(statusText)
+                    Text(statusText).lineLimit(1).truncationMode(.tail).help(statusText)
                     if pane.searching {
                         Button(L10n.tr("Stop")) { pane.stopSearch() }.controlSize(.small)
                     }
@@ -155,6 +164,19 @@ struct FileListView: View {
         } else {
             listTable
         }
+    }
+
+    private var emptyState: some View {
+        let state: (String, String)
+        if pane.tagSearching || pane.searching { state = ("magnifyingglass", L10n.tr("Searching…")) }
+        else if pane.hasSearchFilters { state = ("magnifyingglass", L10n.tr("No matching items")) }
+        else if pane.tagFilter != nil { state = ("tag", L10n.tr("No items with this tag")) }
+        else if pane.combinedTrash { state = ("trash", L10n.tr("Trash is empty")) }
+        else { state = ("folder", L10n.tr("This folder is empty")) }
+        return VStack(spacing: 8) {
+            Image(systemName: state.0).font(.title2).accessibilityHidden(true)
+            Text(state.1).font(.callout).multilineTextAlignment(.center)
+        }.foregroundStyle(.secondary)
     }
 
     private var listTable: some View {

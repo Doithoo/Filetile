@@ -19,9 +19,12 @@ extension Regression {
                                                     (today, 12, 0, L10n.tr("Today, "), ":00"),
                                                     (yesterday, 23, 59, L10n.tr("Yesterday, "), ":59")] {
             let date = cal.date(bySettingHour: hour, minute: minute, second: 0, of: day)!
-            let label = FileTableView.Coordinator.dateString(date)
+            let label = FilePresentation.date(date)
             try check(label.hasPrefix(prefix) && label.hasSuffix(suffix), "file date column shows two minute digits: " + label)
         }
+        let textFile = try file(root, "localized-kind.txt")
+        try check(FileItem(url: textFile).kind == L10n.tr("Plain text document") &&
+                  (!chinese || FilePresentation.size(7).contains("字节")), "file kinds and byte counts follow the chosen language")
         let full = VolumeCapacity(available: 0, total: 1_000_000_000_000)
         try check(full?.available == 0 && VolumeCapacity(available: nil, total: 1_000_000_000_000) == nil
                   && VolumeCapacity(available: -1, total: 100) == nil && VolumeCapacity(available: 101, total: 100) == nil,

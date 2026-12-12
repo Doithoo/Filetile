@@ -10,6 +10,7 @@ struct IconGridView: View {
     @AppStorage("showExtensions") private var showExtensions = true
     @AppStorage("iconPreviews") private var previews = false
     @AppStorage("foldersFirst") private var foldersFirst = true
+    @State private var position = ScrollPosition(idType: URL.self)
     private var iconSide: CGFloat { CGFloat(min(max(gridIconSize, 32), 128)) * scale }
 
     var body: some View {
@@ -24,7 +25,7 @@ struct IconGridView: View {
                         Text(item.displayName(showExtension: showExtensions))
                             .font(.system(size: 12 * scale))
                             .multilineTextAlignment(.center)
-                            .lineLimit(2)
+                            .lineLimit(2).truncationMode(.middle).help(item.name)
                             .foregroundStyle(selected ? Color.white : Color.primary)
                             .padding(.horizontal, 4)
                             .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Color.filetile : Color.clear))
@@ -40,7 +41,10 @@ struct IconGridView: View {
                     .draggable(containerItemID: item.url)
                     .dragConfiguration(.init(operationsWithinApp: .init(allowMove: true),
                                              operationsOutsideApp: .init(allowMove: true)))
-                    .contextMenu { FileItemMenu(item: item, pane: pane, app: app) }
+                    .accessibilityAction(named: Text(L10n.tr("Show actions"))) {
+                        FileItemMenu(pane: pane, app: app).menu(for: item)
+                            .popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+                    }
                     .onTapGesture(count: 2) { app.openItems([item.url], in: pane) }
                     .onTapGesture {
                         fileListFocused = true
@@ -56,14 +60,26 @@ struct IconGridView: View {
                     }
                 }
             }
+            .scrollTargetLayout()
             .padding(12)
+        }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y) } action: { _, y in
+            if !pane.loading && !pane.sortedItems.isEmpty { pane.viewport = .init(y: y) }
+        }
+        .onChange(of: pane.scrollRevision, initial: true) { previous, revision in
+            let target = previous == revision ? pane.viewport : pane.scrollTarget
+            if let first = target.first { position.scrollTo(id: first, anchor: .top) }
+            else { position.scrollTo(y: target.y) }
         }
         .dragContainer(for: URL.self, itemID: \.self) { (ids: [URL]) in ids }
         .dragContainerSelection(Array(pane.selection))
         .overlayPreferenceValue(FileDropFrames.self) { anchors in
             GeometryReader { geometry in
                 IconFileDropSurface(app: app, pane: pane,
-                                    frames: anchors.mapValues { geometry[$0] })
+                                    frames: anchors.mapValues { geometry[$0] }) { delta in
+                    position.scrollTo(y: max(0, pane.viewport.y + delta))
+                }
             }
         }
         .focusable()
@@ -86,7 +102,10 @@ struct IconGridView: View {
             return .handled
         }
         .background(Color(nsColor: .textBackgroundColor))
-        .contextMenu { FolderBackgroundMenu(pane: pane, app: app) }
+        .accessibilityAction(named: Text(L10n.tr("Folder actions"))) {
+            FileItemMenu(pane: pane, app: app).menu(for: nil)
+                .popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+        }
         .onTapGesture { pane.selection = [] }
     }
 }

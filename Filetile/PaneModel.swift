@@ -45,6 +45,7 @@ final class PaneModel: Identifiable {
     private static let nameAscending = KeyPathComparator(\FileItem.name, comparator: .localizedStandard)
     private static let nameDescending = KeyPathComparator(\FileItem.name, comparator: .localizedStandard, order: .reverse)
     var sortOrder: [KeyPathComparator<FileItem>] = [PaneModel.nameAscending] { didSet { if oldValue != sortOrder { invalidateRows() } } }
+    var dropHint: String?
     var errorMessage: String?
     private(set) var trashAccessDenied = false
     var loading = false
@@ -71,7 +72,7 @@ final class PaneModel: Identifiable {
     var searchSubfolders = UserDefaults.standard.bool(forKey: "searchSubfolders") {
         didSet {
             invalidateRows()
-            UserDefaults.standard.set(searchSubfolders, forKey: "searchSubfolders")
+            if !restoringHistory { UserDefaults.standard.set(searchSubfolders, forKey: "searchSubfolders") }
             restartSearch()
         }
     }
@@ -105,16 +106,54 @@ final class PaneModel: Identifiable {
     var viewMode = 0 { didSet { invalidateRows(); if !treeActive { cancelExpandAll() } } }
     var showHidden = UserDefaults.standard.bool(forKey: "showHidden") { didSet { cancelExpandAll() } }
 
+    // Only lightweight navigation state lives in this tab. Never retain listings,
+    // thumbnails or file contents, or write search terms to the workspace file.
+    struct Viewport: Equatable {
+        var first: URL?
+        var offset: CGFloat = 0
+        var y: CGFloat = 0
+    }
+    @ObservationIgnored var viewport = Viewport()
+    private(set) var scrollRevision = 0
+    private(set) var scrollTarget = Viewport()
+    private func requestScroll(_ target: Viewport) {
+        viewport = target
+        scrollTarget = target
+        scrollRevision &+= 1
+    }
+
     private struct Location {
         let url: URL
         let savedID: UUID?
         let catalogTag: String?
+        var selection: Set<URL>
+        let expanded: Set<URL>
+        let filter: String
+        let criteria: SearchCriteria
+        let recursive: Bool
+        let order: [KeyPathComparator<FileItem>]
+        let recentOrder: [KeyPathComparator<FileItem>]
+        let viewport: Viewport
     }
     private var location: Location {
-        Location(url: currentURL, savedID: savedSearchID, catalogTag: currentURL == Self.allTagsURL && savedSearchID == nil ? tagFilter : nil)
+        Location(url: currentURL, savedID: savedSearchID, catalogTag: savedSearchID == nil ? tagFilter : nil,
+                 selection: selection, expanded: expanded, filter: filter, criteria: criteria,
+                 recursive: searchSubfolders, order: sortOrder, recentOrder: recentsSort, viewport: viewport)
     }
-    private var backStack: [Location] = []
+    @ObservationIgnored private var restoringHistory = false
+    @ObservationIgnored private var pendingHistory: Location?
+    private var backStack: [Location] = [] {
+        didSet { if backStack.count > 64 { backStack.removeFirst() } }
+    }
     private var forwardStack: [Location] = []
+
+    private func finishHistory() {
+        guard let state = pendingHistory, currentURL == state.url, !loading, !searching, !tagSearching else { return }
+        pendingHistory = nil
+        guard selection.isEmpty, filter == state.filter, criteria == state.criteria else { return }
+        selection = Set(sortedItems.lazy.map(\.url).filter(state.selection.contains))
+        requestScroll(state.viewport)
+    }
 
     var canGoBack: Bool { !backStack.isEmpty }
     var canGoForward: Bool { !forwardStack.isEmpty }
@@ -146,9 +185,13 @@ final class PaneModel: Identifiable {
         let visible: [FileItem]
         if tagFilter != nil {
             visible = filter.isEmpty ? tagResults : tagResults.filter { $0.name.localizedCaseInsensitiveContains(filter) }
+        } else if searchActive {
+            visible = searchResults
+        } else if hasSearchFilters {
+            let matcher = criteria.matcher(name: filter)
+            visible = items.filter { matcher.matches(withApplicationSize($0)) }
         } else {
-            visible = searchActive ? searchResults
-                : hasSearchFilters ? items.filter { criteria.matches(withApplicationSize($0), name: filter) } : items
+            visible = items
         }
         let top = isRecents ? (recentsSort.isEmpty ? visible : visible.sorted(using: recentsSort)) : ordered(visible, foldersFirst: foldersFirst)
         var result = top
@@ -385,6 +428,7 @@ final class PaneModel: Identifiable {
         visibleOwners.removeAll()
         isVisible = false
         needsDirectoryRefresh = false
+        dropHint = nil
         stopWatching()
         loadTask?.cancel()
         loadGeneration = UUID()
@@ -410,13 +454,16 @@ final class PaneModel: Identifiable {
     func navigate(to url: URL) {
         pendingSelection = nil
         let target = url.standardizedFileURL
-        let old = location
         guard target != currentURL || tagFilter != nil else { return }
+        var old = location
+        if !old.selection.contains(target), items.contains(where: { $0.url == target }) || (tagFilter != nil || searchActive || !expanded.isEmpty) && sortedItems.contains(where: { $0.url == target }) {
+            old.selection = [target]
+        }
         clearTag()
-        if target == currentURL && old.savedID == nil && old.catalogTag == nil { load(); return }
         backStack.append(old)
         forwardStack.removeAll()
         currentURL = target
+        requestScroll(Viewport())
         clearSearch()
         load()
     }
@@ -429,14 +476,21 @@ final class PaneModel: Identifiable {
         let targets = Set(urls.map(\.standardizedFileURL))
         guard let parent = targets.first?.deletingLastPathComponent(),
               targets.allSatisfy({ $0.deletingLastPathComponent().path == parent.path }) else { return }
-        clearSearch()
         let revealHidden = !showHidden && targets.contains { $0.lastPathComponent.hasPrefix(".") }
         let sameFolder = currentURL.path == parent.path
         if revealHidden { showHidden = true }
-        navigate(to: parent)
+        let leavingQuery = tagFilter != nil || hasSearchFilters
+        if sameFolder && leavingQuery && tagFilter == nil {
+            backStack.append(location)
+            forwardStack.removeAll()
+            clearSearch()
+        } else {
+            navigate(to: parent)
+        }
         if revealHidden && sameFolder { load() }
         if !loading, targets.isSubset(of: Set(items.map(\.url))) {
             selection = targets
+            requestScroll(Viewport(first: targets.first))
         } else {
             if !loading { load() }
             pendingSelection = targets
@@ -444,6 +498,7 @@ final class PaneModel: Identifiable {
     }
 
     func clearSearch() {
+        pendingHistory = nil
         pendingSelection = nil
         filter = ""
         criteria = SearchCriteria()
@@ -456,7 +511,17 @@ final class PaneModel: Identifiable {
         let tree = FileOperationSafety.RelativeRoot(root)
         func inside(_ url: URL) -> Bool { url.isFileURL && tree.relative(url) != nil }
         if inside(currentURL) { navigate(to: FileManager.default.homeDirectoryForCurrentUser) }
-        backStack.removeAll { inside($0.url) }; forwardStack.removeAll { inside($0.url) }
+        func referencesVault(_ state: Location) -> Bool {
+            inside(state.url) || state.selection.contains(where: inside) || state.expanded.contains(where: inside)
+                || state.viewport.first.map(inside) == true
+        }
+        backStack.removeAll(where: referencesVault)
+        forwardStack.removeAll(where: referencesVault)
+        if let pendingHistory, referencesVault(pendingHistory) { self.pendingHistory = nil }
+        if viewport.first.map(inside) == true || scrollTarget.first.map(inside) == true { requestScroll(Viewport()) }
+        if let tree = directoryTree {
+            directoryTree = (tree.open.filter { !inside($0) }, tree.children.filter { !inside($0.key) })
+        }
         previousDirectoryExpansions = previousDirectoryExpansions.filter { !inside($0) }
         expanded = expanded.filter { !inside($0) }
         children = children.filter { !inside($0.key) }
@@ -477,17 +542,38 @@ final class PaneModel: Identifiable {
     }
 
     private func restore(_ destination: Location) {
+        restoringHistory = true
+        defer { restoringHistory = false }
         clearTag()
-        currentURL = destination.url
         clearSearch()
-        load()
-        if let id = destination.savedID, let rule = SavedSearchStore.shared.item(id) { showSaved(rule, remember: false) }
-        else if let name = destination.catalogTag { beginTag(name) }
+        currentURL = destination.url
+        sortOrder = destination.order
+        recentsSort = destination.recentOrder
+        searchSubfolders = destination.recursive
+        if let id = destination.savedID, let rule = SavedSearchStore.shared.item(id) {
+            showSaved(rule, remember: false)
+        } else if let name = destination.catalogTag {
+            beginTag(name)
+        }
+        expanded = destination.expanded
+        criteria = destination.criteria
+        filter = destination.filter
+        pendingHistory = destination
+        if savedSearchID == nil { load() }
+        if isAllTags { finishHistory() }
     }
 
     func goUp() {
         guard canGoUp else { return }
-        navigate(to: currentURL.deletingLastPathComponent())
+        let child = currentURL
+        let parent = child.deletingLastPathComponent()
+        if let previous = backStack.last, previous.url.path == parent.path,
+           previous.catalogTag == nil, previous.savedID == nil,
+           previous.selection.contains(child) {
+            goBack()
+        } else {
+            navigateSelecting(child)
+        }
     }
 
     /// Explicitly browse a package while ordinary Open keeps launching it.
@@ -608,6 +694,8 @@ final class PaneModel: Identifiable {
     func showSaved(_ search: SavedSearch, remember: Bool = true) {
         guard savedSearchID != search.id else { return }
         if remember { backStack.append(location); forwardStack.removeAll() }
+        pendingHistory = nil
+        requestScroll(Viewport())
         stopWatching()
         switchQueryTree(entering: true)
         savedSearchID = search.id
@@ -628,6 +716,8 @@ final class PaneModel: Identifiable {
     }
 
     private func beginTag(_ name: String) {
+        pendingHistory = nil
+        requestScroll(Viewport())
         switchQueryTree(entering: true)
         savedSearchID = nil
         let onNetwork = currentURL.isFileURL && (try? currentURL.resourceValues(forKeys: [.volumeIsLocalKey]))?.volumeIsLocal == false
@@ -642,6 +732,7 @@ final class PaneModel: Identifiable {
 
     func clearTag() {
         guard tagFilter != nil else { return }
+        pendingHistory = nil
         switchQueryTree(entering: false)
         tagTask?.cancel()
         tagFilter = nil
@@ -715,6 +806,7 @@ final class PaneModel: Identifiable {
                     self.smartFolderTruncated = batch.truncated
                     self.tagSearching = false
                     self.observeTags(rows)
+                    self.finishHistory()
                 }
             } catch {
                 guard let self, !Task.isCancelled, self.savedSearchID == rule.id else { return }
@@ -743,7 +835,7 @@ final class PaneModel: Identifiable {
             return Self.withParentFolder(FileItem(url: canonical))
         }
         observeTags(tagResults)
-        if finished { tagSearching = false }
+        if finished { tagSearching = false; finishHistory() }
     }
 
     private func reload(keepSelection: Bool) {
@@ -802,7 +894,7 @@ final class PaneModel: Identifiable {
             let result = await withTaskCancellationHandler { await worker.result } onCancel: { worker.cancel() }
             guard let self, !Task.isCancelled, self.loadGeneration == generation, self.currentURL == root else { return }
             self.loading = false
-            defer { if self.needsDirectoryRefresh { self.refreshVisibleDirectory() } }
+            defer { self.finishHistory(); if self.needsDirectoryRefresh { self.refreshVisibleDirectory() } }
             switch result {
             case .success(let (items, descendants, listing)):
                 if let listing {
@@ -833,7 +925,10 @@ final class PaneModel: Identifiable {
                         found.formUnion(list.lazy.map(\.url).filter(wanted.contains))
                     }
                     self.selection = found
-                    if pending != nil { self.pendingSelection = nil }
+                    if pending != nil {
+                        self.pendingSelection = nil
+                        self.requestScroll(Viewport(first: found.first))
+                    }
                 }
                 self.revision += 1
                 if recent == nil { self.startFolderSizes() }
@@ -872,34 +967,32 @@ final class PaneModel: Identifiable {
             let stream = AsyncStream<SearchBatch> { cont in
                 let worker = Task.detached(priority: .userInitiated) {
                     let roots = TrashLocation.isCombined(root) ? TrashLocation.mountedRoots().filter { $0.resolvingSymlinksInPath().path == $0.path } : [root]
-                    Self.scan(roots: roots, query: query, criteria: criteria, hidden: hidden, into: cont)
+                    Self.scan(roots: roots, base: root, query: query, criteria: criteria, hidden: hidden, into: cont)
                     cont.finish()
                 }
                 cont.onTermination = { _ in worker.cancel() }
             }
             for await batch in stream {
                 guard let self, !Task.isCancelled else { return }
-                let base = FileOperationSafety.RelativeRoot(root)
-                let matches = batch.urls.map { url in
-                    var item = FileItem(url: url)
-                    item.folder = base.relative(url.deletingLastPathComponent()) ?? url.deletingLastPathComponent().path
-                    return item
+                if !batch.items.isEmpty {
+                    self.observeTags(batch.items)
+                    self.searchResults.append(contentsOf: batch.items)
                 }
-                self.observeTags(matches)
-                self.searchResults.append(contentsOf: matches)
                 self.foldersScanned = batch.folders
                 self.searchTruncated = batch.truncated
             }
             guard !Task.isCancelled else { return }
             self?.searching = false
+            self?.finishHistory()
         }
     }
 
-    nonisolated private static func scan(roots: [URL], query: String, criteria: SearchCriteria, hidden: Bool, into cont: AsyncStream<SearchBatch>.Continuation) {
+    nonisolated private static func scan(roots: [URL], base: URL, query: String, criteria: SearchCriteria, hidden: Bool, into cont: AsyncStream<SearchBatch>.Continuation) {
         var options: FileManager.DirectoryEnumerationOptions = [.skipsPackageDescendants]
         if !hidden { options.insert(.skipsHiddenFiles) }
-        let now = Date()
-        var batch: [URL] = []
+        let matcher = criteria.matcher(name: query)
+        let relativeRoot = FileOperationSafety.RelativeRoot(base)
+        var batch: [FileItem] = []
         var folders = 0
         var found = 0
         var last = Date()
@@ -911,20 +1004,23 @@ final class PaneModel: Identifiable {
                 let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey])
                 let directory = values?.isDirectory == true && values?.isPackage != true
                 if directory { folders += 1 }
-                if criteria.matches(url: url, directory: directory, size: values?.fileSize.map(Int64.init),
-                                    modified: values?.contentModificationDate, name: query, now: now) {
-                    batch.append(url)
+                if matcher.matches(url: url, directory: directory, size: values?.fileSize.map(Int64.init),
+                                   modified: values?.contentModificationDate) {
+                    let parent = url.deletingLastPathComponent()
+                    var item = FileItem(url: url)
+                    item.folder = relativeRoot.relative(parent) ?? parent.path
+                    batch.append(item)
                     found += 1
                     if found >= 5000 { break traversal }
                 }
                 if Date().timeIntervalSince(last) > 0.15 {
-                    cont.yield(SearchBatch(urls: batch, folders: folders))
+                    cont.yield(SearchBatch(items: batch, folders: folders))
                     batch = []
                     last = Date()
                 }
             }
         }
-        cont.yield(SearchBatch(urls: batch, folders: folders, truncated: found >= 5000))
+        cont.yield(SearchBatch(items: batch, folders: folders, truncated: found >= 5000))
     }
 
     // MARK: Watching the folder for changes made outside the app
@@ -1066,7 +1162,7 @@ final class PaneModel: Identifiable {
 }
 
 nonisolated struct SearchBatch: Sendable {
-    var urls: [URL]
+    var items: [FileItem]
     var folders: Int
     var truncated = false
 }

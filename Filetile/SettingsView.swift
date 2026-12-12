@@ -42,6 +42,7 @@ struct SettingsView: View {
     @AppStorage("calculateFolderSizes") private var calcFolderSizes = false
     @AppStorage("statusBar") private var statusBar = true
     @AppStorage("startDual") private var startDual = true
+    @AppStorage("showDropStack") private var showDropStack = true
     @AppStorage("showSidebar") private var showSidebar = true
     @AppStorage("showHidden") private var showHidden = false
     @State private var language = L10n.selection()
@@ -188,6 +189,7 @@ struct SettingsView: View {
             Section {
                 Toggle(L10n.tr("Show item count, available space and total capacity"), isOn: $statusBar)
                 Toggle(L10n.tr("Show sidebar"), isOn: $showSidebar)
+                Toggle(L10n.tr("Show Drop Stack in sidebar"), isOn: $showDropStack)
                 Toggle(L10n.tr("Show info panel"), isOn: Binding(get: { app?.showInfo ?? defaultInfo }, set: { defaultInfo = $0; app?.showInfo = $0 }))
             }
             Section(L10n.tr("Toolbar")) {

@@ -33,6 +33,7 @@ final class TransferManager {
     private var queue: [ConflictRequest] = []
 
     @ObservationIgnored var playTransferSound: () -> Void = { FileOperationSound.transfer.play() }
+    var onSuccess: ((_ moved: Bool, _ count: Int) -> Void)?
     var onFinished: (() -> Void)?
     var onError: ((String) -> Void)?
     var onCompleted: ((_ move: Bool, _ records: [TransferRecord], _ batch: UUID?) -> Void)?
@@ -109,6 +110,9 @@ final class TransferManager {
             job.isFinished = true
             onFinished?()
             if !engine.records.isEmpty || batch != nil { onCompleted?(move, engine.records, batch) }
+            if batch == nil, !job.control.cancelled, failures.isEmpty, !engine.records.isEmpty {
+                onSuccess?(move, engine.records.count)
+            }
             completion?(engine.records)
             if !failures.isEmpty {
                 onError?(failures.joined(separator: "\n"))

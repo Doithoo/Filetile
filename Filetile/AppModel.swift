@@ -228,6 +228,13 @@ final class AppModel {
     }
     var renameTarget: URL?
     var renameText = ""
+    struct Notice: Identifiable {
+        let id = UUID()
+        let text: String
+        var undoID: UUID?
+        var output: URL?
+    }
+    var notice: Notice?
     /// Steps that ⌘Z can undo, and steps that ⇧⌘Z can do again (newest last).
     private(set) var undoSteps: [UndoStep] = []
     private(set) var redoSteps: [UndoStep] = []
@@ -303,6 +310,12 @@ final class AppModel {
         Self.liveModels.add(self)
         transfers.onFinished = { [weak self] in self?.refresh() }
         transfers.onError = { [weak self] message in self?.alert = message }
+        transfers.onSuccess = { [weak self] move, count in
+            guard let self else { return }
+            let text = move ? (count == 1 ? L10n.tr("Moved 1 item") : L10n.tr("Moved \(count) items"))
+                            : (count == 1 ? L10n.tr("Copied 1 item") : L10n.tr("Copied \(count) items"))
+            notice = Notice(text: text, undoID: undoSteps.last?.id)
+        }
         transfers.onCompleted = { [weak self] move, records, batch in self?.recordTransferUndo(move: move, records: records, batch: batch) }
         if location == nil && (UserDefaults.standard.data(forKey: "workspace.\(workspaceID.uuidString)") != nil || !Self.hasRestoredInitialWindow) {
             restoreSession()
@@ -703,6 +716,9 @@ final class AppModel {
         if !movedItems.isEmpty {
             let steps = Self.transferClosures(movedItems.map { TransferRecord(src: $0.original, dst: $0.trashed, moved: true, trashed: nil) })
             pushUndo(movedItems.count == 1 ? L10n.tr("Move to Trash") : L10n.tr("Move to Trash (\(movedItems.count) items)"), paths: movedItems.flatMap { [$0.original, $0.trashed] }, undo: steps.undo, redo: steps.redo)
+            if failed.isEmpty && noTrash.isEmpty {
+                notice = Notice(text: L10n.tr("Moved to Trash"), undoID: undoSteps.last?.id)
+            }
         }
         refresh()
         if !failed.isEmpty { alert = failed.joined(separator: "\n") }
@@ -840,6 +856,7 @@ final class AppModel {
             if let request = app.encryptedCopyRequest, (request.sources + [request.directory]).contains(where: { tree.relative($0) != nil }) {
                 app.encryptedCopyRequest = nil
             }
+            app.notice = nil
             app.dropStack.removeAll { tree.relative($0) != nil }
             for tab in app.groups.flatMap(\.tabs) { tab.leaveVault(root) }
             // Opaque undo closures can refer to a now-detached destination.
@@ -861,6 +878,7 @@ final class AppModel {
         let root = FileOperationSafety.RelativeRoot(volume)
         for group in groups {
             for tab in group.tabs where tab.savedSearchID == nil && root.relative(tab.currentURL) != nil {
+                notice = Notice(text: L10n.tr("Disconnected: \(volume.lastPathComponent)"))
                 tab.navigate(to: FileManager.default.homeDirectoryForCurrentUser)
             }
         }

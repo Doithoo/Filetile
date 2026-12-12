@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// AppKit file list: flat full-width stripes that run to the bottom, right-aligned Size column and header.
+/// AppKit file list: subtle alternating rows only behind files, right-aligned Size column and header.
 struct FileTableView: NSViewRepresentable {
     let pane: PaneModel
     let app: AppModel
@@ -88,6 +88,9 @@ struct FileTableView: NSViewRepresentable {
         scroll.drawsBackground = true
         // Columns can be widened freely (the list scrolls sideways); Name fills any leftover width.
         scroll.contentView.postsFrameChangedNotifications = true
+        scroll.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(c, selector: #selector(Coordinator.rememberViewport),
+                                               name: NSView.boundsDidChangeNotification, object: scroll.contentView)
         NotificationCenter.default.addObserver(c, selector: #selector(Coordinator.fillWidth), name: NSView.frameDidChangeNotification, object: scroll.contentView)
         DispatchQueue.main.async { c.fillWidth() }
         return scroll
@@ -97,7 +100,7 @@ struct FileTableView: NSViewRepresentable {
         let c = context.coordinator
         let colorsChanged = c.parent.tagColorRevision != tagColorRevision
         c.parent = self
-        guard let table = c.table else { return }
+        guard let table = c.table as? QLTableView else { return }
 
         let settings: [CGFloat] = [scale, striped ? 1 : 0, effectiveRowHeight, showExtensions ? 1 : 0, previews ? 1 : 0, pane.treeActive ? 1 : 0]
         let settingsChanged = settings != c.lastSettings
@@ -114,7 +117,7 @@ struct FileTableView: NSViewRepresentable {
         }
         c.items = items
 
-        table.usesAlternatingRowBackgroundColors = striped
+        if table.fileStripes != striped { table.fileStripes = striped; table.needsDisplay = true }
         table.rowHeight = effectiveRowHeight * scale
 
         c.syncing = true
@@ -153,6 +156,7 @@ struct FileTableView: NSViewRepresentable {
         }
         let rows = IndexSet(selection.compactMap { c.rowByURL[$0] })
         if table.selectedRowIndexes != rows { table.selectRowIndexes(rows, byExtendingSelection: false) }
+        c.restoreViewportIfNeeded()
         c.syncing = false
         c.styleHeaders()
     }
@@ -169,21 +173,47 @@ struct FileTableView: NSViewRepresentable {
         var lastTreeState = Set<URL>()
         var lastLoadingFolders = Set<URL>()
 
+        private var lastScrollRevision: Int?
+        @objc func rememberViewport() {
+            guard let table, !syncing, !parent.pane.loading, !items.isEmpty,
+                  lastScrollRevision == parent.pane.scrollRevision else { return }
+            let y = table.visibleRect.minY
+            let row = table.row(at: NSPoint(x: 1, y: y))
+            guard items.indices.contains(row) else { return }
+            parent.pane.viewport = .init(first: items[row].url, offset: y - table.rect(ofRow: row).minY, y: y)
+        }
+
+        func restoreViewportIfNeeded() {
+            let pane = parent.pane
+            let revision = pane.scrollRevision
+            guard revision != lastScrollRevision, !pane.loading, !items.isEmpty, let table else { return }
+            let target = lastScrollRevision == nil ? pane.viewport : pane.scrollTarget
+            lastScrollRevision = revision
+            let anchor = target.first.flatMap { rowByURL[$0] }
+            let y = anchor.map { table.rect(ofRow: $0).minY + target.offset } ?? target.y
+            table.scroll(NSPoint(x: 0, y: max(0, y)))
+            if let first = table.selectedRowIndexes.first, !table.visibleRect.intersects(table.rect(ofRow: first)) {
+                table.scrollRowToVisible(first)
+            }
+        }
+
         private var lastClipWidth: CGFloat = 0
 
         var defaultWidths: [String: Double] = [:]
         private var appliedLayout: ListColumnLayout?
         private var appliedShowFolder = false
         private var applyingLayout = false
+        private var visibleColumns = Set<String>()
 
         func applyLayout(_ layout: ListColumnLayout, showFolder: Bool) {
             guard let table, appliedLayout != layout || appliedShowFolder != showFolder else { return }
             applyingLayout = true
             defer { applyingLayout = false }
+            visibleColumns = layout.fitting(table.enclosingScrollView?.contentSize.width ?? 0, showFolder: showFolder)
             for col in table.tableColumns {
                 let id = col.identifier.rawValue
                 guard id != "name" else { continue }
-                let hidden = id == "folder" ? !showFolder : !layout.visible.contains(id)
+                let hidden = id == "folder" ? !showFolder : !visibleColumns.contains(id)
                 if col.isHidden != hidden { col.isHidden = hidden }
                 if let width = layout.widths[id] ?? defaultWidths[id], col.width != width { col.width = width }
             }
@@ -199,6 +229,8 @@ struct FileTableView: NSViewRepresentable {
         private func editLayout(_ edit: (inout ListColumnLayout) -> Void) {
             guard !applyingLayout, let key = parent.columnLocation, key == parent.pane.columnLocation else { return }
             var layout = parent.pane.columnLayout(at: key)
+            layout.visible = visibleColumns
+            layout.manual = true
             edit(&layout)
             parent.pane.setColumnLayout(layout, at: key)
             applyLayout(layout, showFolder: parent.showFolder)
@@ -230,6 +262,19 @@ struct FileTableView: NSViewRepresentable {
                   let name = table.tableColumns.first(where: { $0.identifier.rawValue == "name" }) else { return }
             if !force && abs(clip.bounds.width - lastClipWidth) < 0.5 { return }
             lastClipWidth = clip.bounds.width
+            if let layout = appliedLayout {
+                let visible = layout.fitting(lastClipWidth, showFolder: appliedShowFolder)
+                if visible != visibleColumns {
+                    let previous = applyingLayout
+                    applyingLayout = true
+                    visibleColumns = visible
+                    for col in table.tableColumns {
+                        let id = col.identifier.rawValue
+                        if id != "folder" && id != "name" { col.isHidden = !visible.contains(id) }
+                    }
+                    applyingLayout = previous
+                }
+            }
             let others = table.tableColumns.filter { $0 !== name && !$0.isHidden }.reduce(CGFloat(0)) { $0 + $1.width }
             let spacing = table.intercellSpacing.width * CGFloat(table.numberOfColumns)
             name.width = max(name.minWidth, clip.bounds.width - others - spacing)
@@ -389,6 +434,9 @@ struct FileTableView: NSViewRepresentable {
                 cell.addSubview(icon)
                 cell.imageView = icon
                 text.stringValue = item.displayName(showExtension: parent.showExtensions)
+                text.lineBreakMode = .byTruncatingMiddle
+                text.toolTip = item.name
+                text.setAccessibilityLabel(text.stringValue)
                 // In the plain list, folders open in place: a small arrow in front of the icon, one step in per level.
                 var iconLeading: CGFloat = 8
                 if parent.pane.treeActive {
@@ -444,9 +492,9 @@ struct FileTableView: NSViewRepresentable {
                 ])
             case "size":
                 if item.isDirectory && !item.sizeCalculated {
-                    text.stringValue = !item.isApplicationBundle && UserDefaults.standard.bool(forKey: "calculateFolderSizes") ? "…" : "--"
+                    text.stringValue = !item.isApplicationBundle && UserDefaults.standard.bool(forKey: "calculateFolderSizes") ? "…" : "—"
                 } else {
-                    text.stringValue = ByteCountFormatter.string(fromByteCount: item.size, countStyle: .file)
+                    text.stringValue = FilePresentation.size(item.size)
                 }
                 text.textColor = .secondaryLabelColor
                 text.alignment = .right
@@ -459,7 +507,7 @@ struct FileTableView: NSViewRepresentable {
             case "modified", "created", "lastOpened", "added":
                 let d = id.rawValue == "modified" ? item.modified : id.rawValue == "created" ? item.created
                     : id.rawValue == "added" ? item.added : item.lastOpened
-                text.stringValue = d == .distantPast ? "--" : Self.dateString(d)
+                text.stringValue = FilePresentation.date(d)
                 text.textColor = .secondaryLabelColor
                 pin(text, in: cell)
             default:
@@ -476,14 +524,6 @@ struct FileTableView: NSViewRepresentable {
                 text.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -8),
                 text.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
             ])
-        }
-
-        static func dateString(_ d: Date) -> String {
-            let cal = Calendar.current
-            let time = d.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-            if cal.isDateInToday(d) { return L10n.tr("Today, ") + time }
-            if cal.isDateInYesterday(d) { return L10n.tr("Yesterday, ") + time }
-            return d.formatted(.dateTime.day().month(.abbreviated).year())
         }
 
         func tableViewSelectionDidChange(_ notification: Notification) {
@@ -527,6 +567,7 @@ struct FileTableView: NSViewRepresentable {
         // MARK: File drops
 
         private let fileDrop = FileDropSession()
+        func endDrop() { fileDrop.clear(parent.pane) }
 
         private func rowTarget(row: Int, operation: NSTableView.DropOperation) -> FileDropTarget? {
             guard operation == .on, items.indices.contains(row) else { return nil }
@@ -537,13 +578,24 @@ struct FileTableView: NSViewRepresentable {
                        proposedDropOperation op: NSTableView.DropOperation) -> NSDragOperation {
             let hit = rowTarget(row: row, operation: op)
             if hit == nil { tableView.setDropRow(-1, dropOperation: .on) }
-            guard let target = hit ?? parent.pane.displayedDirectory.map(FileDropTarget.folder) else { return [] }
-            return fileDrop.resolve(board: info.draggingPasteboard, target: target,
-                                    allowed: info.draggingSourceOperationMask, flags: NSEvent.modifierFlags).operation
+            guard let target = hit ?? parent.pane.displayedDirectory.map(FileDropTarget.folder) else {
+                fileDrop.preview(nil, operation: [], in: parent.pane, spring: false)
+                return []
+            }
+            let operation = fileDrop.resolve(board: info.draggingPasteboard, target: target,
+                                             allowed: info.draggingSourceOperationMask, flags: NSEvent.modifierFlags).operation
+            // NSTableView autoscrolls natively. Never spring open rows passing under the cursor.
+            let point = tableView.convert(info.draggingLocation, from: nil)
+            let visible = tableView.visibleRect
+            let inside = (visible.minY <= 0 || point.y > visible.minY + 20)
+                && (visible.maxY >= tableView.bounds.maxY || point.y < visible.maxY - 20)
+            fileDrop.preview(target, operation: operation, in: parent.pane, spring: hit != nil && inside)
+            return operation
         }
 
         func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo, row: Int,
                        dropOperation op: NSTableView.DropOperation) -> Bool {
+            defer { endDrop() }
             guard let target = rowTarget(row: row, operation: op) ?? parent.pane.displayedDirectory.map(FileDropTarget.folder) else { return false }
             let drop = fileDrop.resolve(board: info.draggingPasteboard, target: target,
                                         allowed: info.draggingSourceOperationMask, flags: NSEvent.modifierFlags, recheck: true)
@@ -588,8 +640,16 @@ struct FileTableView: NSViewRepresentable {
             switch change {
             case .inserted(let r), .removed(let r): folderRow = r.lowerBound - 1
             }
-            // The arrow of the folder itself turns to the other direction.
+            // Reload only the disclosure row after the insertion or removal.
             table.reloadData(forRowIndexes: IndexSet(integer: folderRow), columnIndexes: IndexSet(integersIn: 0..<table.numberOfColumns))
+            if let arrow = table.view(atColumn: 0, row: folderRow, makeIfNecessary: false)?
+                .subviews.compactMap({ $0 as? NSButton }).first {
+                arrow.wantsLayer = true
+                let fade = CATransition()
+                fade.type = .fade
+                fade.duration = 0.12
+                arrow.layer?.add(fade, forKey: "disclosure")
+            }
         }
 
         @objc func arrowClicked(_ sender: NSButton) {
@@ -665,7 +725,7 @@ struct FileTableView: NSViewRepresentable {
             menu.removeAllItems()
             guard let table else { return }
             if menu === headerMenu {
-                let visible = parent.pane.columnLayout(at: parent.columnLocation ?? parent.pane.columnLocation).visible
+                let visible = visibleColumns
                 for col in Self.optionalColumns {
                     let mi = NSMenuItem(title: L10n.key(col.title), action: #selector(toggleColumn(_:)), keyEquivalent: "")
                     mi.target = self
@@ -680,199 +740,13 @@ struct FileTableView: NSViewRepresentable {
 
         func populateContextMenu(_ menu: NSMenu, row: Int) {
             guard let table else { return }
-            menu.removeAllItems()
-            menu.autoenablesItems = false
-            defer { FileMenuImages.show(in: menu) }
-            let app = parent.app, pane = parent.pane
-            app.activate(pane)
-            let canCreate = pane.creationDirectory != nil
-            if row >= 0, row < items.count, !table.selectedRowIndexes.contains(row) {
+            if items.indices.contains(row), !table.selectedRowIndexes.contains(row) {
                 table.selectRowIndexes([row], byExtendingSelection: false)
-            }
-            if row < 0 {
+            } else if row < 0 {
                 table.deselectAll(nil)
-                let folder = item(.folder) { app.newFolder(in: pane) }
-                folder.isEnabled = canCreate
-                menu.addItem(folder)
-                let file = heading(.file)
-                let types = NSMenu()
-                for kind in NewFileKind.allCases {
-                    types.addItem(item(kind.title) { app.newFile(kind, in: pane) })
-                }
-                file.submenu = types
-                file.isEnabled = canCreate
-                menu.addItem(file)
-                let project = item(.project) { app.activate(pane); app.projectDialog = true }
-                project.isEnabled = canCreate
-                menu.addItem(project)
-                menu.addItem(.separator())
-                let paste = item(.paste) { FileClipboard.shared.paste(in: pane, app: app) }
-                paste.isEnabled = canCreate && FileClipboard.shared.canPaste
-                menu.addItem(paste)
-                menu.addItem(undoFileItem(app))
-                menu.addItem(.separator())
-                let select = item(.selectAll) { [weak table] in table?.selectAll(nil) }
-                select.isEnabled = !items.isEmpty
-                menu.addItem(select)
-                menu.addItem(item(.refresh) { pane.reloadKeepingSelection() })
-                menu.addItem(.separator())
-                for axis in PaneSplitAxis.allCases {
-                    let split = item(axis.menuCommand) { app.splitPane(pane, axis: axis) }
-                    split.isEnabled = app.canSplitPane
-                    split.toolTip = app.canSplitPane ? nil : L10n.tr("Up to 16 panes per window")
-                    menu.addItem(split)
-                }
-                return
             }
-            guard items.indices.contains(row) else { return }
             let chosen = table.selectedRowIndexes.compactMap { items.indices.contains($0) ? items[$0] : nil }
-            let urls = Set(chosen.map(\.url))
-            parent.app.activate(parent.pane)
-            if urls.count == 1, let url = urls.first, chosen.first?.expandable == true {
-                menu.addItem(item(.openTab) { [weak self] in self?.parent.app.activeGroup.newTab(at: url) })
-                menu.addItem(item(.openWindow) { [weak self] in self?.parent.app.openWindow?(url) })
-                menu.addItem(.separator())
-            }
-            menu.addItem(item(.open) { [weak self] in guard let self else { return }; self.parent.app.openItems(urls, in: self.parent.pane) })
-            if urls.count == 1, let url = urls.first, chosen.first?.canShowPackageContents == true {
-                menu.addItem(item(.package) { [weak self] in
-                    guard let self else { return }
-                    self.parent.app.activate(self.parent.pane)
-                    self.parent.pane.showPackageContents(url)
-                })
-            }
-            menu.addItem(item(.preview) { [weak self] in self?.parent.app.quickLook(urls) })
-            let apps = parent.app.openApps(for: urls)
-            do {
-                let with = heading(.openWith)
-                let sub = NSMenu()
-                for appURL in apps {
-                    let mi = item(FileManager.default.displayName(atPath: appURL.path)) { [weak self] in
-                        self?.parent.app.open(urls, with: appURL)
-                    }
-                    let icon = NSWorkspace.shared.icon(forFile: appURL.path)
-                    icon.size = NSSize(width: 16, height: 16)
-                    mi.image = icon
-                    sub.addItem(mi)
-                }
-                if !apps.isEmpty { sub.addItem(.separator()) }
-                sub.addItem(item(.other) { [weak self] in self?.parent.app.chooseApplication(for: urls) })
-                with.submenu = sub
-                menu.addItem(with)
-            }
-            menu.addItem(.separator())
-            menu.addItem(item(.cut) { FileClipboard.shared.write(urls, cut: true) })
-            menu.addItem(item(.copy) { FileClipboard.shared.write(urls) })
-            let paste = item(.paste) { FileClipboard.shared.paste(in: pane, app: app) }
-            paste.isEnabled = canCreate && FileClipboard.shared.canPaste
-            menu.addItem(paste)
-            menu.addItem(undoFileItem(app))
-            menu.addItem(.separator())
-            menu.addItem(item(.rename) { [weak self] in self?.parent.app.beginRename(urls) })
-            menu.addItem(item(.moveTo) { [weak self] in
-                guard let self else { return }
-                self.parent.app.activate(self.parent.pane)
-                self.parent.app.chooseFolderAndTransfer(urls, move: true)
-            })
-            menu.addItem(item(.copyPane) { [weak self] in self?.parent.app.transfer(urls, move: false) })
-            menu.addItem(item(.movePane) { [weak self] in self?.parent.app.transfer(urls, move: true) })
-            menu.addItem(.separator())
-            menu.addItem(tagsItem(urls, chosen: chosen))
-            menu.addItem(.separator())
-            for action in ArchiveMenuAction.available(for: urls) {
-                let entry: NSMenuItem
-                switch action {
-                case .compress:
-                    entry = heading(action.menuCommand)
-                    let formats = NSMenu()
-                    for format in ArchiveOutputFormat.allCases {
-                        formats.addItem(item(format.rawValue) { app.compress(urls, as: format) })
-                    }
-                    entry.submenu = formats
-                case .encrypt, .decrypt:
-                    entry = item(action.menuCommand) { [weak self] in
-                        guard let self else { return }
-                        app.encryptionDialog(urls, in: self.parent.pane, decrypt: action == .decrypt)
-                    }
-                case .manage:
-                    entry = item(action.menuCommand) { app.managedArchive = urls.first }
-                case .extract:
-                    entry = heading(action.menuCommand)
-                    let destinations = NSMenu()
-                    for choice in ArchiveExtractionChoice.allCases {
-                        let option = item(choice.title) { app.decompress(urls, choice: choice) }
-                        option.image = NSImage(systemSymbolName: choice.symbol, accessibilityDescription: nil)
-                        destinations.addItem(option)
-                    }
-                    entry.submenu = destinations
-                }
-                entry.toolTip = action.help
-                menu.addItem(entry)
-            }
-            if urls.count == 1, let only = urls.first, chosen.first?.isDirectory == true {
-                menu.addItem(item(.archiveProject) { [weak self] in self?.parent.app.archiveFolder = only })
-            }
-            if urls.contains(where: { FileTools.isImage($0) }) {
-                menu.addItem(.separator())
-                let formats = ImageOutputFormat.choices(for: urls)
-                if !formats.isEmpty {
-                    let convert = heading(.convert)
-                    let submenu = NSMenu()
-                    for format in formats {
-                        submenu.addItem(item(format.rawValue) { app.convertImages(urls, to: format) })
-                    }
-                    convert.submenu = submenu
-                    menu.addItem(convert)
-                }
-                if let url = ImageCrop.target(urls) {
-                    menu.addItem(item(.crop) { app.cropURL = url })
-                }
-                menu.addItem(item(.optimize) { [weak self] in self?.parent.app.optimizeImages(urls) })
-                menu.addItem(item(.strip) { [weak self] in self?.parent.app.stripMetadata(urls) })
-            }
-            menu.addItem(.separator())
-            menu.addItem(item(.copyPath) { app.copyPath(urls) })
-            menu.addItem(item(.touch) { [weak self] in self?.parent.app.touch(urls) })
-            menu.addItem(item(.info) { [weak self] in self?.parent.app.getInfo(urls) })
-            let shareItems = urls.sorted { $0.path < $1.path }
-            let shareMenu = NSMenu()
-            for name in [NSSharingService.Name.sendViaAirDrop, .composeEmail, .composeMessage] {
-                guard let service = NSSharingService(named: name), service.canPerform(withItems: shareItems) else { continue }
-                let mi = item(service.menuItemTitle) { service.perform(withItems: shareItems) }
-                let img = service.image.copy() as? NSImage
-                img?.size = NSSize(width: 16, height: 16)
-                mi.image = img
-                shareMenu.addItem(mi)
-            }
-            if shareMenu.items.isEmpty == false {
-                let shareItem = heading(.share)
-                shareItem.submenu = shareMenu
-                menu.addItem(shareItem)
-            }
-            menu.addItem(item(.finder) { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) })
-            menu.addItem(item(.terminal) { app.openTerminal(for: urls) })
-            let folders = chosen.filter(\.isDirectory).map(\.url)
-            if !folders.isEmpty {
-                menu.addItem(.separator())
-                menu.addItem(item(.favorite) { [weak self] in
-                    self?.parent.app.favorites.insert(Array(folders), before: nil)
-                })
-            }
-            if parent.pane.isRecents || parent.pane.searchActive || parent.pane.tagFilter != nil, urls.count == 1, let url = urls.first {
-                menu.addItem(.separator())
-                menu.addItem(item(.showFolder) { [weak self] in
-                    guard let pane = self?.parent.pane else { return }
-                    pane.navigateSelecting(url)
-                })
-            }
-            menu.addItem(.separator())
-            if !urls.allSatisfy({ TrashLocation.contains($0) }) {
-                menu.addItem(item(.trash) { [weak self] in
-                    guard let self else { return }
-                    parent.app.trash(urls, from: parent.pane)
-                })
-            }
-            menu.addItem(item(.deleteNow) { [weak self] in self?.parent.app.deleteImmediately(Set(urls)) })
+            FileItemMenu(pane: parent.pane, app: parent.app).populate(menu, chosen: chosen)
         }
 
         var selectedURLs: [URL] {
@@ -887,60 +761,6 @@ struct FileTableView: NSViewRepresentable {
             }
         }
 
-        private func tagsItem(_ urls: Set<URL>, chosen: [FileItem]) -> NSMenuItem {
-            let store = TagStore.shared
-            let top = heading(.tags)
-            let sub = NSMenu()
-            for tag in store.sidebar {
-                let n = chosen.filter { f in f.tags.contains { store.matches($0, tag.name) } }.count
-                let mi = item(tag.name) { [weak self] in self?.parent.app.toggleTag(tag.name, on: urls) }
-                mi.state = n == 0 ? .off : (n == chosen.count ? .on : .mixed)
-                mi.attributedTitle = FinderTags.menuTitle(tag.name, color: tag.color)
-                sub.addItem(mi)
-            }
-            sub.addItem(.separator())
-            sub.addItem(item(.newTag) { [weak self] in self?.parent.app.newTag(for: urls) })
-            if chosen.contains(where: { !$0.tags.isEmpty }) {
-                sub.addItem(item(.removeTags) { [weak self] in self?.parent.app.removeAllTags(urls) })
-            }
-            top.submenu = sub
-            return top
-        }
-
-        private func undoFileItem(_ app: AppModel) -> NSMenuItem {
-            let id = app.undoSteps.last?.id
-            let entry = item(.undo, title: app.undoTitle) { app.undoFileOperation(ifCurrent: id) }
-            entry.isEnabled = app.canUndoFileOperation
-            return entry
-        }
-
-        private func heading(_ command: FileMenuCommand) -> NSMenuItem {
-            let heading = NSMenuItem(title: command.title, action: nil, keyEquivalent: "")
-            command.decorate(heading)
-            return heading
-        }
-
-        private func item(_ command: FileMenuCommand, title: String? = nil, _ action: @escaping () -> Void) -> NSMenuItem {
-            let entry = item(title ?? command.title, action)
-            command.decorate(entry)
-            return entry
-        }
-
-        private func item(_ title: String, _ action: @escaping () -> Void) -> NSMenuItem {
-            let mi = NSMenuItem(title: title, action: #selector(runAction(_:)), keyEquivalent: "")
-            mi.target = self
-            mi.representedObject = ActionBox(action)
-            return mi
-        }
-
-        @objc private func runAction(_ sender: NSMenuItem) {
-            (sender.representedObject as? ActionBox)?.run()
-        }
-
-        final class ActionBox {
-            let run: () -> Void
-            init(_ run: @escaping () -> Void) { self.run = run }
-        }
     }
 }
 
@@ -948,6 +768,29 @@ struct FileTableView: NSViewRepresentable {
 /// Table that handles the space bar as Quick Look, like Finder.
 final class QLTableView: NSTableView {
     weak var qlSource: FileTableView.Coordinator?
+    override func draggingExited(_ sender: NSDraggingInfo?) {
+        super.draggingExited(sender)
+        qlSource?.endDrop()
+    }
+
+    override func draggingEnded(_ sender: NSDraggingInfo) {
+        super.draggingEnded(sender)
+        qlSource?.endDrop()
+    }
+
+    var fileStripes = false
+
+    override func drawBackground(inClipRect rect: NSRect) {
+        super.drawBackground(inClipRect: rect)
+        guard fileStripes, numberOfRows > 0 else { return }
+        let range = rows(in: rect)
+        guard range.length > 0 else { return }
+        let strong = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        NSColor.labelColor.withAlphaComponent(strong ? 0.09 : 0.035).setFill()
+        for row in range.location..<NSMaxRange(range) where row % 2 == 1 {
+            self.rect(ofRow: row).intersection(rect).fill()
+        }
+    }
 
     @objc func copy(_ sender: Any?) { qlSource?.copySelection() }
     @objc func cut(_ sender: Any?) { qlSource?.copySelection(cut: true) }

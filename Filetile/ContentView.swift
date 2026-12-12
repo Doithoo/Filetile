@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     let app: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
     @AppStorage("showSidebar") private var showSidebar = true
@@ -68,7 +69,11 @@ struct ContentView: View {
         }
         .animation(app.showShortcuts ? .easeOut(duration: 0.16) : .easeIn(duration: 0.10), value: app.showShortcuts)
         .overlay(alignment: .bottom) {
-            ActionsHint(app: app).padding(.bottom, 52)
+            if let notice = app.notice {
+                OperationNotice(app: app, notice: notice).id(notice.id).padding(.bottom, 44)
+            } else {
+                ActionsHint(app: app).padding(.bottom, 52)
+            }
         }
         .overlay {
             ZStack {
@@ -142,11 +147,45 @@ struct ContentView: View {
         .floatingPanel(isPresented: $model.showCustomize) {
             CustomizeSheet(app: app)
         }
+        .transaction { if reduceMotion { $0.disablesAnimations = true; $0.animation = nil } }
         .onChange(of: showSidebar) { _, v in app.sidebarVisibility = v ? .all : .detailOnly }
         .onChange(of: pane.selection) { _, _ in app.refreshQuickLook() }
         .onChange(of: pane.id) { _, _ in app.refreshQuickLook() }
         .onChange(of: pane.currentURL) { _, _ in app.refreshQuickLook() }
         .onChange(of: app.sidebarVisibility) { _, v in showSidebar = (v != .detailOnly) }
+    }
+}
+
+private struct OperationNotice: View {
+    let app: AppModel
+    let notice: AppModel.Notice
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var hovered = false
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(notice.text).lineLimit(1).truncationMode(.middle)
+            if let id = notice.undoID, id == app.undoSteps.last?.id {
+                Button(L10n.tr("Undo")) {
+                    app.notice = nil
+                    app.undoFileOperation(ifCurrent: id)
+                }.disabled(!app.canUndoFileOperation)
+            } else if let url = notice.output {
+                Button(L10n.tr("Show")) {
+                    app.notice = nil
+                    app.active.navigateSelecting(url)
+                }
+            }
+        }
+        .font(.callout).buttonStyle(.link)
+        .padding(.vertical, 8).padding(.horizontal, 16)
+        .background(.regularMaterial, in: Capsule()).shadow(color: .black.opacity(0.10), radius: 4, y: 2)
+        .onHover { hovered = $0 }
+        .task(id: hovered) {
+            guard !hovered else { return }
+            do { try await Task.sleep(for: .seconds(voiceOver ? 8 : 3)) } catch { return }
+            if app.notice?.id == notice.id { app.notice = nil }
+        }
     }
 }
 
@@ -174,6 +213,7 @@ struct TabStrip: View {
     let group: PaneGroup
     let app: AppModel
     @AppStorage("textSize") private var textSize = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hoveredTab: UUID?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     private var closeTitle: String {
@@ -214,7 +254,7 @@ struct TabStrip: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .frame(maxWidth: 170)
-                            .background(i == group.selected ? Color.primary.opacity(0.12) : Color.clear,
+                            .background(active ? Color.filetile.opacity(0.14) : (i == group.selected ? Color.primary.opacity(0.09) : Color.clear),
                                         in: RoundedRectangle(cornerRadius: 6))
                             .overlay(alignment: .bottom) {
                                 if active {
@@ -222,6 +262,8 @@ struct TabStrip: View {
                                         .allowsHitTesting(false).accessibilityHidden(true)
                                 }
                             }
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: active)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: hoveredTab == tab.id)
                             .contentShape(Rectangle())
                             .onHover { inside in
                                 if inside { hoveredTab = tab.id }
@@ -239,6 +281,7 @@ struct TabStrip: View {
                                 Button(closeTitle) { app.closeTab(in: group, at: i) }
                                 Button(L10n.tr("Reopen Closed Tab")) { group.reopen() }.disabled(!group.canReopen)
                             }
+                            .overlay { TabFileHover(app: app, group: group, tab: tab) }
                             .id(tab.id)
                         }
                     }
@@ -269,6 +312,7 @@ struct TabStrip: View {
 
 /// Retains the existing view name while rendering an arbitrary split tree.
 struct DualPaneView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let app: AppModel
     var body: some View {
         GeometryReader { geometry in
@@ -278,6 +322,7 @@ struct DualPaneView: View {
                 PaneLayoutView(app: app, node: tree)
                     .frame(width: max(geometry.size.width, minimum.width),
                            height: max(geometry.size.height, minimum.height))
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: app.groups.count)
             }
         }
     }

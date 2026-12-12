@@ -16,11 +16,17 @@ struct WindowDragArea: NSViewRepresentable {
 
 private struct ToolButtonBody: View {
     let configuration: ButtonStyle.Configuration
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         configuration.label
-            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.35)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.65 : 1) : 0.35)
+            .background(Color.primary.opacity(isEnabled && hovered ? 0.065 : 0), in: Capsule())
+            .onHover { hovered = $0 }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.11), value: hovered)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: configuration.isPressed)
             .contentShape(Rectangle())
     }
 }

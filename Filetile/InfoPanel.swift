@@ -117,11 +117,11 @@ struct InfoPanel: View {
 
     private var sizeText: String {
         guard let totalSize else { return L10n.tr("Calculating…") }
-        return ByteCountFormatter.string(fromByteCount: totalSize, countStyle: .file)
+        return FilePresentation.size(totalSize)
     }
 
     private func date(_ d: Date) -> String {
-        d == .distantPast ? "--" : d.formatted(date: .abbreviated, time: .shortened)
+        FilePresentation.date(d, detailed: true)
     }
 
     private func row(_ label: String, _ value: String) -> some View {
