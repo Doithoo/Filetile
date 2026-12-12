@@ -84,3 +84,34 @@ for (const file of document.querySelectorAll('[data-preview]')) {
   file.hidden = false;
   file.onclick = () => preview(file.dataset.preview, file.querySelector('img')?.src);
 }
+
+const pattern = document.querySelector('.pattern');
+const prefix = pattern.querySelector('input');
+const digits = pattern.querySelector('select');
+const names = document.querySelectorAll('.rename strong');
+function showNames() {
+  const base = prefix.value.trim();
+  names.forEach((name, index) => {
+    const counter = String(index + 1).padStart(Number(digits.value), '0');
+    name.textContent = (base ? base + '_' : '') + counter + '.jpg';
+  });
+}
+pattern.hidden = false;
+prefix.addEventListener('input', showNames);
+digits.addEventListener('change', showNames);
+showNames();
+
+const filters = document.querySelector('.filters');
+const groups = document.querySelectorAll('[data-group]');
+filters.hidden = false;
+for (const filter of filters.children) {
+  filter.onclick = () => {
+    const category = filter.dataset.filter;
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', String(button === filter));
+    }
+    for (const group of groups) {
+      group.hidden = category !== 'all' && category !== group.dataset.group;
+    }
+  };
+}

@@ -12,7 +12,7 @@
   font: 100%/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   background: var(--page);
   color: var(--ink);
-  scroll-padding-top: 82px;
+  scroll-padding-top: 68px;
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
@@ -35,36 +35,38 @@ nav {
 .bar, .brand, #links, .utilities, .language, .button, .actions, footer, .text-link {
   display: flex; align-items: center;
 }
-.bar { height: 66px; justify-content: space-between; font-size: 14px; font-weight: 500 }
-.brand { gap: 9px; font-size: 23px; font-weight: 670; letter-spacing: -.045em }
-#links { gap: clamp(19px, 2.6vw, 40px); margin-left: 5vw }
-.utilities { gap: 26px }
+.bar { max-width: 1040px; height: 52px; justify-content: space-between; font-size: 12px; font-weight: 400 }
+.brand .icon { filter: none }
+.brand { gap: 7px; font-size: 18px; font-weight: 600; letter-spacing: -.035em }
+#links { gap: clamp(18px, 2.35vw, 34px); margin-left: 4vw }
+.utilities { gap: 20px }
+#links a, .brand, .language { display: flex; align-items: center; min-height: 40px }
 .language { gap: 6px }
-.i-globe { width: 16px }
+.i-globe { width: 14px }
 #links a:hover,.language:hover,footer a:hover { color: var(--blue) }
-.small { padding: 6px 17px; font-size: 14px }
+.small { padding: 4px 14px; font-weight: 500 }
 .primary { background: #0071e3; color: white; border-radius: 99px }
 .primary:hover { background: #0077ed }
 .menu { display: none }
 .hero { text-align: center; position: relative; isolation: isolate }
 .hero::before {
   content: ""; position: absolute; z-index: -1; inset: 0 0 auto;
-  height: clamp(800px, 76vw, 1120px);
+  height: clamp(780px, 70vw, 1030px);
   background: var(--sky) center / 100% 100% no-repeat;
 }
-.hero .wrap { padding-top: clamp(46px, 4.4vw, 78px) }
-h1,h2,h3 { text-wrap: balance; line-height: 1.07; font-weight: 665; letter-spacing: -.037em }
-h1 { font-size: clamp(3.3rem, 6.1vw, 6rem); margin: 24px 0 18px; letter-spacing: -.041em; word-spacing: .025em }
+.hero .wrap { padding-top: clamp(46px, 4.2vw, 68px) }
+h1,h2,h3 { text-wrap: balance; line-height: 1.07; font-weight: 620; letter-spacing: -.035em }
+h1 { font-size: clamp(3.1rem, 5.2vw, 4.25rem); margin: 22px 0 16px; font-weight: 650; letter-spacing: -.034em; word-spacing: .025em }
 h1 span { color: #0973e6; background: linear-gradient(115deg,#068af5,#1355dc); background-clip: text; -webkit-text-fill-color: transparent }
-.intro { font-size: clamp(1.19rem, 1.65vw, 1.52rem); font-weight: 400; line-height: 1.35; color: var(--sub); letter-spacing: -.02em; text-wrap: balance }
-.actions { justify-content: center; gap: 14px; margin: 28px 0 0 }
-.button { white-space: nowrap; width: fit-content; gap: 9px; border-radius: 50px; font-size: 17px; padding: 0 24px; height: 52px; letter-spacing: -.015em; font-weight: 550 }
+.intro { font-size: clamp(1.1rem, 1.5vw, 1.25rem); font-weight: 400; line-height: 1.35; color: var(--sub); letter-spacing: -.02em; text-wrap: balance }
+.actions { justify-content: center; gap: 12px; margin: 24px 0 0 }
+.button { white-space: nowrap; width: fit-content; gap: 9px; border-radius: 50px; font-size: 16px; padding: 0 21px; height: 46px; letter-spacing: -.012em; font-weight: 500 }
 .button.primary { box-shadow: 0 6px 14px #0062ce26, inset 0 1px #ffffff38 }
 h1:lang(en) span { margin-left: .055em }
 .i-apple { width: 21px; height: 21px; margin-top: -3px }
 .source { background: var(--glass); border: 1px solid var(--line); box-shadow: 0 3px 10px #22447809 }
 .source:hover { background: var(--page) }
-.spec { color: var(--sub); font-size: 14px; margin-top: 14px }
+.spec { color: var(--sub); font-size: 13px; margin-top: 12px }
 .spec b { margin-inline: 5px }
 figure { margin: clamp(36px, 3.6vw, 64px) auto 0 }
 .screen { display: block; width: min(100%,1020px); margin-inline: auto; position: relative; cursor: zoom-in; border-radius: 1.24% / 2.25%; box-shadow: var(--shadow) }
@@ -79,14 +81,14 @@ figcaption { padding: 36px 0 clamp(72px,8vw,120px) }
 .switch button { padding: 10px 22px; border-radius: 24px; font-size: 15px; font-weight: 550; display: flex; align-items: center; gap: 7px }
 .switch button[aria-pressed="true"] { color: var(--blue); background: var(--page); box-shadow: 0 1px 4px #0002 }
 .switch button:hover { color: var(--blue) }
-h2 { font-size: clamp(2.45rem, 4.3vw, 4rem) }
-figcaption p { max-width: 630px; margin: 19px auto 0; color: var(--sub); font-size: 20px; letter-spacing: -.02em; text-wrap: pretty }
+h2 { font-size: clamp(2rem, 3.6vw, 3rem) }
+figcaption p { max-width: 630px; margin: 19px auto 0; color: var(--sub); font-size: 18px; letter-spacing: -.012em; text-wrap: pretty }
 
 .highlights, .end { background: var(--soft); padding: clamp(65px,7vw,110px) 0 }
 .stories { margin-top: 42px; display: grid; gap: 22px; grid-template-columns: 1fr 1fr }
 article { overflow: hidden; border-radius: 32px; background: var(--page); padding: clamp(26px,4vw,60px); display: flex; flex-direction: column }
-h3 { font-size: clamp(2rem, 2.65vw, 2.8rem); letter-spacing: -.04em }
-article p, .faq p { color: var(--sub); margin-top: 16px; font-size: 18px; text-wrap: pretty }
+h3 { font-size: clamp(1.65rem, 2.45vw, 2.125rem); letter-spacing: -.04em }
+article p, .faq p { color: var(--sub); margin-top: 14px; font-size: 17px; text-wrap: pretty }
 .look,.rename { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9% }
 .look { background: linear-gradient(125deg,#e9f6ff,#c4e2ff 48%,#abbcfe); color: #0d2446; min-height: 408px }
 .look p { color: #27416a }
@@ -128,9 +130,74 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .rename li { font-size: clamp(14px,1.3vw,18px); display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-variant-numeric: tabular-nums }
 .rename li+li,.faq details { border-top: 1px solid var(--line) }
 .rename strong { color: var(--blue); font-weight: 590 }
+
+.pattern { display: flex; gap: 12px; margin-top: 24px; font-size: 13px; font-weight: 500 }
+.pattern label:first-child { min-width: 0 }
+.pattern label:last-child { flex: none }
+.pattern input,.pattern select {
+  display: block; margin-top: 5px; padding: 0 10px; border: 1px solid var(--line);
+  font-family: inherit; font-size: 15px; height: 40px;
+  background: var(--glass); color: var(--ink); border-radius: 9px;
+}
+.pattern input { width: 100%; max-width: 164px }
+.pattern select { min-width: 122px }
+.rename > * { min-width: 0 }
+.rename li { gap: 6px }
+.rename strong { text-align: right; overflow-wrap: anywhere }
+.crop-demo, .archive-art { margin: auto auto 0; padding-top: 32px; width: 100% }
+.landscape {
+  display: grid; place-items: center; width: min(100%, 334px); margin-inline: auto;
+  aspect-ratio: 1.6; border-radius: 13px; overflow: hidden;
+  background: url(images/alpine.webp) center / cover;
+}
+.landscape span {
+  width: 80%; aspect-ratio: 4/3; border: 2px solid white;
+  box-shadow: 0 0 0 200px #0c182491;
+  background: linear-gradient(90deg,transparent calc(100% - 1px),#fff9 0) 0 0 / 33.333% 100%,
+              linear-gradient(transparent calc(100% - 1px),#fff9 0) 0 0 / 100% 33.333%;
+}
+.crop-demo:has([value="1:1"]:checked) span { width: 60%; aspect-ratio: 1 }
+.crop-demo:has([value="16:9"]:checked) span { width: 92%; aspect-ratio: 16/9 }
+.ratios { display: flex; justify-content: center; margin-top: 14px; gap: 6px }
+.ratios label { position: relative; padding: 8px 18px; font-size: 14px; font-weight: 500; border-radius: 20px }
+.ratios input { position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.ratios label:has(:checked) { background: var(--soft); color: var(--blue); box-shadow: inset 0 0 0 1px var(--line) }
+.ratios label:has(:focus-visible) { outline: 3px solid #1488ff }
+.archive { background: linear-gradient(145deg,#122137,#1a436c 65%,#347ec0); color: white }
+.archive p { color: #dfecff }
+.archive-art { height: 290px; display: grid; align-content: center; justify-items: center; gap: 22px }
+.archive-art strong { font-weight: 500; font-size: 18px }
+.parcel {
+  width: 121px; aspect-ratio: .79; border-radius: 11px 30px 11px 11px; position: relative;
+  background: linear-gradient(135deg,white,#e1edfe); box-shadow: 0 20px 35px -9px #081b3a88;
+}
+.parcel::before { content: ""; position: absolute; inset: 0 40% 0; background: repeating-linear-gradient(110deg,#6c7990 0 1px,#8190a7 1px 3px) }
+.parcel::after { content: ""; position: absolute; inset: 0 45% 0; background: repeating-conic-gradient(#dce7f3 0 25%,#3f5269 0 50%) 0 0 / 100% 10px }
+.parcel i { position: absolute; z-index: 1; width: 26px; height: 43px; left: calc(50% - 13px); top: 20%; background: linear-gradient(120deg,#8898ab,white 38%,#96a9ba); border-radius: 6px 6px 9px 9px; box-shadow: inset 0 1px 2px white, 0 3px 6px #0d253578 }
+.parcel i::after { content: ""; position: absolute; inset: 24px 5px 6px; background: #4b5e72; border-radius: 4px }
+
+.tools { padding-block: clamp(65px,7vw,110px); border-bottom: 1px solid var(--line) }
+.tool-head, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 14px }
+.tool-head { justify-content: space-between; margin-bottom: 32px }
+.tool-head .text-link { margin: 0; font-size: 15px }
+.filters { gap: 6px; margin: 0 0 10px }
+.filters button { padding: 10px 15px; font-size: 14px; border-radius: 30px; color: var(--sub) }
+.filters button:hover { color: var(--blue) }
+.filters button[aria-pressed=true] { color: var(--page); background: var(--ink) }
+.catalog section {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 36px;
+  padding-top: 40px;
+}
+.catalog section:has(~ section:not([hidden])) { padding-bottom: 40px; border-bottom: 1px solid var(--line) }
+.catalog svg { stroke: var(--blue); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; fill: none }
+.catalog h3 { font-size: 19px; line-height: 1.25; margin: 16px 0 8px; letter-spacing: -.023em }
+.catalog p { font-size: 15px; line-height: 1.5; color: var(--sub); text-wrap: pretty }
+@media (max-width: 1020px) {
+  .catalog section { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
 .faq { max-width: 876px; padding-block: clamp(70px,9vw,132px) }
 .faq h2 { margin-bottom: 45px }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 24px 0; font-size: clamp(18px,2vw,23px); font-weight: 580; letter-spacing: -.025em }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 24px 0; font-size: clamp(17px,1.6vw,20px); font-weight: 580; letter-spacing: -.025em }
 .faq .i-chevron { width: 22px; transform: rotate(90deg); color: var(--sub) }
 .faq details[open] .i-chevron { transform: rotate(-90deg) }
 .faq p { margin: 0 0 24px; max-width: 740px }
@@ -147,7 +214,7 @@ dialog .title button { opacity: 1; top: 9px; right: 12px; bottom: auto; padding:
 .note { padding: 50px; font-size: 21px }
 body:has(dialog[open]) { overflow: hidden }
 :lang(zh-CN):is(h1,h2,h3) { letter-spacing: -.035em; line-height: 1.2 }
-:lang(zh-CN):is(h1) { font-size: clamp(3.2rem,5.7vw,5.6rem); word-spacing: -.24em }
+:lang(zh-CN):is(h1) { font-size: clamp(3rem,4.9vw,4rem); word-spacing: -.24em }
 :lang(zh-CN):is(p) { line-height: 1.65 }
 @media (prefers-color-scheme: dark) {
   :root { --page: #101115; --soft: #1b1c21; --ink: #f5f5f7; --sub: #bcc2ce; --blue: #68b3ff; --line: #ffffff29; --glass: #15161beb; --sky: url(images/night.webp) }
@@ -165,21 +232,21 @@ body:has(dialog[open]) { overflow: hidden }
   .stories { gap: 16px }
 }
 @media (max-width: 760px) {
-  .bar { height: auto; min-height: 58px; flex-wrap: wrap }
-  .brand { font-size: 20px; gap: 7px }
-  .brand img { width: 28px; height: 28px }
-  .language { font-size: 13px; gap: 4px }
-  .small { padding: 6px 12px; font-size: 13px }
+  .bar { height: auto; min-height: 52px; flex-wrap: wrap }
+  .language { gap: 4px }
+  .small { padding: 6px 12px; position: relative }
+  .small::after { content: ""; position: absolute; inset: -7px 0 }
   .menu { display: grid; place-items: center; height: 44px; width: 28px }
   .menu[aria-expanded=false] .i-close,.menu[aria-expanded=true] .i-menu { display: none }
-  #links { order: 3; flex-basis: 100%; justify-content: space-between; font-size: 13px; gap: 5px; padding-bottom: 10px }
+  #links { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; font-size: 13px; gap: 5px; padding-bottom: 10px }
+  nav:has(.menu[hidden]) { position: static }
   .bar:has(.menu[aria-expanded=false]:not([hidden])) #links { display: none }
-  .bar:has(.menu[aria-expanded=true]) #links { flex-direction: column; align-items: stretch; font-size: 18px; padding: 12px 0 20px }
+  .bar:has(.menu[aria-expanded=true]) #links { flex-direction: column; align-items: stretch; font-size: 16px; padding: 6px 0 16px }
   #links a { padding: 8px 0 }
   .hero .wrap { padding-top: 42px }
-  .hero .icon { width: 82px; height: 82px }
+  .hero .icon { width: 72px; height: 72px }
   .hero::before { top: 145px; height: clamp(555px, 103vw, 725px); mask-image: linear-gradient(transparent,black 38%) }
-  h1, h1:lang(zh-CN) { font-size: clamp(42px,9.6vw,63px); margin: 23px auto 16px }
+  h1, h1:lang(zh-CN) { font-size: clamp(40px,9.6vw,54px); margin: 23px auto 16px }
   h1 span { display: block }
   .intro,.intro:lang(zh-CN) { font-size: 17px; line-height: 1.43; margin-inline: auto; max-width: 390px }
   .intro br { display: none }
@@ -191,11 +258,20 @@ body:has(dialog[open]) { overflow: hidden }
   .switch { gap: 1px; padding: 4px; margin-bottom: 28px }
   .switch button { padding: 9px 12px; font-size: 14px; gap: 5px }
   figcaption { padding: 28px 0 64px }
-  figcaption p,article p,.faq p { font-size: 17px; line-height: 1.47 }
+  figcaption p,article p,.faq p { font-size: 16px; line-height: 1.5 }
   .stories { display: flex; flex-direction: column; margin-top: 30px }
   article, .look, .rename { display: flex; flex-direction: column; border-radius: 24px; padding: 32px 24px; gap: 0; align-items: stretch }
   .look, .rename { gap: 30px }
   .rename ul { padding: 10px 15px }
+  .pattern { gap: 8px }
+  .rename > * { width: 100% }
+  .pattern input,.pattern select { font-size: 16px; padding-inline: 6px }
+  .archive-art { height: 260px }
+  .tool-head { margin-bottom: 22px }
+  .filters { gap: 4px }
+  .filters button { font-size: 13px; padding: 10px 9px }
+  .catalog section { gap: 28px; padding-top: 30px }
+  .catalog section:has(~ section:not([hidden])) { padding-bottom: 30px }
   .faq h2 { margin-bottom: 24px }
   footer { flex-wrap: wrap; gap: 16px }
   footer span { width: 100% }
@@ -204,13 +280,21 @@ body:has(dialog[open]) { overflow: hidden }
   dialog .large { max-width: none; width: 920px; max-height: none }
   dialog .title { position: sticky; left: 0; top: 0; background: var(--page) }
 }
+@media (max-width: 580px) {
+  .catalog section { grid-template-columns: 1fr }
+  .catalog section > div { position: relative; padding-left: 42px }
+  .catalog svg { position: absolute; top: 0; left: 0; width: 24px; height: 24px }
+  .catalog h3 { font-size: 18px; margin: 0 0 5px }
+}
 @media (max-width: 389px) {
   .language svg { display: none }
+  #links { font-size: 12px }
   .utilities { gap: 8px }
   .button { font-size: 14px; padding: 0 11px }
   .switch button { padding-inline: 8px; font-size: 13px }
   .criteria span { font-size: 12px }
   .rename li { font-size: 12px }
+  .pattern select { min-width: 112px }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
@@ -223,5 +307,5 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (forced-colors: active) {
   h1 span { -webkit-text-fill-color: currentColor }
-  .button,.switch button[aria-pressed=true] { border: 1px solid }
+  .button,.switch button[aria-pressed=true],.filters button[aria-pressed=true],.ratios label:has(:checked) { border: 1px solid }
 }
