@@ -452,12 +452,19 @@ final class PaneModel: Identifiable {
     }
 
     func navigate(to url: URL) {
+        navigate(to: url, inferSelection: true)
+    }
+
+    private func navigate(to url: URL, inferSelection: Bool) {
         pendingSelection = nil
         let target = url.standardizedFileURL
         guard target != currentURL || tagFilter != nil else { return }
         var old = location
-        if !old.selection.contains(target), items.contains(where: { $0.url == target }) || (tagFilter != nil || searchActive || !expanded.isEmpty) && sortedItems.contains(where: { $0.url == target }) {
-            old.selection = [target]
+        // Only infer a selection from a visible row. Revealing a search
+        // result navigates to its parent, which may itself be a hidden row.
+        if inferSelection, !old.selection.contains(target) {
+            let rows = tagFilter != nil || hasSearchFilters || !expanded.isEmpty ? sortedItems : items
+            if rows.contains(where: { $0.url == target }) { old.selection = [target] }
         }
         clearTag()
         backStack.append(old)
@@ -485,7 +492,7 @@ final class PaneModel: Identifiable {
             forwardStack.removeAll()
             clearSearch()
         } else {
-            navigate(to: parent)
+            navigate(to: parent, inferSelection: false)
         }
         if revealHidden && sameFolder { load() }
         if !loading, targets.isSubset(of: Set(items.map(\.url))) {
