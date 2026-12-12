@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// AppKit file list: subtle alternating rows only behind files, right-aligned Size column and header.
+/// AppKit file list: native full-height alternating rows, right-aligned Size column and header.
 struct FileTableView: NSViewRepresentable {
     let pane: PaneModel
     let app: AppModel
@@ -100,9 +100,9 @@ struct FileTableView: NSViewRepresentable {
         let c = context.coordinator
         let colorsChanged = c.parent.tagColorRevision != tagColorRevision
         c.parent = self
-        guard let table = c.table as? QLTableView else { return }
+        guard let table = c.table else { return }
 
-        let settings: [CGFloat] = [scale, striped ? 1 : 0, effectiveRowHeight, showExtensions ? 1 : 0, previews ? 1 : 0, pane.treeActive ? 1 : 0]
+        let settings: [CGFloat] = [scale, effectiveRowHeight, showExtensions ? 1 : 0, previews ? 1 : 0, pane.treeActive ? 1 : 0]
         let settingsChanged = settings != c.lastSettings
         let itemsChanged = items != c.items
         let treeState = pane.expanded.symmetricDifference(pane.loadingFolders)
@@ -117,7 +117,9 @@ struct FileTableView: NSViewRepresentable {
         }
         c.items = items
 
-        if table.fileStripes != striped { table.fileStripes = striped; table.needsDisplay = true }
+        if table.usesAlternatingRowBackgroundColors != striped {
+            table.usesAlternatingRowBackgroundColors = striped
+        }
         table.rowHeight = effectiveRowHeight * scale
 
         c.syncing = true
@@ -776,20 +778,6 @@ final class QLTableView: NSTableView {
     override func draggingEnded(_ sender: NSDraggingInfo) {
         super.draggingEnded(sender)
         qlSource?.endDrop()
-    }
-
-    var fileStripes = false
-
-    override func drawBackground(inClipRect rect: NSRect) {
-        super.drawBackground(inClipRect: rect)
-        guard fileStripes, numberOfRows > 0 else { return }
-        let range = rows(in: rect)
-        guard range.length > 0 else { return }
-        let strong = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
-        NSColor.labelColor.withAlphaComponent(strong ? 0.09 : 0.035).setFill()
-        for row in range.location..<NSMaxRange(range) where row % 2 == 1 {
-            self.rect(ofRow: row).intersection(rect).fill()
-        }
     }
 
     @objc func copy(_ sender: Any?) { qlSource?.copySelection() }
