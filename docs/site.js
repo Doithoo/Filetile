@@ -130,3 +130,29 @@ for (const filter of filters.children) {
     }
   };
 }
+
+// The full, accessible feature list lives in the catalog below the tour.
+const ribbon = document.querySelector('.ribbon');
+const toggle = ribbon.querySelector('button');
+const rows = [document.createElement('div'), document.createElement('div')];
+document.querySelectorAll('.catalog [data-example]').forEach((feature, index) => {
+  const chip = document.createElement('span');
+  chip.append(feature.querySelector('svg').cloneNode(true), feature.dataset.example);
+  rows[index % 2].append(chip);
+});
+for (const row of rows) {
+  const track = document.createElement('div');
+  track.className = 'track';
+  // Three identical sets keep even the widest view filled while one set slides past.
+  track.append(row, row.cloneNode(true), row.cloneNode(true));
+  ribbon.querySelector('.tracks').append(track);
+}
+const pauseLabel = toggle.getAttribute('aria-label');
+toggle.onclick = () => {
+  const paused = ribbon.classList.toggle('paused');
+  toggle.setAttribute('aria-label', paused ? toggle.dataset.resume : pauseLabel);
+};
+ribbon.hidden = false;
+new IntersectionObserver(([entry]) => {
+  ribbon.classList.toggle('running', entry.isIntersecting);
+}).observe(ribbon);
