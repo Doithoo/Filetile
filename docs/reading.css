@@ -1,0 +1,106 @@
+html { scroll-behavior: auto }
+#links [aria-current] { color: var(--blue); font-weight: 550 }
+.reader {
+  --wash: color-mix(in srgb, var(--blue) 8%, var(--page));
+  max-width: 1040px;
+  display: grid;
+  grid-template-columns: 242px minmax(0,1fr);
+  gap: clamp(36px, 6vw, 86px);
+  align-items: start;
+  padding: 48px 0 80px;
+}
+.reader aside { position: sticky; top: 86px; font-size: 14px; color: var(--sub) }
+#outline { display: flex; flex-direction: column; max-height: calc(100dvh - 112px) }
+.lookup {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--soft); border-radius: 11px;
+  padding: 0 12px; margin: 3px 4px 12px;
+}
+.lookup svg { width: 16px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round }
+.lookup input { min-width: 0; width: 100%; height: 38px; border: 0; font: inherit; background: none; color: var(--ink); outline: none }
+.lookup input::placeholder { color: var(--sub) }
+.lookup:focus-within { outline: 2px solid var(--blue) }
+#outline [role=status] { margin: 8px 12px }
+.topics { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 5px 8px }
+.topics h3 { font-size: 13px; letter-spacing: 0; margin: 22px 11px 7px; color: var(--ink) }
+.topics h3:first-child { margin-top: 12px }
+.topics a { display: block; padding: 6px 11px; border-radius: 8px; line-height: 1.45; scroll-margin: 8px }
+.topics a:hover { background: var(--soft) }
+.topics a[aria-current] { background: var(--wash); color: var(--blue); font-weight: 550 }
+.reading { max-width: 700px; line-height: 1.68; overflow-wrap: anywhere }
+.reading header { color: var(--sub); font-size: 13px }
+.reading header span { padding: 0 5px }
+.reading h1 { color: var(--ink); font-size: clamp(36px,4.2vw,48px); margin: 18px 0 10px; word-spacing: normal }
+.reading header p { font-size: 16px }
+.reading a { color: var(--blue) }
+.reading a:hover { text-decoration: underline; text-underline-offset: .16em }
+.reading section { margin-top: 42px; padding-top: 40px; border-top: 1px solid var(--line); outline: none }
+.reading h2 { font-size: clamp(24px,2.5vw,29px); letter-spacing: -.028em; line-height: 1.22 }
+.reading h2 a { color: inherit }
+.reading h3 { font-size: 19px; margin-top: 26px; line-height: 1.4; letter-spacing: -.015em }
+.reading section p,.reading ul,.reading ol { margin: 15px 0 0 }
+.reading section:lang(zh-CN) p { line-height: 1.82 }
+.reading ul,.reading ol { padding-left: 1.4em }
+.reading li { margin: 10px 0; padding-left: .3em }
+.reading li::marker { color: var(--blue); font-weight: 600 }
+.reading strong { font-weight: 600 }
+.reading picture {
+  display: block; margin: 24px 0; padding: 4.5%;
+  border-radius: 20px; background: var(--sky) center/cover, var(--soft); overflow: hidden;
+}
+.reading img { display: block; width: 100%; height: auto; border-radius: 1.24% / 2.25%; box-shadow: var(--shadow) }
+.reading blockquote { margin: 22px 0; padding: 16px 20px; background: var(--wash); border-radius: 14px; font-size: 15px }
+.reading blockquote p { margin: 0 }
+.reading kbd,.reading code { background: var(--soft); border-radius: 5px; font-size: .89em; padding: .12em .38em }
+.reading kbd { border: 1px solid var(--line); border-bottom-width: 2px; font-family: inherit; white-space: nowrap }
+.reading table { margin-top: 20px; width: 100%; border-collapse: collapse; text-align: left; font-size: 15px }
+.reading :is(th,td) { border-bottom: 1px solid var(--line); padding: 11px 8px }
+.reading th { background: var(--soft) }
+.back-top { display: inline-block; margin-top: 44px; font-size: 14px }
+footer.wrap { max-width: 1040px; border-top: 1px solid var(--line) }
+
+.changelog .topics { font-variant-numeric: tabular-nums }
+.changelog .topics a { display: flex; align-items: baseline; gap: 10px }
+.topics small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--sub) }
+.changelog section { position: relative; margin: 0 0 0 8px; padding: 0 0 42px 30px; border: 0; border-left: 1px solid var(--line) }
+.changelog section:first-of-type { margin-top: 44px }
+.changelog section:last-of-type { padding-bottom: 0 }
+.changelog section::before {
+  content: ""; position: absolute; left: -6px; top: 9px;
+  height: 11px; width: 11px; border-radius: 50%; background: var(--sub);
+  box-shadow: 0 0 0 5px var(--page);
+}
+.changelog section:is(:first-of-type,:target)::before { background: var(--blue); box-shadow: 0 0 0 6px var(--wash) }
+.version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
+.version h2 { font-size: 24px; font-variant-numeric: tabular-nums }
+.version time { margin-left: auto; font-size: 14px; color: var(--sub) }
+.latest { color: var(--blue); background: var(--wash); border-radius: 20px; font-size: 12px; padding: 3px 11px; font-weight: 600 }
+.related { display: inline-block; margin-top: 9px; font-size: 14px; font-weight: 500 }
+@media (max-width: 800px) {
+  :root { scroll-padding-top: 112px }
+  .reader { display: block; padding: 0 0 48px }
+  .reading { margin-inline: auto }
+  .reading header { margin-top: 28px }
+  .reader aside { position: static; border-bottom: 1px solid var(--line); background: var(--page); z-index: 2 }
+  .reader aside:has(button:not([hidden])) { position: sticky; top: 53px }
+  .outline-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 44px; color: var(--blue) }
+  .outline-toggle::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: 5px }
+  .outline-toggle[aria-expanded=true]::after { transform: rotate(225deg) }
+  .outline-toggle[aria-expanded=false]:not([hidden]) + #outline { display: none }
+  #outline { max-height: min(60dvh,calc(100dvh - 120px)) }
+  .topics a { padding-block: 10px }
+  .lookup input { font-size: 16px; height: 42px }
+  .reading section { margin-top: 30px; padding-top: 28px }
+  .reading table { font-size: 14px }
+  .changelog section { padding: 0 0 34px 20px; margin-top: 0 }
+  .version { gap: 4px 9px }
+  .version time { font-size: 13px }
+}
+@media (max-width: 380px) {
+  .version time { flex-basis: 100% }
+}
+@media print {
+  nav,.reader aside,footer,.back-top { display: none }
+  .reader { display: block; padding: 0 }
+  .reading h2,.reading h3 { break-after: avoid }
+}

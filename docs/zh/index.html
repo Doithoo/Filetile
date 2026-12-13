@@ -49,6 +49,7 @@
   "image": "https://doithoo.github.io/Filetile/images/icon.webp"
 }
 </script>
+<script src="../navigation.js" defer></script>
 <script src="../site.js" defer></script>
 </head>
 <body id="top">
@@ -59,8 +60,8 @@
       <div id="links"><a href="#features">多窗格</a>
       <a href="#tour">互动演示</a>
       <a href="#tools">功能一览</a>
-      <a href="https://github.com/Doithoo/Filetile/blob/main/docs/GUIDE.zh-CN.md">使用指南</a>
-      <a href="https://github.com/Doithoo/Filetile/releases">更新记录</a>
+      <a href="guide/">使用指南</a>
+      <a href="changelog/">更新记录</a>
       <a href="#faq">常见问题</a></div>
       <div class="utilities">
         <a class="language" lang="en" href="../"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>English</a>
@@ -178,7 +179,7 @@
     <section class="tools wrap" id="tools" aria-labelledby="tool-title">
       <div class="tool-head">
         <h2 id="tool-title">功能一览。</h2>
-        <a class="text-link" href="https://github.com/Doithoo/Filetile/blob/main/docs/GUIDE.zh-CN.md">阅读使用指南 <svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+        <a class="text-link" href="guide/">阅读使用指南 <svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
       </div>
       <div class="filters" role="group" aria-label="筛选功能" hidden>
         <button aria-pressed="true" data-filter="all">全部</button>
@@ -280,7 +281,7 @@
     </section>
     <section class="faq wrap" id="faq">
       <h2>常见问题。</h2>
-      <details><summary>支持哪些 Mac？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>需要搭载 Apple 芯片的 Mac，运行 macOS 26 或更高版本。目前没有 Intel 版本。应用与内置帮助均支持简体中文和英文。</p></details><details><summary>可以和 Finder 一起使用吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>可以。Filetile 作为独立应用运行，Finder 照常可用，需要同时整理多个目录时再打开 Filetile 就好。</p></details><details><summary>下载安装需要付费吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>不需要。Filetile 采用 <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT 许可证</a> 免费开源。你可以在 <a href="https://github.com/Doithoo/Filetile">GitHub</a> 阅读 SwiftUI 和 AppKit 源码并自行构建。</p></details><details><summary>如何安装？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>双击打开 <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">DMG</a>，将 Filetile 拖入“应用程序”。Filetile 尚未经 Apple 公证。若首次打开时 macOS 提示无法验证开发者，且你信任下载来源，请在“系统设置 → 隐私与安全性”中选择“仍要打开”并确认。</p></details><details><summary>为什么系统提示授予文件夹权限？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>macOS 会保护桌面、下载等位置，你可以按需授权。访问废纸篓等受保护的位置可能需要完全磁盘访问权限。<a href="https://github.com/Doithoo/Filetile/blob/main/docs/GUIDE.zh-CN.md">查看权限说明</a>。</p></details><details><summary>如何更新？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>选择“Filetile → 检查更新…”，或在“设置 → 更新”中开启自动更新。下载好的更新会在退出应用时安装。</p></details>
+      <details><summary>支持哪些 Mac？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>需要搭载 Apple 芯片的 Mac，运行 macOS 26 或更高版本。目前没有 Intel 版本。应用与内置帮助均支持简体中文和英文。</p></details><details><summary>可以和 Finder 一起使用吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>可以。Filetile 作为独立应用运行，Finder 照常可用，需要同时整理多个目录时再打开 Filetile 就好。</p></details><details><summary>下载安装需要付费吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>不需要。Filetile 采用 <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT 许可证</a> 免费开源。你可以在 <a href="https://github.com/Doithoo/Filetile">GitHub</a> 阅读 SwiftUI 和 AppKit 源码并自行构建。</p></details><details><summary>如何安装？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>双击打开 <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">DMG</a>，将 Filetile 拖入“应用程序”。Filetile 尚未经 Apple 公证。若首次打开时 macOS 提示无法验证开发者，且你信任下载来源，请在“系统设置 → 隐私与安全性”中选择“仍要打开”并确认。</p></details><details><summary>为什么系统提示授予文件夹权限？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>macOS 会保护桌面、下载等位置，你可以按需授权。访问废纸篓等受保护的位置可能需要完全磁盘访问权限。<a href="guide/#permissions">查看权限说明</a>。</p></details><details><summary>如何更新？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>选择“Filetile → 检查更新…”，或在“设置 → 更新”中开启自动更新。下载好的更新会在退出应用时安装。</p></details>
     </section>
     <section class="end">
       <img class="icon" src="../images/icon.webp" alt="" width="80" height="80">
@@ -291,7 +292,7 @@
   </main>
   <footer class="wrap">
     <span>Filetile 由 <a href="https://github.com/Doithoo">Doithoo</a> 维护 · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
-    <a href="https://github.com/Doithoo/Filetile">GitHub</a><a href="https://github.com/Doithoo/Filetile/issues">反馈问题</a><a href="https://github.com/Doithoo/Filetile/blob/main/docs/GUIDE.zh-CN.md">使用指南</a>
+    <a href="https://github.com/Doithoo/Filetile">GitHub</a><a href="https://github.com/Doithoo/Filetile/issues">反馈问题</a><a href="guide/">使用指南</a><a href="changelog/">更新记录</a>
   </footer>
   <dialog aria-labelledby="preview-title">
     <div class="title"><button aria-label="关闭"><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button><span id="preview-title"></span></div>

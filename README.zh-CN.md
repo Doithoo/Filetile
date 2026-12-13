@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/filetile.png" width="80" height="80" alt=""></p>
 <h1 align="center">Filetile · 文件格</h1>
 <p align="center"><strong>免费开源的 macOS 多窗格文件管理器，使用 SwiftUI 和 AppKit 构建。</strong><br>把要整理的文件放在左边，把目标文件夹放在右边。</p>
-<p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">下载 Mac 版（DMG）</a></strong> · <a href="https://doithoo.github.io/Filetile/zh/">产品主页</a> · <a href="docs/GUIDE.zh-CN.md">使用指南</a> · <a href="README.md">English</a></p>
+<p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">下载 Mac 版（DMG）</a></strong> · <a href="https://doithoo.github.io/Filetile/zh/">产品主页</a> · <a href="https://doithoo.github.io/Filetile/zh/guide/">使用指南</a> · <a href="README.md">English</a></p>
 <p align="center"><sub>macOS 26+ · Apple silicon · MIT</sub></p>
 
 ![Filetile 中文界面：左侧窗格的 Field Guide 标签页展开了 Manuscript 文件夹，右侧窗格独立显示 Delivery 目录。](docs/images/workspace-zh-Hans.png)
@@ -14,7 +14,7 @@
 - **让常用搜索留在侧栏。** 例如，把「下载」中最近修改的 PDF 存为智能文件夹，之后打开即可看到 Spotlight 找到的原件。
 - **按目录安排工作区。** 在照片目录显示「标签」，在交付目录优先看大小。每个标签页分别记住列布局；工具栏切换文字时，按钮仍在原位。
 
-[工具栏设置](docs/GUIDE.zh-CN.md#按自己的习惯设置工具栏) · [智能文件夹](docs/GUIDE.zh-CN.md#智能文件夹) · [文件操作与格式](docs/GUIDE.zh-CN.md#文件操作与格式支持) · [版本记录](https://github.com/Doithoo/Filetile/releases)
+[工具栏设置](https://doithoo.github.io/Filetile/zh/guide/#toolbar) · [智能文件夹](https://doithoo.github.io/Filetile/zh/guide/#smart-folders) · [文件操作](https://doithoo.github.io/Filetile/zh/guide/#files) · [压缩格式](https://doithoo.github.io/Filetile/zh/guide/#archives) · [版本记录](https://doithoo.github.io/Filetile/zh/changelog/)
 
 ## 安装与更新
 
@@ -28,7 +28,7 @@
 
 安装后可从 **Filetile → 检查更新…** 手动升级，也可在**设置 → 更新**中开启**自动检查并安装更新**。Sparkle 会验证更新清单和安装包的签名。自动更新在退出应用时安装，无需手动覆盖旧版。
 
-[首次打开、隐私与文件夹权限](docs/GUIDE.zh-CN.md#首次打开与文件夹权限)
+[首次打开](https://doithoo.github.io/Filetile/zh/guide/#install) · [文件夹权限](https://doithoo.github.io/Filetile/zh/guide/#permissions)
 
 ## 从源码构建
 

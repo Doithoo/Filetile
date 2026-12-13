@@ -18,8 +18,24 @@ The signed feed specifies an increasing numeric build, Apple Silicon hardware an
 4. Commit the intended source changes with an English Conventional Commit, then push the branch to `origin` (`Doithoo/Filetile`). Do not create an upstream pull request.
 5. Run `python3 scripts/release.py`. It requires a clean checkout, runs regression checks, builds, verifies the application signature, creates the signed ZIP and appcast, builds a compressed read-only DMG from that same ZIP, mounts it to verify the application signature, contents and Applications shortcut, and records the source commit plus checksums under `.build/releases/<version>/`.
 6. Run `python3 scripts/release.py --publish`. It verifies the prepared files, signing key, pushed source commit and increasing build; uploads to a draft release; checks the uploaded assets; then makes the release public and latest. Interrupted uploads leave a draft that can be retried. Published versions are immutable: use a new version for any correction.
+7. Add the published version to the website history and rebuild the reading pages as described below.
 
 Git commits alone do not create installable updates. Complete the release steps after each improvement that should reach the installed app. Publishing never needs access to the upstream repository and creates no pull request there.
+
+## Website guide and release history
+
+Edit `docs/GUIDE.md` and `docs/GUIDE.zh-CN.md` together. Keep the same stable
+`<a id="…"></a>` anchors in the same order under both sets of chapter headings.
+After publishing, prepend a row to `scripts/site-releases.csv` with the version
+without the v prefix, the UTC publication date, a guide anchor, and concise
+Chinese and English summaries. Quote fields containing commas. This index
+contains public releases only; the app still uses `docs/releases/<version>.md`.
+
+Run `python3 scripts/build_reading_pages.py` with Pandoc 3 installed after
+editing these sources or either home page's navigation or footer. Preview
+with `python3 -m http.server --directory docs`. Commit the four generated
+pages with their sources. GitHub Pages serves them directly, without a
+runtime API call or a separate publishing service.
 
 ## Signing and settings
 

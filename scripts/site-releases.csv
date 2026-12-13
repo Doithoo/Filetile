@@ -1,0 +1,88 @@
+version,date,topic,zh,en
+0.36.2,2026-12-12,permissions,切换到「设置 → 文件夹访问权限」时，即使已授予完全磁盘访问权限，窗口也不会再因此卡住并持续占用 CPU。另修复了在列表中完成或取消拖放时可能发生的崩溃。,Fixed a freeze and sustained high CPU usage when opening Settings → Folder Access with Full Disk Access enabled. Also fixed a crash that could occur when finishing or cancelling a drag in List View.
+0.36.1,2026-12-12,toolbar,列表恢复交替行背景，一直延伸到窗格底部。喜欢纯色列表？在「设置 → 浏览」中关闭交替行背景即可。,"Alternating rows now extend to the bottom of the pane, even in short lists. Prefer a plain background? Turn alternating rows off in Settings → Browsing."
+0.36.0,2026-12-12,browse,后退时恢复选中项、滚动位置、展开的文件夹和筛选条件。长路径可以点省略号跳转。拖动时在文件夹或标签页上稍停即可进入。传输后可以直接撤销，压缩或解压后能一键定位结果。,"Back restores your selection, scroll position, expanded folders and filters. Jump through long paths using the ellipsis. Pause over a folder or tab while dragging to open it. After a transfer, undo it from the notice, or reveal the result after compressing or extracting files."
+0.35.2,2026-12-11,toolbar,"「设置…」换用和访达一致的齿轮图标，仍可按 ⌘, 打开。","Settings now uses the same gear icon as Finder. The shortcut is still ⌘,."
+0.35.1,2026-12-11,browse,「前往」集中管理后退、前进、上一级和路径跳转。「文件」收纳重命名、移动、压缩和图片工具，「显示」中可以分割窗格。,"The new Go menu brings navigation together. Look under File for rename, move, archive and image actions, and under View for pane splits."
+0.35.0,2026-12-11,toolbar,设置有了独立窗口，关闭后再打开会回到上次的分类。可以为新窗口指定起始文件夹和窗格布局。,Settings opens in its own window and remembers the last category. Pick a starting folder and pane layout for new windows.
+0.34.3,2026-12-10,toolbar,切换工具栏文字时，按钮位置、分组和收起的项目保持一致。,"Toolbar buttons, groups and overflow actions stay in place when you toggle captions."
+0.34.2,2026-12-10,toolbar,「图标和文字」模式将文字放到了玻璃按钮下方。,"In Icon and Text mode, captions now sit below the glass buttons."
+0.34.1,2026-12-10,toolbar,工具栏各组按钮的高度和圆角现在一致。,Toolbar groups now share the same height and corner radius.
+0.34.0,2026-12-10,toolbar,工具栏采用原生液态玻璃，文件区保持实底。活动标签页下方新增短下划线，开启减少透明度时使用实色控件。,The toolbar adopts Liquid Glass while file lists stay solid. An underline identifies the active tab. Reduce Transparency switches controls to solid backgrounds.
+0.33.0,2026-12-08,smart-folders,把搜索存为智能文件夹，从侧栏随时打开。Spotlight 自动更新匹配项，重新连接外置磁盘后可继续搜索。,Save a search as a Smart Folder in the sidebar. Results follow Spotlight updates and resume when a drive reconnects.
+0.32.0,2026-12-05,browse,每个标签页分别记住不同文件夹的列宽、顺序和显隐。两个窗格打开同一目录也能有不同布局。,"Each tab remembers column widths, order and visibility per folder, even when two panes show the same location."
+0.31.1,2026-12-05,tags,删除自定义标签会同步清理菜单和文件上的标记，保留文件本身。离线项目在再次被发现时清理。,Deleting a custom tag removes it from menus and tagged files without deleting the files. Offline items are updated when found.
+0.31.0,2026-12-05,tags,自定义标签支持任意 sRGB 颜色，可用系统取色器或输入六位色值。,Pick any sRGB tag color with the macOS color picker or a six-digit hex value.
+0.30.0,2026-12-05,tags,新建或编辑自定义标签时可以选颜色，列表和图标视图都会显示。,Choose a color for new or existing custom tags and see it in list and icon views.
+0.29.5,2026-12-03,updates,应用、窗口、帮助和更新中的名称统一为 Filetile。,"The app, window titles, help and updates now use the name Filetile consistently."
+0.29.4,2026-12-03,files,「最近」、标签和递归搜索不再把某条结果的原目录当成粘贴位置。大文件夹按名称排序更快。,"Recents, tags and recursive searches no longer infer a paste destination from a result. Sorting large folders by name is faster."
+0.29.3,2026-12-03,panes,鼠标移到标签页上才显示关闭按钮，标签宽度保持不变。,Tab close buttons appear on hover without changing the tab width.
+0.29.2,2026-12-03,shortcuts,修复右键菜单图标被隐藏的问题，新增十个快捷键。,Restored missing context menu icons and added ten keyboard shortcuts.
+0.29.1,2026-12-03,shortcuts,右键菜单新增操作图标和快捷键提示。,Context menus now show icons and keyboard shortcuts.
+0.29.0,2026-12-03,privacy,右键创建带密码的 7z 加密副本，内容和内部文件名均受保护。可直接在 Filetile 中解密。,Create password-protected 7z copies with encrypted filenames and contents. Double-click to decrypt in Filetile.
+0.28.0,2026-12-02,privacy,新增加密保险库。在侧栏解锁，从路径栏一键锁定所有窗口中的同一个库。,Store files in encrypted vaults. Unlock from the sidebar and lock across all windows from the path bar.
+0.27.0,2026-12-02,servers,可以连接 SMB、WebDAV、NFS 和只读 FTP。SFTP 交由外部客户端打开。,"Connect to SMB, WebDAV, NFS and read-only FTP shares. SFTP opens in an external client."
+0.26.0,2026-12-02,archives,「解压到此处」直接把内容放在压缩包旁，也可另选目录。同名项目自动编号。,Extract Here puts contents beside each archive. Pick another folder if needed. Conflicting names get a number.
+0.25.0,2026-12-02,archives,拖错后可以撤销整批添加，也能打开「管理压缩包内容…」移除个别条目。,"Undo a batch added by mistake, or use Manage Archive Contents to remove individual entries."
+0.24.0,2026-12-02,archives,将文件夹或文件拖到已有压缩包即可补充内容，磁盘上的原件会保留。,Drop files or folders onto an existing archive to add them while keeping the originals.
+0.23.0,2026-12-02,archives,可创建 ZIP、7z、TAR.GZ、TAR.XZ 和 TAR。修复从展开的子文件夹压缩时保存到了上级目录的问题。,"Create ZIP, 7z, TAR.GZ, TAR.XZ and TAR archives. Compressing files in an expanded folder now saves the archive beside them."
+0.22.0,2026-12-02,rename,批量重命名可以组合模板、编号、查找替换和大小写规则，确认前可预览。,"Preview batch names using templates, counters, find and replace, and letter case rules."
+0.21.0,2026-12-02,images,右键单张图片可裁剪、调整尺寸并保存副本。,Crop or resize an image from its context menu and save a copy.
+0.20.0,2026-12-02,images,通过「转换为」直接选择图片格式，可一次转换多张。,Pick an output format directly under Convert To for one or more images.
+0.19.1,2026-12-02,files,右键菜单显示当前可撤销的操作，点空白处也能撤销。,"The context menu names the operation you can undo, even on empty space."
+0.19.0,2026-12-01,tags,侧栏加入「所有标签」和「新建标签…」，无需先选中文件。,Browse All Tags and create named tags from the sidebar without selecting a file.
+0.18.1,2026-12-01,browse,「最近」在当前窗格中打开，支持列表、图标和前进后退。,Recents opens in the current pane with list and icon views and navigation history.
+0.18.0,2026-12-01,browse,侧栏新增「最近」，按访问顺序列出最近 50 个文件和文件夹。,Recents in the sidebar lists the last 50 files and folders in access order.
+0.17.12,2026-11-29,servers,推出按钮有了独立点击区域，磁盘被占用时给出提示。,The eject button has a separate click target and reports when a drive is busy.
+0.17.11,2026-11-29,trash,废纸篓合并为一个列表，一次确认即可清倒本机和已连接磁盘上的项目。,Trash now has one list and a single confirmation to empty it across connected drives.
+0.17.10,2026-11-29,trash,侧栏废纸篓新增外置本地磁盘上的已删除项目。,Sidebar Trash now includes items from mounted local drives.
+0.17.9,2026-11-29,browse,应用程序包默认显示总大小，可以按大小排序。,Application bundles now show their total size by default and sort by size.
+0.17.8,2026-11-29,tags,标签结果中的文件夹可以直接展开查看子项。,Expand folders in tag results to browse their contents.
+0.17.7,2026-11-29,files,移动、拷贝和废纸篓操作改用访达的系统提示音。,Transfers and Trash actions now use the system sounds heard in Finder.
+0.17.6,2026-11-29,files,成功拖放后的提示音也适用于跨卷拷贝。,Successful drops now play a sound for copies across volumes too.
+0.17.5,2026-11-29,files,移动成功后播放一次提示音，批量移动也只响一次。,Successful moves play a single sound per batch.
+0.17.4,2026-11-29,files,同卷拖动默认移动，跨卷默认拷贝。,Dragging moves files within a volume and copies across volumes by default.
+0.17.3,2026-11-29,trash,缩短移到废纸篓时的提示音。,Shortened the sound when moving files to Trash.
+0.17.2,2026-11-29,trash,将文件移到废纸篓后自动选中下一项，列表末尾则选中上一项。,"After moving items to Trash, select the next item or the previous one at the end."
+0.17.1,2026-11-28,install,修复程序坞图标缩小和双层边框。,"Fixed a small, double-framed Dock icon."
+0.17.0,2026-11-28,updates,启用 Filetile 名称和蓝色文件夹图标，升级保留已有偏好。,Introduced the Filetile name and blue folder icon while keeping existing preferences.
+0.15.8,2026-11-27,servers,每个窗格显示可用空间和总容量，修复部分外置磁盘显示 0 KB 的问题。,Panes show free and total space. Fixed a false 0 KB reading on some external drives.
+0.15.7,2026-11-27,archives,从展开的子目录解压，结果会放到压缩包旁。,Extraction in an expanded folder now puts the output beside the archive.
+0.15.6,2026-11-27,browse,日期列中的分钟数始终显示两位。,Minutes in date columns now always have two digits.
+0.15.5,2026-11-27,browse,修复调整窗格布局后偶尔看不到新下载文件的问题。,Fixed missing downloads after rearranging panes.
+0.15.4,2026-11-27,panes,移除窗格布局按钮，直接用空白处右键菜单分割窗格。,Removed the layout button in favor of splitting from the context menu.
+0.15.3,2026-11-27,panes,修复从程序坞重开窗口后首次分割多出一个窗格的问题。,Fixed an extra pane appearing after reopening a window from the Dock and splitting it.
+0.15.2,2026-11-26,sync,在后台准备同步目录，可从传输列表取消。,Sync prepares destination folders in the background and can be cancelled from transfers.
+0.15.1,2026-11-26,cleanup,修复磁盘根目录比较和搜索路径，改进重复文件报告。,Corrected comparison and search paths at volume roots and improved duplicate reports.
+0.15.0,2026-11-26,toolbar,加入简体中文界面，支持跟随系统或手动切换语言。,Added Simplified Chinese and a choice of system or manual language.
+0.14.0,2026-11-24,updates,加入可离线搜索的帮助、快捷键参考和问题反馈入口。,"Added searchable offline help, a shortcut reference and feedback links."
+0.13.0,2026-11-24,browse,支持一次展开或收拢所有文件夹，也可以停止展开。,"Expand or collapse all folders, or stop expansion in progress."
+0.12.0,2026-11-24,panes,拖动标签栏手柄即可交换或移动窗格。,Drag the tab bar grip to swap or reposition panes.
+0.11.1,2026-11-24,panes,指针停在分隔线上时显示调整大小的光标。,Hover over a divider to see the resize cursor.
+0.11.0,2026-11-24,panes,支持左右或上下分割，单个窗口最多可放 16 个窗格。,"Split panes side by side or vertically stacked, up to 16 per window."
+0.10.3,2026-11-24,browse,收藏夹中的音乐、影片和图片等目录有了专属图标。,"Music, Movies, Pictures and other favorites gained distinct icons."
+0.10.2,2026-11-23,files,右键菜单加入「移动到…」和「显示包内容」。,Added Move to and Show Package Contents to context menus.
+0.10.1,2026-11-23,browse,保留列表和图标视图，原有分栏视图恢复为列表。,Simplified browsing to list and icon views. Saved column views reopen as lists.
+0.10.0,2026-11-23,files,右键菜单补充剪切、拷贝、粘贴和新建文件。,"Added Cut, Copy, Paste and New File to context menus."
+0.9.2,2026-11-23,browse,简化文件夹菜单，保留三角按钮和方向键展开方式。,Simplified folder menus while keeping disclosure triangles and arrow keys.
+0.9.1,2026-11-23,archives,「打开方式」按系统关联推荐已安装的应用。,Open With lists installed apps using macOS file associations.
+0.9.0,2026-11-23,archives,统一各视图中的 ZIP 压缩和解压入口。,Standardized ZIP compression and extraction menus across views.
+0.8.0,2026-11-23,preview,内置 ZIP 目录、文本、代码和 Markdown 预览。,"Added built-in previews for ZIP listings, text, code and Markdown."
+0.7.0,2026-11-23,preview,按空格即可预览文件夹并展开子目录。,Press Space to preview a folder and expand subfolders.
+0.6.4,2026-11-23,browse,精简路径栏，点击空白处即可编辑完整路径。,Simplified the path bar. Click empty space to edit the full path.
+0.6.3,2026-11-23,trash,加入清倒废纸篓前的确认步骤。,Added confirmation before emptying Trash.
+0.6.2,2026-11-23,permissions,后续版本沿用固定签名，方便系统识别更新后的应用。,Adopted a consistent signing identity so macOS can recognize future builds.
+0.6.1,2026-11-23,trash,支持在窗格内浏览废纸篓，选择文件夹恢复项目。,Browse Trash in a pane and choose where to recover items.
+0.6.0,2026-11-23,browse,路径栏支持完整路径编辑、中文候选和 Tab 补全。,Edit full paths with suggestions for Chinese names and Tab completion.
+0.5.4,2026-11-23,toolbar,修复设置面板背景露出方角的问题。,Fixed square corners showing behind the Settings panel.
+0.5.3,2026-11-23,preview,工具栏最右侧加入信息面板开关，显示简介独立打开。,Added a dedicated Info Panel toggle. Get Info opens separately.
+0.5.2,2026-11-23,preview,简化信息面板，保留空格键和工具栏预览。,Simplified the inspector while keeping Space and toolbar previews.
+0.5.1,2026-11-21,browse,修复「前往」面板点击后立即关闭的问题。,Fixed the Go To panel closing as soon as it opened.
+0.5.0,2026-11-21,browse,可以从工具栏浏览子文件夹、收藏和最近位置。,"Browse subfolders, favorites and recent locations from the toolbar."
+0.4.1,2026-11-21,panes,修复重新启动时工作区偶尔恢复到默认目录的问题。,Fixed a workspace sometimes reopening at the default folder.
+0.4.0,2026-11-21,toolbar,重新组织设置分类，窄窗口可从更多菜单切换视图。,Reorganized Settings and made view controls available in narrow windows.
+0.3.3,2026-11-21,updates,更新和问题反馈链接迁移至独立仓库。,Moved update and feedback links to the independent repository.
+0.3.2,2026-11-21,preview,空格键、工具栏和右键菜单统一使用系统快速查看窗口。,"Space, toolbar and context menu previews now share the same Quick Look window."
+0.3.1,2026-11-21,updates,将自动检查和安装更新合为一个开关。,Combined automatic update checks and installation into one switch.
+0.3.0,2026-11-21,updates,统一应用、菜单和安装包名称，沿用已有偏好设置。,"Aligned application, menu and installer names while preserving preferences."
+0.2.0-personal.2,2026-11-21,start,支持展开文件夹、独立窗口、恢复标签页和应用内更新。,"Introduced expandable folders, separate windows, restored tabs and in-app updates."

@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/filetile.png" width="80" height="80" alt=""></p>
 <h1 align="center">Filetile</h1>
 <p align="center"><strong>A free, open-source multi-pane file manager for macOS, built with SwiftUI and AppKit.</strong><br>Keep the files you’re sorting on the left and their destination on the right.</p>
-<p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">Download for Mac (DMG)</a></strong> · <a href="https://doithoo.github.io/Filetile/">Website</a> · <a href="docs/GUIDE.md">User guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">Download for Mac (DMG)</a></strong> · <a href="https://doithoo.github.io/Filetile/">Website</a> · <a href="https://doithoo.github.io/Filetile/guide/">User guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
 <p align="center"><sub>macOS 26+ · Apple silicon · MIT</sub></p>
 
 ![Filetile with two panes: the Field Guide tab shows an expanded Manuscript folder beside a separate Delivery folder.](docs/images/workspace-en.png)
@@ -14,7 +14,7 @@
 - **Keep a search in the sidebar.** Save recently modified PDFs in Downloads as a Smart Folder. Reopen it to see the originals that currently match in Spotlight.
 - **Give each folder its own layout.** Show Tags in a photo folder and Size in a delivery folder. Each tab remembers its columns per folder. Toolbar actions stay in place when you toggle captions.
 
-[Toolbar setup](docs/GUIDE.md#set-up-the-toolbar) · [Smart Folders](docs/GUIDE.md#smart-folders) · [File operations and supported formats](docs/GUIDE.md#file-operations-and-format-support) · [Release notes](https://github.com/Doithoo/Filetile/releases)
+[Toolbar setup](https://doithoo.github.io/Filetile/guide/#toolbar) · [Smart Folders](https://doithoo.github.io/Filetile/guide/#smart-folders) · [File operations](https://doithoo.github.io/Filetile/guide/#files) · [Archive formats](https://doithoo.github.io/Filetile/guide/#archives) · [Release notes](https://doithoo.github.io/Filetile/changelog/)
 
 ## Install on macOS
 
@@ -28,7 +28,7 @@ To change the interface language, open **Settings → General → Interface lang
 
 For subsequent releases, choose **Filetile → Check for Updates…**, or enable **Settings → Updates → Automatically check for and install updates**. Sparkle verifies the signed update feed and download. Automatic updates install when you quit; you don’t have to replace the app by hand.
 
-[First launch, privacy and folder access](docs/GUIDE.md#first-launch-and-folder-access)
+[First launch](https://doithoo.github.io/Filetile/guide/#install) · [Folder access](https://doithoo.github.io/Filetile/guide/#permissions)
 
 ## Build from source
 
