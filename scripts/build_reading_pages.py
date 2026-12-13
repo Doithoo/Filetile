@@ -118,6 +118,7 @@ def render(zh, slug, entries):
     home = (DOCS / base / "index.html").read_text()
     nav = home[home.index('  <a class="skip"'):home.index("  <main")]
     footer = home[home.index("  <footer"):home.index("  </footer>") + len("  </footer>")]
+    footer = re.sub(r'href="(?=#|guide/|changelog/)', 'href="../', footer)
     nav = nav.replace('href="#top"', 'href="../"').replace('href="#', 'href="../#').replace('../#main', '#main')
     nav = nav.replace('src="' + tr("", "../") + 'images/', f'src="{assets}images/')
     other = tr("../zh/", "../../") + slug + "/"
@@ -126,7 +127,6 @@ def render(zh, slug, entries):
         link = f'href="{path}/"'
         target = f'href="../{path}/"'
         nav = nav.replace(link, target + (' aria-current="page"' if path == slug else ''))
-        footer = footer.replace(link, target)
 
     toc, sections = [], []
     for group, key, label, content in entries:

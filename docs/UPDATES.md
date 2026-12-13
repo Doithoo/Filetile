@@ -31,6 +31,15 @@ When refreshing workspace images, keep the sidebar, Drop Stack and status
 bar visible in all layouts, languages and color schemes. Use demo files
 only, and update the stack detail crops and social previews together.
 
+The 15-second homepage demo uses one lossless WebP per language and
+appearance. Capture five 1160 × 640 states with the same window geometry:
+empty stack, brief added, photo added, Exports selected, and both files
+copied. In the 1640 × 1280 sprite, put the first and last states at
+(0, 0) and (0, 640). Place the two 200 px sidebar crops at (1160, 0)
+and (1360, 0), and the 480 px right pane before the copy at (1160, 640).
+If the layout changes, check pointer positions in `docs/story.js` and
+patch offsets in `docs/story.css`. Preview the demo at phone width too.
+
 After publishing, prepend a row to `scripts/site-releases.csv` with the version
 without the v prefix, the UTC publication date, a guide anchor, and concise
 Chinese and English summaries. Quote fields containing commas. This index

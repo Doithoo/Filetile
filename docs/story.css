@@ -1,0 +1,72 @@
+.watch { display: flex; align-items: center; gap: 6px; margin: 7px auto -16px; width: fit-content; min-height: 36px; color: var(--blue); font-size: 15px; font-weight: 500 }
+.watch:hover { text-decoration: underline }
+.walk { padding-block: clamp(30px, 5vw, 74px) clamp(58px, 7vw, 110px); border-top: 1px solid var(--line) }
+.walk header { max-width: 700px; text-align: center; margin: 0 auto clamp(28px, 4vw, 54px) }
+.walk header p, .comparison header p { margin-top: 16px; font-size: 18px; color: var(--sub); text-wrap: balance }
+.sequence { display: grid; grid-template-columns: 29% minmax(0,1fr); gap: 5%; align-items: center }
+.instructions { grid-area: 1/1 }
+.instructions ol { padding: 0; margin: 0; list-style: none }
+.instructions li { padding: 18px 0; border-bottom: 1px solid var(--line) }
+.instructions li:first-child { padding-top: 0 }
+.instructions button { display: flex; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 600; letter-spacing: -.03em; text-align: left; line-height: 1.25; width: 100% }
+.instructions b { font: 500 14px/1.2 ui-monospace, monospace; color: var(--sub) }
+.instructions button:is([aria-pressed=true],:enabled:hover), .instructions button[aria-pressed=true] b { color: var(--blue) }
+.instructions button:disabled { cursor: default }
+.instructions li p { font-size: 15px; color: var(--sub); margin: 7px 0 0 29px; text-wrap: pretty }
+.instructions .text-link { font-size: 15px; margin-left: 29px }
+.cinema { padding: clamp(18px,3.2vw,44px) clamp(18px,3.2vw,44px) 12px; background: var(--sky) center / cover, var(--soft); border-radius: 30px; min-width: 0 }
+.film { position: relative; border-radius: 13px; overflow: hidden; box-shadow: var(--shadow); background: var(--page) }
+.camera, .frames { position: relative; aspect-ratio: 1160/640; transform-origin: 0 0 }
+.frames { overflow: hidden }
+.frames img { display: block; width: 141.37931%; height: auto; transform: translateY(-50%) }
+.film[data-scene] { width: 100%; aspect-ratio: 1.72; min-height: 250px }
+.film[data-scene] .camera { width: 1160px; position: absolute }
+.film:is([data-scene=start],[data-scene=brief],[data-scene=photo]) img { transform: none }
+/* The two full frames share one asset with three narrow patches for the sidebar and Exports pane. */
+.frames picture::after { position: absolute; top: 0; height: 640px; background-image: var(--sprite); background-repeat: no-repeat }
+[data-scene=brief] picture::after { content: ""; left: 0; width: 200px; background-position: -1160px 0 }
+[data-scene=photo] picture::after { content: ""; left: 0; width: 200px; background-position: -1360px 0 }
+[data-scene=ready] picture::after { content: ""; right: 0; width: 480px; background-position: -1160px -640px }
+.mark { position: absolute; border-radius: 6px; background: #1a8aff26; box-shadow: 0 0 0 2px #0687ff }
+.pointer { display: none; position: absolute; top: 0; left: 0; filter: drop-shadow(0 2px 3px #06163840); transform-origin: 0 0 }
+.film[data-scene] .pointer { display: block }
+.pointer span { position: absolute; top: 23px; left: 18px; white-space: nowrap; font-size: 14px; font-weight: 550; color: white; background: #0071e3; border-radius: 8px; padding: 4px 9px }
+.pointer span:empty { display: none }
+.transport { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-variant-numeric: tabular-nums; font-size: 13px; color: var(--ink) }
+.transport button { display: grid; place-items: center; width: 40px; height: 40px; background: var(--glass); border-radius: 50% }
+.transport button:hover { color: var(--blue) }
+.transport path { display: none }
+[data-action=play] .start,[data-action=pause] .stop,[data-action=replay] .again { display: block }
+.transport input { flex: 1; min-width: 0; height: 36px; margin: 0; cursor: pointer; accent-color: var(--blue) }
+.comparison { background: var(--soft); padding: clamp(56px,7vw,102px) 0 }
+.comparison .wrap { max-width: 876px }
+.comparison header { max-width: 720px; margin-bottom: 40px }
+.choice { display: grid; grid-template-columns: 28% 1fr; gap: 4%; padding: 32px 0; border-top: 1px solid var(--line) }
+.choice:last-child { padding-bottom: 0 }
+.choice h3 { font-size: 22px; letter-spacing: -.025em; line-height: 1.4 }
+.choice h3 span { color: var(--sub); font-size: .72em }
+.choice h3 a:hover { color: var(--blue) }
+.choice p { font-size: 17px; color: var(--sub); text-wrap: pretty }
+.choice .text-link { margin-top: 12px; font-size: 15px }
+@media (max-width: 930px) {
+  .sequence { grid-template-columns: 1fr; gap: 26px; max-width: 720px; margin: auto }
+  .instructions { grid-area: auto }
+  .instructions ol { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px }
+  .instructions li { padding: 0; border: 0 }
+  .instructions button { font-size: 17px; gap: 6px }
+  .instructions li p, .instructions .text-link { margin-left: 0 }
+}
+@media (max-width: 660px) {
+  .choice { grid-template-columns: 1fr; gap: 10px; padding-block: 24px }
+  .choice p { font-size: 16px }
+  .comparison header { margin-bottom: 28px }
+  .walk header p, .comparison header p { font-size: 16px }
+  .instructions ol { display: block }
+  .instructions li + li { margin-top: 15px }
+  .instructions button { gap: 12px; min-height: 28px; align-items: center }
+  .instructions li p { margin: 2px 0 0 29px }
+  .instructions .text-link { margin: 16px 0 0 29px }
+  .cinema { border-radius: 20px; padding: 14px 14px 6px }
+  .film[data-scene] { min-height: 208px }
+  .transport { margin-top: 6px; font-size: 12px }
+}
