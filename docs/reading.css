@@ -49,6 +49,8 @@ html { scroll-behavior: auto }
   border-radius: 20px; background: var(--sky) center/cover, var(--soft); overflow: hidden;
 }
 .reading img { display: block; width: 100%; height: auto; border-radius: 1.24% / 2.25%; box-shadow: var(--shadow) }
+/* Keep the sidebar legible when there isn't room for the adjacent pane. */
+#drop-stack img { min-height: 248px; object-fit: cover; object-position: left top }
 .reading blockquote { margin: 22px 0; padding: 16px 20px; background: var(--wash); border-radius: 14px; font-size: 15px }
 .reading blockquote p { margin: 0 }
 .reading kbd,.reading code { background: var(--soft); border-radius: 5px; font-size: .89em; padding: .12em .38em }

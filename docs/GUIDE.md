@@ -6,7 +6,7 @@
 
 Pick a few photos in Downloads and copy them into an album. With both folders open side by side, you can check the copies against the originals as you go.
 
-![Project files and photos open side by side in Filetile](images/en-two.webp)
+![Drop Stack holds Brief.pdf and Alpine.jpg beside the Projects and Landscapes panes](images/en-two.webp)
 
 1. **Find the originals.** Click the left pane, then Downloads in the sidebar. Select a photo and press <kbd>Space</kbd> to preview it. Press again to close.
 2. **Make room for the album.** Click the right pane and open Pictures. Right-click empty space, create a folder called Trip Picks and double-click it. If you only have one pane, right-click empty space first and choose **Split Vertically (Left / Right)**.
@@ -40,6 +40,16 @@ You can use Filetile alongside Finder. Grant access to individual folders as you
 
 Press <kbd>⇧⌘T</kbd> to reopen a tab you closed by mistake. Use <kbd>⌘N</kbd> for a separate window. Your workspace restores tabs, folders and split proportions across launches.
 
+## <a id="sidebar"></a>Favorites, Recents and cloud drives
+
+**Keep a folder handy.** Drag a folder into Favorites, or right-click it and choose **Add to Favorites**. Drag a favorite to reorder it. **Remove from Favorites** removes the shortcut and leaves the folder on disk.
+
+**Find yesterday’s work.** Recents shows up to 50 files and folders opened in Filetile. Right-click a single result and choose **Show in Folder** to locate the original. **Clear History** above the list clears the record without deleting files. Paths inside vaults and Trash stay out of Recents.
+
+**Open cloud folders.** Cloud lists iCloud Drive and local folders supplied by installed providers such as Dropbox, OneDrive and Google Drive. If a location is missing, make sure the provider is set up on this Mac and its folder appears in Finder.
+
+Click a section heading to collapse or expand it. Drag headings such as Favorites, Devices and Tags to change their order. The [temporary collection area](#drop-stack) stays at the top when enabled.
+
 ## <a id="browse"></a>Paths and list view
 
 **Go straight to a path.** Click empty space in the path bar to copy or edit the full path. Spaces, Chinese characters and relative paths work too. Use the arrow keys to select a suggestion, <kbd>Tab</kbd> to complete it and Return to go. Click the ellipsis in a long path to jump to a parent folder.
@@ -49,6 +59,12 @@ Press <kbd>⇧⌘T</kbd> to reopen a tab you closed by mistake. Use <kbd>⌘N</k
 **Choose columns for this folder.** Right-click a heading to show Tags or hide other columns. Drag headings to reorder them and edges to resize. Each tab remembers a layout for each folder, even with the same folder open in two panes. Without a saved layout, narrow panes give names priority.
 
 **Go → Back** restores your selection, scroll position, sort order, expanded folders and filters. Each tab keeps up to 64 back steps in memory until you close it. For recently opened files and folders, choose **Recents** in the sidebar.
+
+### Browse without typing
+
+Click the small arrow beside a folder in the path bar to browse its subfolders. The **Go To** toolbar button also offers Favorites and recent folders. Click an arrow to look inside, or click a name to open that location. Right-click a folder in the file list to open it in a new tab or window.
+
+Use **View → Expand Selected Folders** for just a few folders, or **Collapse All Folders** to start over. If triangles are missing, switch from icons to List View and clear the search filters. Apps and symbolic links don’t expand like regular folders. In a very large tree, open a subfolder to continue past the display limit.
 
 ## <a id="preview"></a>Previews and file info
 
@@ -60,6 +76,8 @@ Select an item and press <kbd>Space</kbd>. Change your selection to preview the 
 
 For details that follow your selection, toggle **Info Panel** at the far right of the toolbar. To keep one item’s details on screen, press <kbd>⌘I</kbd> to open a separate Finder info window.
 
+The panel shows the current folder when nothing is selected. Select a file to see its location, size and dates, or several items to see the count and combined size.
+
 ## <a id="files"></a>Copy, move and undo
 
 Right-click an item to copy, cut or choose **Move to…** for a specific destination. To paste or create a file or folder, open the destination folder and right-click empty space. Recents, tags and recursive searches can combine many locations, so you can’t paste directly into those views.
@@ -68,9 +86,36 @@ Right-click an item to copy, cut or choose **Move to…** for a specific destina
 
 - Drag within a volume to **move**. Drag across volumes, such as from your Mac to an external drive, to **copy**. Mixed or unknown source volumes also default to copying.
 - When the source allows it, hold <kbd>⌥</kbd> to copy or <kbd>⌘</kbd> to move. Check the destination and action hint before releasing.
-- Pause over a folder or tab to open it, or near the top or bottom to scroll. Collect items from several folders in **Drop Stack** in the sidebar, then drag them to the destination together.
+- Pause over a folder or tab to open it, or near the top or bottom to scroll. For files scattered across folders, [collect them in the sidebar](#drop-stack) first.
 
 **Wrong destination?** Click Undo in the notice at the bottom of the window. Or right-click in that window and check the operation named next to Undo before pressing <kbd>⌘Z</kbd>. Press <kbd>⇧⌘Z</kbd> to redo.
+
+### Send files straight to another pane
+
+Choose **Copy to…** or **Move to…** to pick a destination. If it’s already open in another pane, select the files and press <kbd>F5</kbd> to copy or <kbd>F6</kbd> to move. With one other eligible pane, the transfer starts directly. With several, choose a destination from the list.
+
+### Handle a name conflict
+
+Compare the dates and sizes in the prompt. **Keep Both** gives the incoming item a new name. **Skip** leaves this pair alone. **Replace** substitutes the incoming item for the one at the destination. **Merge** combines two folders and checks their contents for conflicts. Use **Apply to all** only when you want the same choice for later conflicts in this transfer.
+
+Click the transfer indicator in the toolbar to see progress and the current filename. Click the × next to a cancellable job to stop it. Check what already arrived: stopping a transfer doesn’t undo completed items.
+
+## <a id="drop-stack"></a>Drop Stack
+
+Think of Drop Stack as a temporary list for this window. It holds references to files and folders from different places. Adding something to the list leaves it where it is.
+
+![Drop Stack in the top left with Brief.pdf and Alpine.jpg, a count of two and the Clear button](images/en-stack.webp)
+
+### Collect a brief and a cover photo
+
+1. Drag `Brief.pdf` from the project folder onto **Drop Stack** above Favorites. Then open your photos and drag `Alpine.jpg` there. The count is now 2. Adding the same path again won’t create a second entry.
+2. Open the delivery folder in a pane. In the stack, click one item and <kbd>⌘</kbd>-click the other. Use <kbd>⇧</kbd>-click for a range.
+3. Drag the **selected rows** together into the delivery folder. To keep both originals, hold <kbd>⌥</kbd> and check the Copy hint before releasing. A normal drop can [move the originals on the same volume](#files).
+4. Check the destination. Click **Clear** under the list when you’re finished. To remove just one entry, click its ×. For several entries, select them in the stack and press <kbd>Delete</kbd> or choose **Remove from Drop Stack**.
+
+> Removing entries or clearing the stack only changes the list. It doesn’t delete files or undo an earlier transfer. Finish your collection before closing the window. If an original moved or was renamed, add it again from its new location.
+
+**Can’t see Drop Stack?** In **Filetile → Settings → Window & Toolbar**, enable **Show sidebar** and **Show Drop Stack in sidebar**, then scroll to the top of the sidebar.
 
 ## <a id="rename"></a>Batch rename
 
@@ -80,6 +125,24 @@ Turn camera filenames into Trip-001.jpg, Trip-002.jpg and so on while keeping ea
 2. Set the name to `Trip-[C]` and leave the extension as `[E]`. The **+** menu inserts the original name, parent folder, date or counter.
 3. Start the counter at 1 and choose three digits. Add a find-and-replace or letter case rule if needed.
 4. Compare the old and new names in the preview. Check the order and extensions before confirming. Press <kbd>⌘Z</kbd> to undo the batch in one step.
+
+## <a id="projects"></a>Project templates and archiving
+
+For a one-off note, right-click empty space in a folder and choose **New File**. Start with TXT, Markdown, CSV, JSON or an empty file. To work from an existing file, select it and press <kbd>⌘D</kbd> to make a duplicate.
+
+### Set up a recurring project
+
+1. Open the parent folder and choose **File → New Project Folder…**. Pick **Design project**, **Web project** or **Empty**, or use **+ New** to make a reusable template.
+2. Replace the client and project placeholders in the name. The suggested name includes the current month.
+3. Choose the folders to create. Click a name to edit it, drag to reorder, or indent a folder under its parent. For example, put `Exports` inside `03 Design`. Check the location before creating the project.
+
+Template edits are saved. **Reset template** restores a built-in layout without changing project folders already on disk.
+
+### Wrap up a finished project
+
+Right-click one folder and choose **Archive Project…**. Check the dated ZIP name and choose a destination outside the project. Filetile tests the ZIP before moving the original to Trash.
+
+> To keep working in the original folder, uncheck **Move the original folder to Trash**. For a simple copy in a different format, use [Compress To](#archives) instead.
 
 ## <a id="smart-folders"></a>Search and Smart Folders
 
@@ -95,17 +158,21 @@ Press <kbd>⌘F</kbd> or click the magnifying glass in the path bar to filter by
 
 Missing a match? Check the scope, dates and subfolder setting, then check that Spotlight indexes the location. Searches on disconnected drives resume when you reconnect them.
 
+**Change a saved search.** Right-click its name in the sidebar and choose **Edit Smart Folder**. For example, widen the date range from 7 to 30 days. Multiple panes use the same rule but keep their own sorting, columns and selections.
+
 ## <a id="tags"></a>Tags and custom colors
 
 Use a Smart Folder when a rule can find the files. Use a tag when you want to choose them yourself. For example, group documents from several projects under Needs Review.
 
 1. Click **New Tag…** in the sidebar. Enter Needs Review. Pick a swatch, open the system color picker or enter a six-digit color such as `#28A58D`.
-2. Select files or folders, right-click and choose the new name under **Tag**. Click the sidebar tag to see matches. To see tags in List View, right-click the column header and enable Tags.
+2. Select files or folders, right-click and choose the new name under **Tags**. Click the sidebar tag to see matches. To see tags in List View, right-click the column header and enable Tags.
 3. To change a custom color, right-click the tag in the sidebar or All Tags and choose **Tag Color…**. Custom colors affect Filetile only.
 
 **All Tags** also lists the seven standard tags, tags found while browsing, tags hidden in older versions and local tags discovered by Spotlight.
 
 **Before deleting a tag:** **Delete Tag…** removes it from menus and tagged items. Files and other tags stay intact. Filetile cleans up offline or unindexed items when it encounters them. Recreating the same name in Filetile stops further cleanup.
+
+To clear tags on **only the selected items**, choose **Tags → Remove All Tags** in their context menu. The tags remain available on other files. If a custom tag is missing from the sidebar, find it in All Tags, right-click and choose **Add to Sidebar**.
 
 ## <a id="archives"></a>Compress and extract
 
@@ -120,7 +187,7 @@ Use a Smart Folder when a rule can find the files. Use a tag when you want to ch
 
 Filetile also extracts TAR.BZ2 and individual gzip and bzip2 files. For RAR, split archives or other encrypted formats, use **Open With** to find a compatible app or **Other…** to select one manually. For private files, see [encrypted copies](#privacy).
 
-## <a id="images"></a>Crop and convert images
+## <a id="images"></a>Crop, convert and optimize images
 
 **Make a square cover.** Right-click one photo and choose **Crop and Resize…**. Choose 1:1, drag the selection and its corners to frame the photo, then set the output dimensions in pixels. Click **Save Copy** to save beside the original.
 
@@ -128,21 +195,37 @@ Filetile also extracts TAR.BZ2 and individual gzip and bzip2 files. For RAR, spl
 
 Originals stay intact. Animated and multipage images produce a single still, so keep the original if you need the animation.
 
+### Prepare a smaller copy for the web
+
+Right-click one or more images and choose **Optimize…**. Set the longest side to 1920, 1280 or a custom pixel value. Smaller images won’t be enlarged. The quality slider applies to JPEG, HEIC and WebP. You can also convert to sRGB and remove metadata.
+
+Choose **Next to original** for a separate `-web` copy. **Replace** moves the originals to Trash and supports <kbd>⌘Z</kbd>. If all you want is to remove metadata, the separate **Strip Metadata** command creates a `-clean` copy.
+
+**Rotate Left** and **Rotate Right** under **File → Image Tools** change the selected images in place. Duplicate them first if you need the original orientation.
+
 ## <a id="cleanup"></a>Duplicates and large files
 
 Open the folder you want to tidy. Press <kbd>⌘K</kbd> to search Actions for one of the tools below. Start with a familiar folder like Downloads so it’s easier to tell which copies you need.
 
 - **Find Duplicates…** groups nonempty files by size, then compares their SHA-256 hashes. Names can differ. Check each path and keep the copy your other apps use before moving extras to Trash.
-- **Large Files…** shows which files take up space. A large file might be your only copy. Check its location and purpose first.
+- **Large Files…** shows which files take up space. Sort by name, date or size. Click the magnifying glass to reveal an item in its folder before using the Trash button.
 
 You can [move items out of Trash](#trash). Check that the copies you’ve kept open correctly before emptying it.
+
+## <a id="sharing"></a>Share, open and copy paths
+
+- **Send a file.** Right-click your selection and open **Share**. Available services depend on the selection and can include AirDrop, Mail and Messages.
+- **Choose an app.** Use **Open With** to see compatible apps, or **Other…** to choose one manually. Use **Reveal in Finder** to select the same items in Finder.
+- **Share a location.** Press <kbd>⌥⌘C</kbd> to copy paths as plain text, one per line. With nothing selected in a regular folder, it copies the folder path.
+- **Work in Terminal.** Right-click a folder and choose **Open in Terminal**. For a file, this opens its enclosing folder.
+- **Update a timestamp.** **Touch — Set Modified Date to Now** changes the modification date without editing file contents. Date filters and folder comparisons can change as a result.
 
 ## <a id="sync"></a>Compare and sync folders
 
 To update a project on an external drive, open the project on your Mac in one pane and the destination folder on the drive in another.
 
 1. Click the source pane, press <kbd>⌘K</kbd> and find **Compare Folders…**. Choose the destination if prompted. Review files unique to each side and those that differ.
-2. Open **Synchronize…**. Check the paths and proposed copy direction for each item before proceeding. Pay special attention to files edited on both sides.
+2. Open **Synchronize…**. Check the paths and proposed copy direction for each item before proceeding. Choose a direction or **Both ways**. Click a row’s arrow to change the action or skip the file. If dates match but sizes differ, choose the direction yourself.
 3. Compare again when the transfer finishes. A two-way sync can be undone in one step.
 
 > Comparison uses relative paths, sizes and modification dates. It skips hidden files, package contents and empty folders. A clean comparison doesn’t verify a backup byte for byte.
@@ -174,6 +257,12 @@ Double-click the copy in Filetile and enter the password. Decrypt beside the arc
 - SMB, WebDAV (HTTPS or HTTP) and NFS can mount as volumes. FTP is read-only.
 - SFTP opens a registered external client. It won’t appear as a drive in the sidebar.
 
+### Reconnect to a share
+
+Choose a discovered computer under Shared, or open **Connect to Server** and pick from **Recent servers**. This menu keeps the last five addresses. **Clear History** here clears the server list separately from recently opened files.
+
+Windows paths such as `\\nas\Photos` are recognized as SMB. For WebDAV, include the endpoint path. For NFS, include the exported directory. Leave login details out of the address and sign in when prompted. Use **Connect as guest** only for shares that allow it. AFP appears only on Macs with system support.
+
 ## <a id="trash"></a>Trash and recovery
 
 Press <kbd>⌘⌫</kbd> to move selected items to Trash. The list selects the next item, or the previous one if you were at the end.
@@ -181,6 +270,8 @@ Press <kbd>⌘⌫</kbd> to move selected items to Trash. The list selects the ne
 **Recover a file.** Click Trash in the sidebar. Select the item, choose **Move Out…** and pick a recovery folder. For files from an external drive, reconnect that drive first. Still missing items? Check [folder access](#permissions).
 
 **Before emptying Trash**, remember that the list combines your Trash on this Mac and connected local drives. Confirming **Empty Trash…** permanently deletes all of those items and cannot be undone. To recover an item, use Move Out instead.
+
+**Delete Immediately…** bypasses Trash. After confirmation, the selected items can’t be recovered through Move Out or Undo. For routine cleanup use Move to Trash instead.
 
 ## <a id="toolbar"></a>Settings and toolbar
 
@@ -190,6 +281,18 @@ Press <kbd>⌘,</kbd> or choose **Filetile → Settings…**. Changes save autom
 - **List appearance:** Adjust hidden files, extensions and alternating row backgrounds under Browsing. Press <kbd>⇧⌘.</kbd> to toggle hidden files.
 - **Language:** In General, choose the system language, Simplified Chinese or English. Quit and reopen Filetile to apply it.
 - **Toolbar:** Right-click empty space to switch between Icon Only and Icon and Text. Choose **Customize Toolbar…** to reorder, add or remove actions. Hover over an icon for its name. In narrow windows, look for hidden actions in the overflow menu.
+
+### Make the workspace your own
+
+- Under **General**, turn on **Launch at login** to have Filetile ready when you sign in. Under **Appearance**, choose Light, Dark or Auto, an accent color and a text size.
+- In **Browsing**, set list row height and grid icon size separately. Toggle file thumbnails and **Keep folders on top**. App bundles show their size by default. Turn on **Calculate all folder sizes** to measure regular folders too. Large trees can take time to scan.
+- In **Window & Toolbar**, show or hide the sidebar, Drop Stack, info panel and the status bar with item count, free space and capacity. To undo toolbar customization, choose **View → Restore Toolbar Defaults**.
+
+### Find an action by name
+
+Press <kbd>⌘K</kbd> and type part of an action, such as `optimize`. Available commands come first. If an action is dimmed, check what’s selected: for example, select photos before looking up Optimize Images. Use the arrow keys and Return to run a command or <kbd>Esc</kbd> to close.
+
+To look for **files** instead, type in the toolbar’s **Filter selected pane** field. Toggle the folder icon to include subfolders, or press <kbd>⌘F</kbd> for [more filters](#smart-folders).
 
 ## <a id="shortcuts"></a>Keyboard shortcuts
 
@@ -207,6 +310,13 @@ Press <kbd>⌥⌘K</kbd> for the complete shortcut reference. If you forget a sh
 | Copy / paste / move to | <kbd>⌘C</kbd> / <kbd>⌘V</kbd> / <kbd>⌃⌘M</kbd> |
 | Preview / info panel | <kbd>Space</kbd> / <kbd>⌥⌘I</kbd> |
 | Undo / redo | <kbd>⌘Z</kbd> / <kbd>⇧⌘Z</kbd> |
+| Cut / duplicate / select all | <kbd>⌘X</kbd> / <kbd>⌘D</kbd> / <kbd>⌘A</kbd> |
+| Copy / move to another pane | <kbd>F5</kbd> / <kbd>F6</kbd> |
+| Add to Favorites / reveal in Finder | <kbd>⌃⌘T</kbd> / <kbd>⇧⌘R</kbd> |
+| Open in Terminal / Get Info | <kbd>⌃⇧T</kbd> / <kbd>⌘I</kbd> |
+| Crop and resize / encrypted copy | <kbd>⌃⌘C</kbd> / <kbd>⌃⌘E</kbd> |
+| Move to Trash / delete immediately | <kbd>⌘⌫</kbd> / <kbd>⌥⌘⌫</kbd> |
+| Settings / Actions / shortcuts | <kbd>⌘,</kbd> / <kbd>⌘K</kbd> / <kbd>⌥⌘K</kbd> |
 
 ## <a id="permissions"></a>Access and troubleshooting
 

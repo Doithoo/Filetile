@@ -32,8 +32,12 @@ def guide(zh, assets):
         image, alt = match.groups()
         language, mode = image.rsplit("-", 1)
         dark = f"{language}-dark-{mode}"
+        for filename in (image, dark):
+            if not (DOCS / "images" / filename).is_file():
+                raise ValueError(f"Missing guide image {filename} in {source}")
+        width, height = (677, 288) if mode == "stack.webp" else (1160, 640)
         return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
-                f'<img src="{assets}images/{image}" width="1160" height="640" alt="{alt}" loading="lazy"></picture>')
+                f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>')
 
     chapters = {}
     for key, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
@@ -42,6 +46,10 @@ def guide(zh, assets):
         body = re.sub(r'<p><img src="images/([^"]+)" alt="([^"]+)" /></p>', picture, body)
         body = body.replace(SITE + ("zh/" if zh else "") + "changelog/", "../changelog/")
         chapters[key] = (title, body.strip())
+    homepage = DOCS / ("zh/index.html" if zh else "index.html")
+    linked = set(re.findall(r'href="guide/#([^"]+)"', homepage.read_text()))
+    if missing := linked - chapters.keys():
+        raise ValueError(f"Unknown guide chapters linked from {homepage}: {sorted(missing)}")
     return chapters
 
 

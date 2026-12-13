@@ -114,7 +114,7 @@ figcaption p { max-width: 630px; margin: 19px auto 0; color: var(--sub); font-si
   mask-image: linear-gradient(90deg, transparent, black 10%, black 88%, transparent);
 }
 .track, .track > div, .track span { display: flex; width: max-content; align-items: center }
-.track { animation: glide 75s linear infinite; animation-play-state: paused }
+.track { animation: glide 110s linear infinite; animation-play-state: paused }
 .track + .track { margin-top: 12px; animation-direction: reverse; animation-delay: -13s }
 .track span {
   gap: 9px; padding: 9px 16px; margin-right: 12px; border-radius: 30px;
@@ -174,7 +174,7 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .transfer .folder::before { top: -14%; height: 18%; border-radius: 10px 16px 0 0 }
 .transfer svg { width: 32px; height: 32px; stroke: var(--sub) }
 .transfer i { width: 13%; aspect-ratio: .83; position: absolute; top: 25%; left: 11%; border-radius: 10%; transform: rotate(-10deg); background: white url(images/alpine.webp) center / 86% auto no-repeat; box-shadow: 0 6px 12px #19518340 }
-.move p { margin-bottom: 38px }
+.move .text-link { margin-bottom: 32px }
 .rename { background: linear-gradient(120deg,#fff,#ecebfe); color: #191b20 }
 .rename p { color: #505766 }
 .text-link, .faq p a { color: var(--blue) }
@@ -245,6 +245,8 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .catalog section:has(~ section:not([hidden])) { padding-bottom: 40px; border-bottom: 1px solid var(--line) }
 .catalog svg, .track svg { stroke: var(--blue); stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; fill: none }
 .catalog h3 { font-size: 19px; line-height: 1.25; margin: 16px 0 8px; letter-spacing: -.023em }
+.catalog h3 a::after { content: ""; display: inline-block; width: .32em; height: .32em; margin: 0 .15em .1em .35em; border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); color: var(--blue) }
+.catalog h3 a:is(:hover,:focus-visible) { color: var(--blue); text-decoration: underline }
 .catalog p { font-size: 15px; line-height: 1.5; color: var(--sub); text-wrap: pretty }
 @media (max-width: 1020px) {
   .catalog section { grid-template-columns: repeat(2,minmax(0,1fr)) }

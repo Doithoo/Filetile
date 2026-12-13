@@ -4,12 +4,13 @@
 <p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">Download for Mac (DMG)</a></strong> · <a href="https://doithoo.github.io/Filetile/">Website</a> · <a href="https://doithoo.github.io/Filetile/guide/">User guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
 <p align="center"><sub>macOS 26+ · Apple silicon · MIT</sub></p>
 
-![Filetile with two panes: the Field Guide tab shows an expanded Manuscript folder beside a separate Delivery folder.](docs/images/workspace-en.png)
+![Filetile with Projects and Landscapes side by side. Drop Stack holds Brief.pdf and Alpine.jpg.](docs/images/en-two.webp)
 
 ## Work across folders in one window
 
 - **Keep both ends in view.** Split a pane horizontally or vertically and give each pane its own tabs. A window supports up to 16 panes and restores your layout next time.
 - **Look inside without leaving.** Expand a folder inline, or press Space on a folder or ZIP archive to preview its contents.
+- **Gather files from different folders.** Drag a PDF and a photo into [Drop Stack](https://doithoo.github.io/Filetile/guide/#drop-stack) in the sidebar. Select both and Option-drag them to copy them together. Clearing the list leaves the files intact.
 - **Finish a batch in place.** Drag files between folders, rename a set of photos, or compare two directories before syncing them.
 - **Keep a search in the sidebar.** Save recently modified PDFs in Downloads as a Smart Folder. Reopen it to see the originals that currently match in Spotlight.
 - **Give each folder its own layout.** Show Tags in a photo folder and Size in a delivery folder. Each tab remembers its columns per folder. Toolbar actions stay in place when you toggle captions.

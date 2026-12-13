@@ -19,7 +19,7 @@
 <meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Filetile for Mac showing project files and landscape images side by side.">
+<meta property="og:image:alt" content="Filetile with projects and photos side by side and Brief.pdf and Alpine.jpg in Drop Stack at the top left">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -85,13 +85,13 @@
           <a class="screen" href="images/en-two.webp" aria-label="Enlarge workspace preview">
             <picture>
               <source media="(prefers-color-scheme: dark)" srcset="images/en-dark-two.webp">
-              <img src="images/en-two.webp" width="1160" height="640" fetchpriority="high" alt="Project files beside landscape thumbnails">
+              <img src="images/en-two.webp" width="1160" height="640" fetchpriority="high" alt="Filetile with projects and photos side by side and Brief.pdf and Alpine.jpg in Drop Stack at the top left">
             </picture>
             <span><svg class="i-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></span>
           </a>
           <figcaption>
             <div class="switch" role="group" aria-label="Preview a pane layout" hidden>
-              <button type="button" aria-pressed="true" data-image="images/en-two.webp" data-alt="Project files beside landscape thumbnails"><svg class="i-two" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16"/></svg>2 panes</button>
+              <button type="button" aria-pressed="true" data-image="images/en-two.webp" data-alt="Filetile with projects and photos side by side and Brief.pdf and Alpine.jpg in Drop Stack at the top left"><svg class="i-two" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16"/></svg>2 panes</button>
               <button type="button" aria-pressed="false" data-image="images/en-three.webp" data-alt="Projects with landscapes above exports"><svg class="i-three" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16m0-8h10"/></svg>3 panes</button>
               <button type="button" aria-pressed="false" data-image="images/en-four.webp" data-alt="Projects, documents, landscapes and exports in a grid"><svg class="i-four" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M2 12h20"/></svg>4 panes</button></div>
             <h2>Room for every folder.</h2>
@@ -134,8 +134,9 @@
             <div class="criteria"><span>PDF</span><span>Last 7 days</span><span>Downloads</span></div>
           </article>
           <article class="move">
-            <h3>Drag once. Done.</h3>
-            <p>Drag between panes to move files on the same volume. Drop them on another volume to copy instead.</p>
+            <h3>Gather here. Drop together.</h3>
+            <p>Drag a brief and a photo from different folders into Drop Stack. Select both and Option-drag to copy them together.</p>
+            <a class="text-link" href="guide/#drop-stack">How Drop Stack works <svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
             <div class="transfer" aria-hidden="true"><span class="folder"></span><svg class="i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span class="folder"></span><i></i></div>
           </article>
           <article class="rename">
@@ -185,96 +186,142 @@
         <button aria-pressed="true" data-filter="all">All</button>
         <button aria-pressed="false" data-filter="browse">Browse</button>
         <button aria-pressed="false" data-filter="organize">Find & organize</button>
+        <button aria-pressed="false" data-filter="workflow">File operations</button>
         <button aria-pressed="false" data-filter="tools">File tools</button>
         <button aria-pressed="false" data-filter="connect">Storage & sharing</button>
+        <button aria-pressed="false" data-filter="mac">On your Mac</button>
       </div>
       <div class="catalog" aria-live="polite">
         <section data-group="browse" aria-label="Browse">
           <div data-example="Open folders side by side">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 8h18M9 8v12M3 6q0-2 2-2h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2Z"/></svg>
-            <h3>Tabs and panes</h3>
+            <h3><a href="guide/#panes">Tabs and panes</a></h3>
             <p>Split a pane in either direction. Drag its handle to move it or swap places with another pane.</p>
           </div>
           <div data-example="Browse photos as icons">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 6h18M3 12h18M3 18h18M9 4v16"/></svg>
-            <h3>Views by folder</h3>
+            <h3><a href="guide/#browse">Views by folder</a></h3>
             <p>Browse photos as icons and projects as lists. Each tab remembers column order and width for each folder.</p>
           </div>
           <div data-example="Return to your last selection">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/></svg>
-            <h3>Navigation history</h3>
+            <h3><a href="guide/#browse">Navigation history</a></h3>
             <p>Go back to the same selection, scroll position and expanded folders. Open Recents to revisit files and folders.</p>
           </div>
           <div data-example="Complete paths with Tab">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 5h18v14H3zM7 9l3 3-3 3M13 15h4"/></svg>
-            <h3>Path completion</h3>
+            <h3><a href="guide/#browse">Path completion</a></h3>
             <p>Click the path bar or press ⇧⌘G. Type part of a folder name and use Tab to complete it.</p>
           </div>
         </section>
         <section data-group="organize" aria-label="Find & organize">
           <div data-example="Save a search as a Smart Folder">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>
-            <h3>Search filters</h3>
+            <h3><a href="guide/#smart-folders">Search filters</a></h3>
             <p>Press ⌘F to filter by name, kind, extension, date or size. Include subfolders and save searches as Smart Folders.</p>
           </div>
           <div data-example="Color-code project files">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h9l9 9-8 8-10-10zM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg>
-            <h3>Custom tags</h3>
+            <h3><a href="guide/#tags">Custom tags</a></h3>
             <p>Name tags for each project. Pick a custom color in Filetile, then select the tag in the sidebar to see matching items.</p>
           </div>
           <div data-example="Collect files in Drop Stack">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M2.5 8 12 3l9.5 5L12 13zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
-            <h3>Drop Stack</h3>
-            <p>Collect files from different folders in the sidebar. Drag the whole selection to its destination in one go.</p>
+            <h3><a href="guide/#drop-stack">Drop Stack</a></h3>
+            <p>Collect items without moving them. Hold Option as you drag them out to copy. Clearing the list leaves your files alone.</p>
           </div>
           <div data-example="Find duplicate files">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M9 8h11v13H9zM5 16H3V3h11v2"/></svg>
-            <h3>Duplicate finder</h3>
-            <p>Find copies even when names differ. Filetile checks size first, then compares file hashes to group matches.</p>
+            <h3><a href="guide/#cleanup">Duplicates and large files</a></h3>
+            <p>Find identical files even when names differ, or sort large files by size. Check their locations before you remove anything.</p>
+          </div>
+        </section>
+        <section data-group="workflow" aria-label="File operations">
+          <div data-example="Create a Markdown file">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 15h6m-3-3v6"/></svg>
+            <h3><a href="guide/#projects">New files</a></h3>
+            <p>Create a file right where you need it. Choose TXT, Markdown, CSV, JSON or a blank file.</p>
+          </div>
+          <div data-example="Move files with F6">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h7v16H3zM14 4h7v16h-7M7 12h10m-3-3 3 3-3 3"/></svg>
+            <h3><a href="guide/#files">Pane transfers</a></h3>
+            <p>Drag to move on the same volume or copy across volumes. Use F5 to copy or F6 to move to another pane.</p>
+          </div>
+          <div data-example="Number a batch of photos">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M4 6h10v12H4zM18 3h4m-2 0v18m-2 0h4M7 10h4m-4 4h2"/></svg>
+            <h3><a href="guide/#rename">Batch rename</a></h3>
+            <p>Combine dates, folder names and counters. Preview the new names and undo the whole batch with ⌘Z.</p>
+          </div>
+          <div data-example="Reuse a project template">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 5h7l2 3h9v12H3zM7 12h10M7 16h6"/></svg>
+            <h3><a href="guide/#projects">Project templates</a></h3>
+            <p>Reuse a folder structure for each client. When you’re done, archive the project as a dated ZIP and choose whether to keep the original.</p>
           </div>
         </section>
         <section data-group="tools" aria-label="File tools">
           <div data-example="Preview a ZIP with Space">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0"/></svg>
-            <h3>Quick Look</h3>
+            <h3><a href="guide/#preview">Quick Look</a></h3>
             <p>Press Space to inspect a ZIP without extracting it, read Markdown or check a PDF. Keep details in view with ⌥⌘I.</p>
           </div>
           <div data-example="Convert photos to WebP">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 5h18v15H3zM3 17l6-6 5 5 3-3 4 4M16 9h.1"/></svg>
-            <h3>Image tools</h3>
-            <p>Crop and resize with ⌃⌘C. Batch convert to HEIC, AVIF and other formats when the encoder is available.</p>
+            <h3><a href="guide/#images">Image tools</a></h3>
+            <p>Crop and resize with ⌃⌘C. Convert a batch, optimize images for a smaller file size or save a copy without metadata.</p>
           </div>
           <div data-example="Drop files into an archive">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h18v5H3zM5 9v11h14V9M10 13h4"/></svg>
-            <h3>Archives</h3>
+            <h3><a href="guide/#archives">Archives</a></h3>
             <p>Create ZIP, 7z, TAR, TAR.GZ and TAR.XZ archives. Extract in place or choose a folder. Name conflicts get numbered.</p>
           </div>
           <div data-example="Find actions with ⌘K">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z"/></svg>
-            <h3>Actions and shortcuts</h3>
+            <h3><a href="guide/#shortcuts">Actions and shortcuts</a></h3>
             <p>Press ⌘K to look up an action by name. Pin frequent tools to your toolbar or open the shortcut reference with ⌥⌘K.</p>
           </div>
         </section>
         <section data-group="connect" aria-label="Storage & sharing">
           <div data-example="Compare two folders">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 6h17m-4-4 4 4-4 4M21 18H4m4-4-4 4 4 4"/></svg>
-            <h3>Compare and sync</h3>
+            <h3><a href="guide/#sync">Compare and sync</a></h3>
             <p>Compare visible files by path, size and modification date. Review which way files will be copied before syncing.</p>
           </div>
           <div data-example="Connect to a server">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h18v6H3zM3 14h18v6H3zM7 7h1M7 17h1"/></svg>
-            <h3>Network shares</h3>
+            <h3><a href="guide/#servers">Network shares</a></h3>
             <p>Browse SMB, WebDAV, NFS and read-only FTP shares in a pane. SFTP opens in your registered external client.</p>
           </div>
           <div data-example="Encrypt a copy for sharing">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
-            <h3>Encrypted copies</h3>
+            <h3><a href="guide/#privacy">Encrypted copies</a></h3>
             <p>Press ⌃⌘E to make a password-protected 7z for sharing. Contents and internal filenames are encrypted.</p>
           </div>
           <div data-example="Lock a private vault">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 4h18v16H3zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 8V6M16 12h2M12 16v2M8 12H6"/></svg>
-            <h3>Private vaults</h3>
+            <h3><a href="guide/#privacy">Private vaults</a></h3>
             <p>Create an encrypted vault on your Mac or an external drive. Open it from the sidebar and lock it across all windows.</p>
+          </div>
+        </section>
+        <section data-group="mac" aria-label="On your Mac">
+          <div data-example="Pin a favorite folder">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 13-1 4.5 4.5 0 0 1 0 9Z"/></svg>
+            <h3><a href="guide/#sidebar">Favorites and cloud drives</a></h3>
+            <p>Drag folders into Favorites, reorder sidebar groups and browse iCloud Drive or local folders from installed cloud apps.</p>
+          </div>
+          <div data-example="Send a file with AirDrop">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M8 10H4v11h16V10h-4M12 15V3m-4 4 4-4 4 4"/></svg>
+            <h3><a href="guide/#sharing">Share and open</a></h3>
+            <p>Send a file with AirDrop, choose another app with Open With, or open the folder in Terminal. Copy paths with ⌥⌘C.</p>
+          </div>
+          <div data-example="Recover a file from Trash">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+            <h3><a href="guide/#trash">Trash across drives</a></h3>
+            <p>See items from your Mac and connected drives together. Choose Move Out to recover files before emptying the Trash.</p>
+          </div>
+          <div data-example="Customize the toolbar">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8M7 4h4v4H7zM13 10h4v4h-4zM9 16h4v4H9z"/></svg>
+            <h3><a href="guide/#toolbar">Appearance and toolbar</a></h3>
+            <p>Set your starting folder, row height and icon size. Drag actions onto the toolbar and choose whether to show labels.</p>
           </div>
         </section>
       </div>

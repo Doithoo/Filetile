@@ -4,12 +4,13 @@
 <p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">下载 Mac 版（DMG）</a></strong> · <a href="https://doithoo.github.io/Filetile/zh/">产品主页</a> · <a href="https://doithoo.github.io/Filetile/zh/guide/">使用指南</a> · <a href="README.md">English</a></p>
 <p align="center"><sub>macOS 26+ · Apple silicon · MIT</sub></p>
 
-![Filetile 中文界面：左侧窗格的 Field Guide 标签页展开了 Manuscript 文件夹，右侧窗格独立显示 Delivery 目录。](docs/images/workspace-zh-Hans.png)
+![Filetile 中文界面：项目与照片并排打开，左上角暂存区里有 Brief.pdf 和 Alpine.jpg。](docs/images/zh-Hans-two.webp)
 
 ## 在一个窗口里整理文件
 
 - **并排对照。** 把当前窗格向左、右或上、下分割，每个窗格都可以保留自己的标签页。一个窗口最多 16 个窗格，下次打开时会恢复布局。
 - **原地展开。** 点击文件夹旁的小三角就能看到下一层；选中文件夹或 ZIP 后按空格即可预览。
+- **跨目录收集。** 把项目说明和照片拖进侧栏[暂存区（Drop Stack）](https://doithoo.github.io/Filetile/zh/guide/#drop-stack)，选中两项后按住 ⌥ 拖出，即可一起拷贝。清除清单不会删除文件。
 - **从挑选到交付。** 在两个目录之间拖放文件，成批重命名照片，或在同步前先比较两个文件夹。
 - **让常用搜索留在侧栏。** 例如，把「下载」中最近修改的 PDF 存为智能文件夹，之后打开即可看到 Spotlight 找到的原件。
 - **按目录安排工作区。** 在照片目录显示「标签」，在交付目录优先看大小。每个标签页分别记住列布局；工具栏切换文字时，按钮仍在原位。

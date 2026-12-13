@@ -26,6 +26,11 @@ Git commits alone do not create installable updates. Complete the release steps 
 
 Edit `docs/GUIDE.md` and `docs/GUIDE.zh-CN.md` together. Keep the same stable
 `<a id="…"></a>` anchors in the same order under both sets of chapter headings.
+Link feature titles on both home pages to the matching guide chapters.
+When refreshing workspace images, keep the sidebar, Drop Stack and status
+bar visible in all layouts, languages and color schemes. Use demo files
+only, and update the stack detail crops and social previews together.
+
 After publishing, prepend a row to `scripts/site-releases.csv` with the version
 without the v prefix, the UTC publication date, a guide anchor, and concise
 Chinese and English summaries. Quote fields containing commas. This index
