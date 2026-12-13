@@ -50,7 +50,7 @@ nav::after {
     to { transform: scaleX(1) }
   }
 }
-.bar, .brand, #links, .utilities, .language, .button, footer, .text-link {
+.bar, .brand, #links, .utilities, .language, .button, .text-link {
   display: flex; align-items: center;
 }
 .bar { max-width: 1040px; height: 52px; justify-content: space-between; font-size: 12px; font-weight: 400 }
@@ -261,7 +261,10 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .end h2 { margin: 28px 0 }
 .end a { margin-inline: auto }
 footer.wrap { display: block; color: var(--sub); font-size: 13px; padding: 48px 0 34px }
-.directory { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px }
+.directory {
+  display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between;
+  max-width: 920px; margin-inline: auto; gap: 24px;
+}
 .directory strong { display: block; color: var(--ink); margin-bottom: 10px }
 .directory a { display: block; width: fit-content; padding: 5px 0 }
 .credit { display: flex; justify-content: space-between; gap: 12px; margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line) }
@@ -332,7 +335,7 @@ body:has(dialog[open]) { overflow: hidden }
   .catalog section { gap: 28px; padding-top: 30px }
   .catalog section:has(~ section:not([hidden])) { padding-bottom: 30px }
   .faq h2 { margin-bottom: 24px }
-  .directory { grid-template-columns: 1fr 1.2fr; gap: 24px 12px }
+  .directory { grid-template-columns: repeat(2, minmax(0, max-content)); max-width: 460px; gap: 24px 12px }
   .directory a { padding-block: 7px }
   .credit { flex-wrap: wrap }
   dialog:has(.large) { width: 94vw }
