@@ -31,8 +31,19 @@ When refreshing workspace images, keep the sidebar, Drop Stack and status
 bar visible in all layouts, languages and color schemes. Use demo files
 only, and update the stack detail crops and social previews together.
 
-The 15-second homepage demo uses one lossless WebP per language and
-appearance. Capture five 1160 × 640 states with the same window geometry:
+Each homepage demo lasts 15 seconds and uses one lossless WebP per language
+and appearance. Use sample files and addresses. Keep the picker, `#demo-…`
+anchors, feature links and localized step templates in both home pages in
+sync. Link each walkthrough to the corresponding guide chapter.
+
+For the demos under `docs/images/demos/`, stack 1160 × 680 frames vertically
+and center smaller sheets on transparent backgrounds. Name strips
+`{en|zh-Hans}[-dark]-{topic}.webp`. Match the zero-based frame numbers,
+pointer positions and highlights in `docs/tours.js` to those frames. Start
+the three steps at 0, 5 and 10 seconds. Check the sheet bounds in
+`docs/story.js` at phone and desktop widths, in both appearances.
+
+Drop Stack uses a compact sprite instead. Capture five 1160 × 640 states:
 empty stack, brief added, photo added, Exports selected, and both files
 copied. In the 1640 × 1280 sprite, put the first and last states at
 (0, 0) and (0, 640). Place the two 200 px sidebar crops at (1160, 0)

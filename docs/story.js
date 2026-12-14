@@ -1,115 +1,298 @@
-// The pointer follows the same 1160 × 640 workspace in both languages.
-const film = document.querySelector('.film');
-const watchLabel = document.querySelector('[data-watch]');
-watchLabel.textContent = watchLabel.dataset.watch;
-const camera = film.querySelector('.camera');
-const sprite = film.querySelector('img');
-const pointer = film.querySelector('.pointer');
-const badge = pointer.querySelector('span');
-const mark = film.querySelector('.mark');
-const transport = document.querySelector('.transport');
-const playback = transport.querySelector('button');
-const scrubber = transport.querySelector('input');
-const timer = transport.querySelector('output');
-const steps = document.querySelectorAll('.instructions button');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const duration = Number(scrubber.max);
-const stops = [0, 4, 8.2];
-const path = [
-  [0, 405, 245], [1, 305, 308], [1.55, 305, 308], [3, 86, 95], [4, 86, 95],
-  [5.4, 758, 316], [5.95, 758, 316], [7.5, 86, 97], [8.2, 86, 97],
-  [9.4, 860, 82], [9.9, 860, 82], [11, 72, 131], [11.55, 72, 154],
-  [12.2, 72, 154], [13.7, 788, 354], [14.5, 788, 297], [15, 788, 297]
-];
-let time = 0;
-let playing = !reduced.matches;
-let visible = false;
-let frame, last, width, height;
+(() => {
+  const tour = document.querySelector('#tour');
+  const film = document.querySelector('.film');
+  const watchLabel = document.querySelector('[data-watch]');
+  watchLabel.textContent = watchLabel.dataset.watch;
+  const camera = film.querySelector('.camera');
+  const sprite = film.querySelector('img');
+  const pointer = film.querySelector('.pointer');
+  const badge = pointer.querySelector('span');
+  const mark = film.querySelector('.mark');
+  const transport = document.querySelector('.transport');
+  const playback = transport.querySelector('button');
+  const scrubber = transport.querySelector('input');
+  const timer = transport.querySelector('output');
+  const steps = document.querySelectorAll('.instructions button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = Number(scrubber.max);
+  const picker = tour.querySelector('.tour-picker');
+  const categories = [...picker.querySelectorAll('button')];
+  const lists = [...picker.querySelectorAll('.tour-topics')];
+  const topics = [...picker.querySelectorAll('[data-demo]')];
+  const advance = transport.querySelector('.advance');
+  const frames = camera.querySelector('.frames');
+  const clip = camera.querySelector('.clip');
+  const status = tour.querySelector('.tour-status');
+  const theme = matchMedia('(prefers-color-scheme: dark)');
+  const zh = document.documentElement.lang.startsWith('zh');
+  const timelines = demoTimelines(zh);
+  const title = tour.querySelector('h2');
+  const intro = tour.querySelector('header p');
+  const guide = tour.querySelector('.instructions a');
+  const stack = {
+    title: title.textContent, intro: intro.cloneNode(true),
+    steps: [...steps].map(step => [step.lastChild.data, step.nextElementSibling.textContent]),
+    href: guide.getAttribute('href'), link: guide.textContent
+  };
+  let topic = 'drop-stack';
+  let ready = false;
+  let generation = 0;
+  const stops = () => topic === 'drop-stack' ? [0, 4, 8.2] : [0, 5, 10];
+  const path = [
+    [0, 405, 245], [1, 305, 308], [1.55, 305, 308], [3, 86, 95], [4, 86, 95],
+    [5.4, 758, 316], [5.95, 758, 316], [7.5, 86, 97], [8.2, 86, 97],
+    [9.4, 860, 82], [9.9, 860, 82], [11, 72, 131], [11.55, 72, 154],
+    [12.2, 72, 154], [13.7, 788, 354], [14.5, 788, 297], [15, 788, 297]
+  ];
+  let time = 0;
+  let playing = !reduced.matches;
+  let visible = false;
+  let frame, last, width, height;
 
-function draw(t) {
-  const index = path.findIndex(([end], i) => i && t <= end);
-  const [start, x0, y0] = path[index - 1];
-  const [end, x1, y1] = path[index];
-  const ease = (1 - Math.cos(Math.PI * (t - start) / (end - start))) / 2;
-  const x = x0 + (x1 - x0) * ease;
-  const y = y0 + (y1 - y0) * ease;
-  // Follow the drag on small screens, keeping both the file and its label readable.
-  const scale = Math.max(width / 1160, height / 640, Math.min(1.05, width / 520 + .36));
-  const dx = Math.min(0, Math.max(width - 1160 * scale, width * .42 - x * scale));
-  const dy = Math.min(0, Math.max(height - 640 * scale, height * .57 - y * scale));
-  camera.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
-  pointer.style.transform = `translate(${x}px,${y}px) scale(${1 / scale})`;
+  function drawStack(t) {
+    const index = path.findIndex(([end], i) => i && t <= end);
+    const [start, x0, y0] = path[index - 1];
+    const [end, x1, y1] = path[index];
+    const ease = (1 - Math.cos(Math.PI * (t - start) / (end - start))) / 2;
+    const x = x0 + (x1 - x0) * ease;
+    const y = y0 + (y1 - y0) * ease;
+    position(x, y, 640);
+    const scene = t < 3 ? 'start' : t < 7.5 ? 'brief' : t < 9.4 ? 'photo' : t < 13.7 ? 'ready' : 'done';
+    if (film.dataset.scene !== scene) film.dataset.scene = scene;
+    const label = t >= 1.55 && t < 3 ? 'Brief.pdf' : t >= 5.95 && t < 7.5 ? 'Alpine.jpg'
+      : t >= 11.55 && t < 12.2 ? '⇧' : t >= 12.2 && t < 13.7 ? '⌥  +2' : '';
+    if (badge.textContent !== label) badge.textContent = label;
 
-  const scene = t < 3 ? 'start' : t < 7.5 ? 'brief' : t < 9.4 ? 'photo' : t < 13.7 ? 'ready' : 'done';
-  if (film.dataset.scene !== scene) film.dataset.scene = scene;
-  const label = t >= 1.55 && t < 3 ? 'Brief.pdf' : t >= 5.95 && t < 7.5 ? 'Alpine.jpg'
-    : t >= 11.55 && t < 12.2 ? '⇧' : t >= 12.2 && t < 13.7 ? '⌥  +2' : '';
-  if (badge.textContent !== label) badge.textContent = label;
+    let box;
+    if (t >= .85 && t < 1.85) box = [244, 294, 155, 26];
+    else if (t >= 2.6 && t < 3.85 || t >= 7.1 && t < 8.1) box = [10, 78, 166, t < 3 ? 31 : t < 7.5 ? 72 : 94];
+    else if (t >= 5.2 && t < 6.25) box = [715, 268, 103, 109];
+    else if (t >= 9.2 && t < 9.8) box = [832, 68, 90, 28];
+    else if (t >= 11 && t < 13.3) box = [10, 118, 166, t < 11.55 ? 24 : 49];
+    else if (t >= 13.7) box = [698, 233, 188, 58];
+    highlight(box);
+  }
 
-  let box;
-  if (t >= .85 && t < 1.85) box = [244, 294, 155, 26];
-  else if (t >= 2.6 && t < 3.85 || t >= 7.1 && t < 8.1) box = [10, 78, 166, t < 3 ? 31 : t < 7.5 ? 72 : 94];
-  else if (t >= 5.2 && t < 6.25) box = [715, 268, 103, 109];
-  else if (t >= 9.2 && t < 9.8) box = [832, 68, 90, 28];
-  else if (t >= 11 && t < 13.3) box = [10, 118, 166, t < 11.55 ? 24 : 49];
-  else if (t >= 13.7) box = [698, 233, 188, 58];
-  const bounds = box ? `left:${box[0]}px;top:${box[1]}px;width:${box[2]}px;height:${box[3]}px` : 'display:none';
-  if (mark.getAttribute('style') !== bounds) mark.setAttribute('style', bounds);
+  function position(x, y, canvasHeight, zoom, bounds) {
+    // Follow the drag on small screens, keeping both the file and its label readable.
+    const scale = zoom ?? Math.max(width / 1160, height / canvasHeight, Math.min(1.05, width / 520 + .36));
+    // A centered sheet only pans along axes where it exceeds the viewport.
+    function offset(size, canvas, span, target) {
+      const center = (size - canvas * scale) / 2;
+      const limit = Math.max(0, (span * scale - size) / 2);
+      return Math.min(center + limit, Math.max(center - limit, target));
+    }
+    const dx = offset(width, 1160, bounds?.[0] ?? 1160, width * .47 - x * scale);
+    const dy = offset(height, canvasHeight, bounds?.[1] ?? canvasHeight, height * .57 - y * scale);
+    camera.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+    pointer.style.transform = `translate(${x}px,${y}px) scale(${1 / scale})`;
+  }
 
-  steps.forEach((button, i) => {
-    const active = String(t >= stops[i] && (i === stops.length - 1 || t < stops[i + 1]));
-    if (button.getAttribute('aria-pressed') !== active) button.setAttribute('aria-pressed', active);
-  });
-  if (scrubber.valueAsNumber !== Math.round(t * 10) / 10) scrubber.value = t;
-  const text = '0:' + String(Math.floor(t)).padStart(2, '0') + ' / 0:15';
-  if (timer.value !== text) timer.value = text;
-}
+  function highlight(box) {
+    const bounds = box ? `left:${box[0]}px;top:${box[1]}px;width:${box[2]}px;height:${box[3]}px` : 'display:none';
+    if (mark.getAttribute('style') !== bounds) mark.setAttribute('style', bounds);
+  }
 
-function tick(now) {
-  if (last != null) time = Math.min(duration, time + (now - last) / 1000);
-  last = now;
-  draw(time);
-  if (time === duration) setPlayback(false);
-  else frame = requestAnimationFrame(tick);
-}
+  // Sheet sizes include a little space around the window. Missing entries
+  // are full workspace frames.
+  const sheets = {
+    browse: [null, [480, 520], [480, 520]],
+    preview: [null, [840, 564]],
+    'smart-folders': Array(3).fill([600, 590]),
+    tags: Array(3).fill([400, 288]),
+    cleanup: [[600, 182], [680, 590]],
+    projects: [[560, 680], [560, 680]],
+    rename: [null, [690, 620], [690, 620]],
+    images: Array(3).fill([900, 680]),
+    archives: [null, null, [570, 420]],
+    sync: [[680, 590], ...Array(3).fill([900, 654])],
+    servers: Array(3).fill([520, 400]),
+    encrypt: Array(3).fill([500, 350]),
+    vault: Array(3).fill([470, 400])
+  };
 
-function setPlayback(next) {
-  playing = next;
-  cancelAnimationFrame(frame);
-  last = null;
-  const action = time === duration ? 'replay' : playing ? 'pause' : 'play';
-  playback.dataset.action = action;
-  playback.setAttribute('aria-label', playback.dataset[action]);
-  if (visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
-}
+  // Interpolate pointer motion while the underlying screenshot stays sharp.
+  function drawClip(t) {
+    const cues = timelines[topic];
+    const i = cues.findLastIndex(cue => cue[0] <= t);
+    const [start, index, x, y, w, h, hint = ''] = cues[i];
+    const [end, , nx, ny] = cues[i + 1] ?? [duration + 1, index, x, y];
+    const travel = Math.min(1.3, (end - start) * .7);
+    const progress = Math.max(0, 1 - (end - t) / travel);
+    const ease = (1 - Math.cos(Math.PI * progress)) / 2;
+    const px = x + (nx - x) * ease;
+    const py = y + (ny - y) * ease;
+    const bounds = sheets[topic]?.[index];
+    let zoom = Math.min(1.05, width / 520 + .32);
+    if (topic === 'panes') zoom = Math.min(width / 1160, height / 680);
+    if (bounds) zoom = Math.max(.84, Math.min(1.2, width / bounds[0], height / bounds[1]));
+    position(px, py, 680, zoom, bounds);
+    const offset = -680 * index + 'px';
+    if (clip.firstElementChild.style.top !== offset) clip.firstElementChild.style.top = offset;
+    if (badge.textContent !== hint) badge.textContent = hint;
+    highlight(w && progress < .55 ? [x - w / 2, y - h / 2, w, h] : null);
+  }
 
-function resizeFilm() {
-  width = film.clientWidth;
-  height = film.clientHeight;
-  draw(time);
-}
+  function draw(t) {
+    if (!ready) return;
+    if (topic === 'drop-stack') drawStack(t);
+    else drawClip(t);
+    const starts = stops();
+    steps.forEach((button, i) => {
+      const active = String(t >= starts[i] && (i === starts.length - 1 || t < starts[i + 1]));
+      if (button.getAttribute('aria-pressed') !== active) button.setAttribute('aria-pressed', active);
+    });
+    if (scrubber.valueAsNumber !== Math.round(t * 10) / 10) scrubber.value = t;
+    const text = '0:' + String(Math.floor(t)).padStart(2, '0') + ' / 0:15';
+    if (timer.value !== text) timer.value = text;
+  }
 
-function loadFilm() {
-  film.style.setProperty('--sprite', 'url("' + sprite.currentSrc + '")');
-  if (film.dataset.scene) return;
-  film.dataset.scene = 'start';
-  transport.hidden = false;
-  resizeFilm();
-  new ResizeObserver(resizeFilm).observe(film);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .5;
+  function tick(now) {
+    if (last != null) time = Math.min(duration, time + (now - last) / 1000);
+    last = now;
+    draw(time);
+    if (time === duration) setPlayback(false);
+    else frame = requestAnimationFrame(tick);
+  }
+
+  function setPlayback(next) {
+    playing = next;
+    cancelAnimationFrame(frame);
+    last = null;
+    const action = time === duration ? 'replay' : playing ? 'pause' : 'play';
+    playback.dataset.action = action;
+    playback.setAttribute('aria-label', playback.dataset[action]);
+    if (ready && visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  function resizeFilm() {
+    width = film.clientWidth;
+    height = film.clientHeight;
+    draw(time);
+  }
+
+  function showText() {
+    const template = tour.querySelector('template[data-topic="' + topic + '"]')?.content;
+    title.textContent = template?.querySelector('h2').textContent ?? stack.title;
+    intro.replaceChildren(...(template?.querySelector('p') ?? stack.intro).cloneNode(true).childNodes);
+    const labels = template?.querySelectorAll('dt');
+    steps.forEach((step, i) => {
+      step.lastChild.data = labels?.[i].textContent ?? stack.steps[i][0];
+      step.nextElementSibling.textContent = labels?.[i].nextElementSibling.textContent ?? stack.steps[i][1];
+      step.setAttribute('aria-pressed', 'false');
+    });
+    const link = template?.querySelector('a');
+    guide.href = link?.getAttribute('href') ?? stack.href;
+    guide.textContent = link?.textContent ?? stack.link;
+  }
+
+  function setReady(value, busy = !value) {
+    ready = value;
+    tour.setAttribute('aria-busy', String(busy));
+    playback.disabled = scrubber.disabled = !value;
+    steps.forEach(step => { step.disabled = !value; });
     setPlayback(playing);
-  }, { threshold: .5 }).observe(film);
-  document.addEventListener('visibilitychange', () => setPlayback(playing));
-  reduced.addEventListener('change', () => { if (reduced.matches) setPlayback(false); });
+  }
+
+  function loaded() {
+    film.dataset.scene = topic === 'drop-stack' ? 'start' : topic;
+    status.hidden = true;
+    film.hidden = false;
+    setReady(true);
+    resizeFilm();
+  }
+
+  function failed() {
+    status.hidden = false;
+    film.hidden = true;
+    playing = false;
+    setReady(false, false);
+  }
+
+  async function loadClip() {
+    const request = generation;
+    const next = new Image();
+    next.alt = '';
+    const file = (zh ? 'zh-Hans' : 'en') + (theme.matches ? '-dark-' : '-') + topic + '.webp';
+    next.src = new URL('demos/' + file, sprite.src);
+    try {
+      await next.decode();
+    } catch {
+      if (request === generation) failed();
+      return;
+    }
+    if (request !== generation) return;
+    clip.replaceChildren(next);
+    loaded();
+  }
+
+  function loadStack() {
+    if (topic !== 'drop-stack') return;
+    if (!sprite.naturalWidth) return failed();
+    film.style.setProperty('--sprite', 'url("' + sprite.currentSrc + '")');
+    loaded();
+  }
+
+  function choose(link, reset = true) {
+    generation++;
+    topic = link.dataset.demo;
+    lists.forEach((list, i) => {
+      list.hidden = !list.contains(link);
+      categories[i].setAttribute('aria-pressed', String(!list.hidden));
+    });
+    topics.forEach(item => {
+      if (item === link) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    });
+    const next = topics[(topics.indexOf(link) + 1) % topics.length];
+    advance.title = advance.getAttribute('aria-label') + ': ' + next.textContent;
+    if (reset) {
+      time = 0;
+      playing = !reduced.matches;
+      showText();
+    }
+    film.hidden = false;
+    status.hidden = true;
+    frames.hidden = topic !== 'drop-stack';
+    clip.hidden = !frames.hidden;
+    film.dataset.scene = 'loading';
+    transport.hidden = false;
+    setReady(false);
+    if (topic === 'drop-stack') {
+      if (sprite.complete) loadStack();
+    } else {
+      loadClip();
+    }
+  }
+
+  function select(link) {
+    history.replaceState(null, '', link.hash);
+    choose(link);
+  }
+
+  function fromLocation() {
+    const link = topics.find(link => link.hash === location.hash);
+    if (link) choose(link);
+    else if (location.hash === '#tour') choose(topics[0]);
+  }
+
+  categories.forEach((button, i) => {
+    button.onclick = () => select(lists[i].firstElementChild);
+  });
+  topics.forEach(link => {
+    link.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(link);
+    };
+  });
+  advance.onclick = () => {
+    const i = topics.findIndex(link => link.dataset.demo === topic);
+    select(topics[(i + 1) % topics.length]);
+  };
   playback.onclick = () => {
     if (time === duration) time = 0;
     setPlayback(!playing);
-  };
-  watchLabel.closest('a').onclick = () => {
-    time = 0;
-    draw(time);
-    setPlayback(!reduced.matches);
   };
   scrubber.oninput = () => {
     time = Number(scrubber.value);
@@ -117,22 +300,36 @@ function loadFilm() {
     draw(time);
   };
   steps.forEach((button, i) => {
-    button.disabled = false;
     button.onclick = () => {
-      time = reduced.matches ? [3.5, 7.8, duration][i] : stops[i];
+      time = reduced.matches
+        ? (topic === 'drop-stack' ? [3.5, 7.8, duration] : [3.5, 8.6, duration])[i]
+        : stops()[i];
       draw(time);
       if (!visible) film.scrollIntoView({ block: 'center' });
       setPlayback(!reduced.matches);
     };
   });
-  setPlayback(playing);
-}
 
-sprite.addEventListener('load', loadFilm);
-sprite.addEventListener('error', () => {
-  film.closest('.cinema').hidden = true;
-  film.closest('.sequence').style.display = 'block';
-  watchLabel.textContent = document.querySelector('#demo-title').textContent;
-  setPlayback(false);
-});
-if (sprite.complete && sprite.naturalWidth) loadFilm();
+  new ResizeObserver(resizeFilm).observe(film);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= .5;
+    setPlayback(playing);
+  }, { threshold: .5 }).observe(film);
+  document.addEventListener('visibilitychange', () => setPlayback(playing));
+  reduced.addEventListener('change', () => { if (reduced.matches) setPlayback(false); });
+  theme.addEventListener('change', () => {
+    if (topic !== 'drop-stack') choose(topics.find(link => link.dataset.demo === topic), false);
+  });
+  sprite.addEventListener('load', loadStack);
+  sprite.addEventListener('error', () => { if (topic === 'drop-stack') failed(); });
+  picker.hidden = false;
+  document.querySelectorAll('.demo-link').forEach(link => { link.hidden = false; });
+  // A second visit to the same anchor won't emit hashchange.
+  document.querySelectorAll('.demo-link, a[href="#tour"]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (link.hash === location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey) fromLocation();
+    });
+  });
+  window.addEventListener('hashchange', fromLocation);
+  choose(topics.find(link => link.hash === location.hash) ?? topics[0]);
+})();
