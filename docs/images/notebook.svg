@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720">
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#a6a8ac"/>
+      <stop offset=".24" stop-color="#52555b"/>
+      <stop offset="1" stop-color="#1b1c20"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="1" y2=".6">
+      <stop stop-color="#8cceff"/>
+      <stop offset=".39" stop-color="#c8e5ff"/>
+      <stop offset=".72" stop-color="#b3bffe"/>
+      <stop offset="1" stop-color="#646bd8"/>
+    </linearGradient>
+    <linearGradient id="wave" x2=".14" y2="1">
+      <stop stop-color="#adf6ff"/>
+      <stop offset=".39" stop-color="#479fff"/>
+      <stop offset="1" stop-color="#304aca"/>
+    </linearGradient>
+    <linearGradient id="tide" x1=".1" y1="1" x2=".95" y2=".1">
+      <stop stop-color="#283bc3"/>
+      <stop offset=".43" stop-color="#508cff"/>
+      <stop offset=".77" stop-color="#74def9"/>
+      <stop offset="1" stop-color="#c6edff"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#6a6b70"/>
+      <stop offset=".005" stop-color="#f1f1f4"/>
+      <stop offset=".016" stop-color="#b1b2b6"/>
+      <stop offset=".038" stop-color="#d7d8dc"/>
+      <stop offset=".3" stop-color="#f0f1f4"/>
+      <stop offset=".72" stop-color="#dedfe3"/>
+      <stop offset=".968" stop-color="#cacbd0"/>
+      <stop offset=".985" stop-color="#aaabae"/>
+      <stop offset=".996" stop-color="#ebecef"/>
+      <stop offset="1" stop-color="#737579"/>
+    </linearGradient>
+    <linearGradient id="lip" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".7"/>
+      <stop offset=".07" stop-opacity="0"/>
+      <stop offset=".56" stop-opacity=".04"/>
+      <stop offset=".86" stop-opacity=".25"/>
+      <stop offset="1" stop-opacity=".6"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-opacity=".36"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="desktop"><rect x="105" y="13" width="990" height="630" rx="16"/></clipPath>
+    <path id="base" d="M6 665Q6 663 8 663H1192Q1194 663 1194 665V681Q1194 699 1164 699H36Q6 699 6 681Z"/>
+  </defs>
+  <ellipse cx="600" cy="702" rx="598" ry="18" fill="url(#shadow)"/>
+  <rect x="92" y="1.5" width="1016" height="680" rx="29" fill="#08080a" stroke="url(#edge)" stroke-width="3"/>
+  <g clip-path="url(#desktop)">
+    <path fill="url(#sky)" d="M105 13H1095V643H105Z"/>
+    <path fill="url(#wave)" d="M105 164Q290 -68 617 16T1095 142V643H105Z"/>
+    <path fill="url(#tide)" d="M105 326C536 53 718 721 1095 218V643H105Z"/>
+    <path fill="url(#wave)" d="M105 515C368 822 936 298 1095 441V643H105Z"/>
+    <path fill="url(#tide)" d="M392 643Q810 433 1095 585V643Z"/>
+    <path fill="#08080a" d="M542 12H658Q655 12 655 16V26Q655 33 648 33H552Q545 33 545 26V16Q545 12 542 12"/>
+    <circle cx="600" cy="22" r="4" fill="#1c202b"/>
+    <circle cx="601" cy="21" r="1.5" fill="#34405a"/>
+  </g>
+  <path fill="#34353a" d="M66 698H158L154 703H70ZM1042 698H1134L1130 703H1046Z"/>
+  <use href="#base" fill="url(#metal)"/>
+  <use href="#base" fill="url(#lip)"/>
+  <path fill="url(#metal)" stroke="#0002" d="M497 664H703Q703 677 688 677H512Q497 677 497 664Z"/>
+</svg>

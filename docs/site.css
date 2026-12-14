@@ -72,7 +72,7 @@ nav::after {
   height: clamp(780px, 70vw, 1030px);
   background: var(--sky) center / 100% 100% no-repeat;
 }
-.hero .wrap { padding-top: clamp(46px, 4.2vw, 68px) }
+.hero .wrap { width: min(96%, 1440px); padding-top: clamp(46px, 4.2vw, 68px) }
 h1,h2,h3 { text-wrap: balance; line-height: 1.07; font-weight: 620; letter-spacing: -.035em }
 h1 { font-size: clamp(3.1rem, 5.2vw, 4.25rem); margin: 22px 0 16px; font-weight: 650; letter-spacing: -.034em; word-spacing: .025em }
 h1 span { color: #0973e6; background: linear-gradient(115deg,#068af5,#1355dc); background-clip: text; -webkit-text-fill-color: transparent }
@@ -88,8 +88,23 @@ h1:lang(en) span { margin-left: .055em }
 .source:hover { background: var(--page) }
 .spec { color: var(--sub); font-size: 13px; margin-top: 12px }
 .spec b { margin-inline: 5px }
-figure { margin: clamp(36px, 3.6vw, 64px) auto 0 }
-.screen { display: block; width: min(100%,1020px); margin-inline: auto; position: relative; cursor: zoom-in; border-radius: 1.24% / 2.25%; box-shadow: var(--shadow) }
+figure { margin: clamp(40px, 4vw, 64px) auto 0 }
+.showcase {
+  position: relative;
+  width: min(100%, max(720px, 140svh));
+  aspect-ratio: 1200 / 720;
+  margin-inline: auto;
+}
+.showcase::before {
+  content: ""; position: absolute; inset: 0;
+  background: url(images/notebook.svg) center / contain no-repeat;
+}
+/* Center the uncropped window inside the notebook display, above the hinge. */
+.screen {
+  position: absolute; width: 79%; left: 10.5%; top: 8.5%;
+  cursor: zoom-in; border-radius: .9% / 1.6%; box-shadow: var(--shadow);
+}
+.screen picture { display: block; border-radius: inherit }
 .screen img { display: block; width: 100%; height: auto; border-radius: inherit }
 .screen span, .title button {
   position: absolute; bottom: 14px; right: 14px; background: #1e2738bd; color: white; padding: 10px;
@@ -305,7 +320,7 @@ body:has(dialog[open]) { overflow: hidden }
   .bar:has(.menu[aria-expanded=false]:not([hidden])) #links { display: none }
   .bar:has(.menu[aria-expanded=true]) #links { flex-direction: column; align-items: stretch; font-size: 16px; padding: 6px 0 16px }
   #links a { padding: 8px 0 }
-  .hero .wrap { padding-top: 42px }
+  .hero .wrap { width: 90%; padding-top: 42px }
   .hero .icon { width: 72px; height: 72px }
   .hero::before { top: 145px; height: clamp(555px, 103vw, 725px); mask-image: linear-gradient(transparent,black 38%) }
   h1, h1:lang(zh-CN) { font-size: clamp(40px,9.6vw,54px); margin: 23px auto 16px }
@@ -317,6 +332,7 @@ body:has(dialog[open]) { overflow: hidden }
   .button { font-size: 15px; height: 46px; padding: 0 16px; gap: 6px }
   .button svg { width: 18px }
   .spec { margin-top: 12px; font-size: 13px }
+  .showcase { width: 108%; margin-inline: -4% }
   .switch { gap: 1px; padding: 4px; margin-bottom: 28px }
   .switch button { padding: 9px 12px; font-size: 14px; gap: 5px }
   figcaption { padding: 28px 0 64px }
@@ -370,12 +386,26 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
+  .showcase { animation: enter .7s ease-out }
   .button,.primary,.i-chevron,.screen span,.transfer i,.switch button { transition: transform .32s, opacity .3s, background-color .2s, color .2s }
   .button:hover { transform: translateY(-2px) }
   .button:active { transform: scale(.98) }
   .move:hover i { transform: translateX(490%) rotate(8deg) }
   dialog[open] { animation: enter .24s ease-out }
   @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(.98) } }
+}
+/* On tall desktops, finish the pullback sooner so the notebook stays in view. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 30svh) {
+    .showcase::before { animation: reveal-notebook ease-out both }
+    .screen { animation: settle-window ease-in-out both }
+    .showcase::before, .screen {
+      animation-timeline: scroll(root block);
+      animation-range: 24px clamp(150px, 960px - 50svh, 360px);
+    }
+    @keyframes reveal-notebook { 0%, 64% { opacity: 0 } }
+    @keyframes settle-window { from { transform: scale(1.23) } }
+  }
 }
 @media (forced-colors: active) {
   nav::after { background: Highlight; forced-color-adjust: none }

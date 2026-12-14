@@ -35,7 +35,7 @@ def guide(zh, assets):
         for filename in (image, dark):
             if not (DOCS / "images" / filename).is_file():
                 raise ValueError(f"Missing guide image {filename} in {source}")
-        width, height = (677, 288) if mode == "stack.webp" else (1160, 640)
+        width, height = (677, 288) if mode == "stack.webp" else (1680, 945)
         return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
                 f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>')
 
