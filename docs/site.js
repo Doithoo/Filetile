@@ -224,3 +224,10 @@ toggle.onclick = () => {
 };
 ribbon.hidden = false;
 motionObserver.observe(ribbon);
+
+// Closing a long answer above the new one can pull its question behind the nav.
+for (const item of document.querySelectorAll('.faq details')) {
+  item.addEventListener('toggle', () => {
+    if (item.open) item.querySelector('summary').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  });
+}

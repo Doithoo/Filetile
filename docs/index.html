@@ -652,43 +652,43 @@
     </section>
     <section class="faq wrap" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">FAQ</h2>
-      <details>
+      <details name="faq">
         <summary>Which Macs can run Filetile?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>You’ll need a Mac with Apple silicon and macOS 26 or later. There’s no Intel build. The app and its built-in help are available in English and Simplified Chinese.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Can I use Filetile alongside Finder?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Yes. Filetile runs as a separate app. Keep using Finder as usual and open Filetile when you want to work across several folders.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Is it free and open source?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Yes. Filetile is free to use and released under the <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT license</a>. You can inspect and build the SwiftUI and AppKit source on <a href="https://github.com/Doithoo/Filetile">GitHub</a>.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>How do I install it?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Open the <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">DMG</a> and drag Filetile into Applications. Filetile isn’t notarized by Apple. If macOS cannot verify the developer on first launch and you trust your download, go to System Settings → Privacy &amp; Security → Open Anyway, then confirm.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Does Filetile send my files or activity to the developer?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>No. You can manage local files offline without a Filetile account. Your recent file history stays on your Mac. If you save to a cloud folder or a network share, your provider or server handles the transfer.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>How do I clear my recent files and servers?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p><a href="guide/#sidebar">Recents</a> stores up to 50 file and folder paths on your Mac. Choose Recents → Clear History to remove the list without deleting any files. You can clear recent server addresses separately in <a href="guide/#servers">Connect to Server</a>.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Does Filetile need Full Disk Access or Local Network access?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Neither is required to browse ordinary local folders. Grant access to Desktop or Downloads as needed. Some protected locations, such as Trash, may require <a href="guide/#permissions">Full Disk Access</a>. Filetile uses the local network to discover nearby file servers.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>How can I protect private files?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Use an <a href="guide/#privacy">AES-256 encrypted vault</a> for files you work on regularly. Lock it when you’re done, since other apps can read its contents while it’s unlocked. To share files, choose Create Encrypted Copy… to make a password-protected 7z archive. This doesn’t encrypt the original. Filetile can’t recover a lost password.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>Can I recover a file I deleted by mistake?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>If you moved it to <a href="guide/#trash">Trash</a>, select it there and choose Move Out… to pick a destination. For files on an external drive, reconnect the drive first. Filetile can’t undo Empty Trash or Delete Immediately.</p>
       </details>
-      <details>
+      <details name="faq">
         <summary>How do I get updates?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
         <p>Choose Filetile → Check for Updates… or manage automatic updates in Settings → Updates. Filetile checks GitHub without sending file contents or a system profile. The updater verifies the signature of each download before installing it when you quit.</p>
       </details>
