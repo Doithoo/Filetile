@@ -1,0 +1,9 @@
+:root { color-scheme: dark; --page: #101115; --soft: #1b1c21; --ink: #f5f5f7; --sub: #bcc2ce; --blue: #68b3ff; --line: #ffffff29; --glass: #15161beb; --sky: url(images/night.webp) }
+h1 span { --title-color: linear-gradient(120deg,#7ddaff,#5994ff); --glint: #c5f8ffb0 }
+.daybreak::before { background-image: url(images/midnight.webp) }
+.daybreak::after { background-image: url(images/midnight-fold.webp) }
+.spec { color: #e0e8fa }
+.look { background: linear-gradient(120deg,#14326a,#5c7dc4); color: white }
+.look p,.rename p { color: #e7ecff }
+.rename { background: linear-gradient(120deg,#191b29,#323057); color: white }
+.text-link { color: var(--blue) }

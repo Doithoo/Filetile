@@ -36,7 +36,7 @@ def guide(zh, assets):
             if not (DOCS / "images" / filename).is_file():
                 raise ValueError(f"Missing guide image {filename} in {source}")
         width, height = (677, 288) if mode == "stack.webp" else (1680, 945)
-        return (f'<picture><source media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
+        return (f'<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
                 f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>')
 
     chapters = {}
@@ -158,6 +158,8 @@ def render(zh, slug, entries):
 <meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png">
 <link rel="icon" href="{assets}images/filetile.png">
 <link rel="stylesheet" href="{assets}site.css">
+<link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="{assets}appearance.js"></script>
 <link rel="stylesheet" href="{assets}reading.css">
 <script src="{assets}navigation.js" defer></script>
 <script src="{assets}reading.js" defer></script>

@@ -23,7 +23,6 @@
   const frames = camera.querySelector('.frames');
   const clip = camera.querySelector('.clip');
   const status = tour.querySelector('.tour-status');
-  const theme = matchMedia('(prefers-color-scheme: dark)');
   const zh = document.documentElement.lang.startsWith('zh');
   const timelines = demoTimelines(zh);
   const title = tour.querySelector('h2');
@@ -213,7 +212,8 @@
     const request = generation;
     const next = new Image();
     next.alt = '';
-    const file = (zh ? 'zh-Hans' : 'en') + (theme.matches ? '-dark-' : '-') + topic + '.webp';
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const file = (zh ? 'zh-Hans' : 'en') + (dark ? '-dark-' : '-') + topic + '.webp';
     next.src = new URL('demos/' + file, sprite.src);
     try {
       await next.decode();
@@ -317,7 +317,7 @@
   }, { threshold: .5 }).observe(film);
   document.addEventListener('visibilitychange', () => setPlayback(playing));
   reduced.addEventListener('change', () => { if (reduced.matches) setPlayback(false); });
-  theme.addEventListener('change', () => {
+  document.addEventListener('themechange', () => {
     if (topic !== 'drop-stack') choose(topics.find(link => link.dataset.demo === topic), false);
   });
   sprite.addEventListener('load', loadStack);

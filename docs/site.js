@@ -65,7 +65,6 @@ for (const element of document.querySelectorAll('.daybreak, .button.primary')) {
 const screenLink = document.querySelector('.screen');
 const shot = screenLink.querySelector('img');
 const nightShot = screenLink.querySelector('source');
-const dark = matchMedia('(prefers-color-scheme: dark)');
 const darkURL = url => url.replace(/-(two|three|four)\.webp$/, '-dark-$1.webp');
 const choices = document.querySelector('.switch');
 const reel = document.querySelector('.workspace-reel');
@@ -78,7 +77,7 @@ async function showLayout(button) {
   if (button.getAttribute('aria-pressed') === 'true') return;
   const next = new Image();
   const url = button.dataset.image;
-  next.src = dark.matches ? darkURL(url) : url;
+  next.src = document.documentElement.dataset.theme === 'dark' ? darkURL(url) : url;
   try {
     await next.decode();
   } catch {

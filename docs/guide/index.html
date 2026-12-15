@@ -18,6 +18,8 @@
 <meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-en.png">
 <link rel="icon" href="../images/filetile.png">
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="../appearance.js"></script>
 <link rel="stylesheet" href="../reading.css">
 <script src="../navigation.js" defer></script>
 <script src="../reading.js" defer></script>
@@ -92,7 +94,7 @@
 <section id="start" tabindex="-1">
 <h2><a href="#start">Organize your first folder</a></h2>
 <p>Pick a few photos in Downloads and copy them into an album. With both folders open side by side, you can check the copies against the originals as you go.</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../images/en-dark-two.webp"><img src="../images/en-two.webp" width="1680" height="945" alt="Drop Stack holds Brief.pdf and Alpine.jpg beside the Projects and Landscapes panes" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-two.webp"><img src="../images/en-two.webp" width="1680" height="945" alt="Drop Stack holds Brief.pdf and Alpine.jpg beside the Projects and Landscapes panes" loading="lazy"></picture>
 <ol type="1">
 <li><strong>Find the originals.</strong> Click the left pane, then Downloads in the sidebar. Select a photo and press <kbd>Space</kbd> to preview it. Press again to close.</li>
 <li><strong>Make room for the album.</strong> Click the right pane and open Pictures. Right-click empty space, create a folder called Trip Picks and double-click it. If you only have one pane, right-click empty space first and choose <strong>Split Vertically (Left / Right)</strong>.</li>
@@ -116,7 +118,7 @@
 <section id="panes" tabindex="-1">
 <h2><a href="#panes">Panes, tabs and windows</a></h2>
 <p><strong>Use panes to see folders together.</strong> Right-click empty space and choose <strong>Split Vertically (Left / Right)</strong> or <strong>Split Horizontally (Top / Bottom)</strong>. You can also split the active pane from the View menu. Each window holds up to 16 panes.</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../images/en-dark-three.webp"><img src="../images/en-three.webp" width="1680" height="945" alt="One wide pane alongside two stacked panes" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-three.webp"><img src="../images/en-three.webp" width="1680" height="945" alt="One wide pane alongside two stacked panes" loading="lazy"></picture>
 <ul>
 <li><strong>Resize:</strong> Drag a divider, or double-click it to give both sides equal space.</li>
 <li><strong>Rearrange:</strong> Drag the grip at the start of a tab bar. Drop in another pane’s center to swap, or at an edge to move there. Look for the highlighted area before releasing. Press <kbd>Esc</kbd> to cancel.</li>
@@ -172,7 +174,7 @@
 <section id="drop-stack" tabindex="-1">
 <h2><a href="#drop-stack">Drop Stack</a></h2>
 <p>Think of Drop Stack as a temporary list for this window. It holds references to files and folders from different places. Adding something to the list leaves it where it is.</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../images/en-dark-stack.webp"><img src="../images/en-stack.webp" width="677" height="288" alt="Drop Stack in the top left with Brief.pdf and Alpine.jpg, a count of two and the Clear button" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-stack.webp"><img src="../images/en-stack.webp" width="677" height="288" alt="Drop Stack in the top left with Brief.pdf and Alpine.jpg, a count of two and the Clear button" loading="lazy"></picture>
 <h3 id="collect-a-brief-and-a-cover-photo">Collect a brief and a cover photo</h3>
 <ol type="1">
 <li>Drag <code>Brief.pdf</code> from the project folder onto <strong>Drop Stack</strong> above Favorites. Then open your photos and drag <code>Alpine.jpg</code> there. The count is now 2. Adding the same path again won’t create a second entry.</li>
@@ -473,6 +475,11 @@
     <div class="credit">
       <span>Filetile by <a href="https://github.com/Doithoo">Doithoo</a> · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
       <a href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <div class="appearance" role="radiogroup" aria-label="Appearance" hidden>
+        <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+        <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="appearance" value="auto"><span>Auto</span></label>
+      </div>
     </div>
   </footer>
 </body>

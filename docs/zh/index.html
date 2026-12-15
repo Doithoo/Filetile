@@ -11,6 +11,8 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" href="../images/filetile.png">
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="../appearance.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Filetile">
 <meta property="og:title" content="Filetile 文件格｜免费开源的 Mac 多窗格文件管理器">
@@ -92,7 +94,7 @@
               <div class="showcase">
                 <a class="screen" href="../images/zh-Hans-two.webp" aria-label="放大工作区预览">
                   <picture>
-                    <source media="(prefers-color-scheme: dark)" srcset="../images/zh-Hans-dark-two.webp">
+                    <source data-dark media="(prefers-color-scheme: dark)" srcset="../images/zh-Hans-dark-two.webp">
                     <img src="../images/zh-Hans-two.webp" width="1680" height="945" fetchpriority="high" alt="Filetile 左上角的暂存区里有 Brief.pdf 和 Alpine.jpg，中间并排显示项目与照片，右侧信息面板预览 Alpine.jpg">
                   </picture>
                   <span><svg class="i-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></span>
@@ -170,7 +172,7 @@
             <div class="camera">
               <div class="frames">
                 <picture>
-                  <source media="(prefers-color-scheme: dark)" srcset="../images/zh-Hans-dark-demo.webp">
+                  <source data-dark media="(prefers-color-scheme: dark)" srcset="../images/zh-Hans-dark-demo.webp">
                   <img width="1640" height="1280" src="../images/zh-Hans-demo.webp" loading="lazy" alt="">
                 </picture>
               </div>
@@ -730,6 +732,11 @@
     <div class="credit">
       <span>Filetile 由 <a href="https://github.com/Doithoo">Doithoo</a> 维护 · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
       <a href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <div class="appearance" role="radiogroup" aria-label="网站外观" hidden>
+        <label><input type="radio" name="appearance" value="light"><span>浅色</span></label>
+        <label><input type="radio" name="appearance" value="dark"><span>深色</span></label>
+        <label><input type="radio" name="appearance" value="auto"><span>自动</span></label>
+      </div>
     </div>
   </footer>
   <dialog aria-labelledby="preview-title">

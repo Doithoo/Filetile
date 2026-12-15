@@ -11,6 +11,8 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" href="images/filetile.png">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="appearance.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Filetile">
 <meta property="og:title" content="Filetile — Open-source multi-pane file manager for macOS">
@@ -92,7 +94,7 @@
               <div class="showcase">
                 <a class="screen" href="images/en-two.webp" aria-label="Enlarge workspace preview">
                   <picture>
-                    <source media="(prefers-color-scheme: dark)" srcset="images/en-dark-two.webp">
+                    <source data-dark media="(prefers-color-scheme: dark)" srcset="images/en-dark-two.webp">
                     <img src="images/en-two.webp" width="1680" height="945" fetchpriority="high" alt="Filetile with Brief.pdf and Alpine.jpg in Drop Stack, projects and photos side by side, and a preview of Alpine.jpg in the Info Panel">
                   </picture>
                   <span><svg class="i-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></span>
@@ -170,7 +172,7 @@
             <div class="camera">
               <div class="frames">
                 <picture>
-                  <source media="(prefers-color-scheme: dark)" srcset="images/en-dark-demo.webp">
+                  <source data-dark media="(prefers-color-scheme: dark)" srcset="images/en-dark-demo.webp">
                   <img width="1640" height="1280" src="images/en-demo.webp" loading="lazy" alt="">
                 </picture>
               </div>
@@ -730,6 +732,11 @@
     <div class="credit">
       <span>Filetile by <a href="https://github.com/Doithoo">Doithoo</a> · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
       <a href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <div class="appearance" role="radiogroup" aria-label="Appearance" hidden>
+        <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
+        <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="appearance" value="auto"><span>Auto</span></label>
+      </div>
     </div>
   </footer>
   <dialog aria-labelledby="preview-title">

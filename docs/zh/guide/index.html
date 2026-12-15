@@ -18,6 +18,8 @@
 <meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-zh-Hans.png">
 <link rel="icon" href="../../images/filetile.png">
 <link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="../../appearance.js"></script>
 <link rel="stylesheet" href="../../reading.css">
 <script src="../../navigation.js" defer></script>
 <script src="../../reading.js" defer></script>
@@ -92,7 +94,7 @@
 <section id="start" tabindex="-1">
 <h2><a href="#start">第一次整理文件</a></h2>
 <p>先试试把下载的照片挑出来，拷贝到一个新文件夹。两个位置并排打开，原图和副本就能随时对照。</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-two.webp"><img src="../../images/zh-Hans-two.webp" width="1680" height="945" alt="项目与照片并排打开，左上角的暂存区已收集 Brief.pdf 和 Alpine.jpg" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-two.webp"><img src="../../images/zh-Hans-two.webp" width="1680" height="945" alt="项目与照片并排打开，左上角的暂存区已收集 Brief.pdf 和 Alpine.jpg" loading="lazy"></picture>
 <ol type="1">
 <li><strong>打开来源。</strong> 点左边的窗格，在侧栏选择「下载」。选中一张照片，按 <kbd>空格</kbd> 预览，再按一次关闭。</li>
 <li><strong>准备目的地。</strong> 点击右边的窗格，打开「图片」。右键点击空白处，新建一个名为「旅行精选」的文件夹，双击进入。只有一个窗格时，先右键点击空白处，选择「垂直分割（左右）」。</li>
@@ -116,7 +118,7 @@
 <section id="panes" tabindex="-1">
 <h2><a href="#panes">窗格、标签页与窗口</a></h2>
 <p><strong>需要同时看见两个位置时，用窗格。</strong> 在文件区空白处点右键，选择「垂直分割（左右）」或「水平分割（上下）」。也可以从「显示」菜单分割当前窗格。每个窗口最多容纳 16 个窗格。</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-three.webp"><img src="../../images/zh-Hans-three.webp" width="1680" height="945" alt="一个大窗格和两个上下排列的小窗格" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-three.webp"><img src="../../images/zh-Hans-three.webp" width="1680" height="945" alt="一个大窗格和两个上下排列的小窗格" loading="lazy"></picture>
 <ul>
 <li><strong>调整大小：</strong> 拖动分隔线，双击可让两侧等分。</li>
 <li><strong>移动窗格：</strong> 拖动标签栏最左侧的手柄。放到另一窗格中央可交换位置，放到边缘可移到对应一侧。看准高亮区域再松手；按 <kbd>Esc</kbd> 取消。</li>
@@ -172,7 +174,7 @@
 <section id="drop-stack" tabindex="-1">
 <h2><a href="#drop-stack">暂存区（Drop Stack）</a></h2>
 <p>暂存区是当前窗口里的一张临时清单。可以把散落各处的文件和文件夹先收集在这里。拖入时只记下位置，原件留在原处。</p>
-<picture><source media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-stack.webp"><img src="../../images/zh-Hans-stack.webp" width="677" height="288" alt="左上角的暂存区已收集 Brief.pdf 和 Alpine.jpg，右侧显示数量 2，下方有清除按钮" loading="lazy"></picture>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-stack.webp"><img src="../../images/zh-Hans-stack.webp" width="677" height="288" alt="左上角的暂存区已收集 Brief.pdf 和 Alpine.jpg，右侧显示数量 2，下方有清除按钮" loading="lazy"></picture>
 <h3 id="把项目说明和封面照片一起交付">把项目说明和封面照片一起交付</h3>
 <ol type="1">
 <li>将项目文件夹里的 <code>Brief.pdf</code> 拖到左侧栏顶部的「暂存区」。再打开照片目录，把 <code>Alpine.jpg</code> 也拖进去。此时右侧数字变成 2。同一路径重复拖入只会列一次。</li>
@@ -473,6 +475,11 @@
     <div class="credit">
       <span>Filetile 由 <a href="https://github.com/Doithoo">Doithoo</a> 维护 · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
       <a href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <div class="appearance" role="radiogroup" aria-label="网站外观" hidden>
+        <label><input type="radio" name="appearance" value="light"><span>浅色</span></label>
+        <label><input type="radio" name="appearance" value="dark"><span>深色</span></label>
+        <label><input type="radio" name="appearance" value="auto"><span>自动</span></label>
+      </div>
     </div>
   </footer>
 </body>
