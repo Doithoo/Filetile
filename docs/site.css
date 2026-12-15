@@ -92,11 +92,12 @@ h1 span {
   --glint: #0090eddb;
   color: #0973e6; background-image: var(--title-color); background-clip: text; -webkit-text-fill-color: transparent;
 }
-.intro { font-size: clamp(1.1rem, 1.5vw, 1.25rem); font-weight: 400; line-height: 1.35; color: var(--sub); letter-spacing: -.02em; text-wrap: balance }
-.actions { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 0 }
+.intro, .button { -webkit-font-smoothing: antialiased }
+.intro { font-size: clamp(1.1rem, 1.5vw, 1.1875rem); line-height: 1.55; color: var(--sub); text-wrap: balance }
+.actions { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0 }
 .actions .button { width: 100%; justify-content: center }
 .source .external { width: 15px; margin-left: 2px }
-.button { white-space: nowrap; width: fit-content; gap: 9px; border-radius: 50px; font-size: 16px; padding: 0 21px; height: 46px; letter-spacing: -.012em; font-weight: 500 }
+.button { white-space: nowrap; width: fit-content; gap: 9px; border-radius: 50px; font-size: 16px; padding: 0 21px; height: 46px; line-height: 1.25; font-weight: 500 }
 .button.primary { box-shadow: 0 6px 14px #0062ce26, inset 0 1px #ffffff38 }
 h1:lang(en) span { margin-left: .055em }
 .i-apple { width: 21px; height: 21px; margin-top: -3px }
@@ -344,9 +345,8 @@ body:has(dialog[open]) { overflow: hidden }
   .daybreak { top: 240px; height: clamp(470px, 94vw, 600px) }
   h1, h1:lang(zh-CN) { font-size: clamp(40px,9.6vw,54px); margin: 23px auto 16px }
   h1 span { display: block }
-  .intro,.intro:lang(zh-CN) { font-size: 17px; line-height: 1.43; margin-inline: auto; max-width: 390px }
-  .intro br { display: none }
-  .intro { text-wrap: pretty }
+  .intro,.intro:lang(zh-CN) { font-size: 17px; line-height: 1.5; margin-inline: auto; max-width: 390px }
+  .intro:lang(en) br { display: none }
   .actions { gap: 9px; margin-top: 24px }
   .button { font-size: 15px; height: 46px; padding: 0 16px; gap: 6px }
   .button svg { width: 18px }
@@ -395,6 +395,7 @@ body:has(dialog[open]) { overflow: hidden }
   .language svg { display: none }
   #links { font-size: 12px }
   .utilities { gap: 8px }
+  .intro:lang(zh-CN) { font-size: 16px }
   .button { font-size: 14px; padding: 0 11px }
   .actions { gap: 8px; min-width: min(100%, 272px) }
   .actions .button { padding-inline: 7px; gap: 4px }
@@ -403,8 +404,8 @@ body:has(dialog[open]) { overflow: hidden }
   .rename li { font-size: 12px }
   .pattern select { min-width: 112px }
 }
-@media (max-width: 350px) {
-  .actions .platform { display: none }
+@media (max-width: 360px) {
+  .intro br, .actions .platform { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
