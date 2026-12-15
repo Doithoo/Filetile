@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found — Filetile</title>
+<base href="/Filetile/">
+<link rel="icon" href="images/filetile.png">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<script src="appearance.js"></script>
+<script>
+  if (location.pathname.startsWith('/Filetile/zh/') || navigator.language.startsWith('zh')) {
+    document.documentElement.lang = 'zh-CN';
+    document.title = '找不到页面 — Filetile';
+  }
+</script>
+<style>
+  html[lang=en] [lang=zh-CN], html[lang=zh-CN] [lang=en] { display: none }
+  main { min-height: 100svh; display: grid; place-content: center; text-align: center; padding: 24px; isolation: isolate; position: relative }
+  .daybreak { height: 100%; opacity: .42 }
+  h1, h1:lang(zh-CN) { font-size: clamp(32px, 5vw, 54px); margin: 22px 0 12px; word-spacing: normal }
+  p { color: var(--sub); text-wrap: balance }
+  .button { margin: 30px auto 16px }
+  .guide { color: var(--blue); font-size: 15px }
+</style>
+</head>
+<body>
+<main>
+  <div class="daybreak" aria-hidden="true"></div>
+  <img class="icon" src="images/icon.webp" alt="" width="80" height="80">
+  <div lang="en">
+    <h1>Page not found.</h1>
+    <p>404 · This Filetile page may have moved.</p>
+    <a class="button primary" href="./">Back to Filetile</a>
+    <a class="guide" href="guide/">Browse the user guide ›</a>
+  </div>
+  <div lang="zh-CN">
+    <h1>找不到这个页面。</h1>
+    <p>404 · 你要找的页面可能已经移到了别处。</p>
+    <a class="button primary" href="zh/">返回 Filetile 主页</a>
+    <a class="guide" href="zh/guide/">查看使用指南 ›</a>
+  </div>
+</main>
+</body>
+</html>

@@ -53,14 +53,18 @@ patch offsets in `docs/story.css`. Preview the demo at phone width too.
 
 After publishing, prepend a row to `scripts/site-releases.csv` with the version
 without the v prefix, the UTC publication date, a guide anchor, and concise
-Chinese and English summaries. Quote fields containing commas. This index
+Chinese and English summaries. Put the main changes in two or three short
+sentences for the homepage. Quote fields containing commas. This index
 contains public releases only; the app still uses `docs/releases/<version>.md`.
 
 Run `python3 scripts/build_reading_pages.py` with Pandoc 3 installed after
 editing these sources or either home page's navigation or footer. Preview
-with `python3 -m http.server --directory docs`. Commit the four generated
-pages with their sources. GitHub Pages serves them directly, without a
-runtime API call or a separate publishing service.
+with `python3 -m http.server --directory docs`. On a new version the generator
+uses `gh api` to verify the tag, publication date and DMG against GitHub's latest
+release, caching its byte count and SHA-256 in `scripts/site-download.json`.
+Commit that file, both homepages and the four generated pages together.
+All download buttons are pinned to the displayed release so the hash matches.
+GitHub Pages serves them directly, without a runtime API call or a separate publishing service.
 
 ## Signing and settings
 

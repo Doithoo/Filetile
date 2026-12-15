@@ -135,6 +135,18 @@ for (const button of choices.children) {
 
 const dialog = document.querySelector('dialog');
 const photo = dialog.querySelector('img');
+const pan = dialog.querySelector('.pan');
+const zoom = dialog.querySelector('.zoom');
+function setZoom(active) {
+  zoom.setAttribute('aria-pressed', String(active));
+  const zh = document.documentElement.lang.startsWith('zh');
+  zoom.textContent = active ? (zh ? '适合窗口' : 'Fit to window') : (zh ? '放大' : 'Zoom in');
+  pan.classList.toggle('magnified', active);
+  pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+  pan.scrollTop = (pan.scrollHeight - pan.clientHeight) / 2;
+}
+zoom.onclick = () => setZoom(!pan.classList.contains('magnified'));
+photo.onclick = () => { if (!zoom.hidden) zoom.click(); };
 const note = dialog.querySelector('.note');
 function preview(title, url, large = false) {
   dialog.querySelector('#preview-title').textContent = title;
@@ -146,7 +158,8 @@ function preview(title, url, large = false) {
     photo.alt = title;
   }
   dialog.showModal();
-  dialog.scrollLeft = 0;
+  zoom.hidden = !large;
+  setZoom(false);
 }
 screenLink.onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -158,7 +171,7 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
 dialog.addEventListener('keydown', event => {
-  if (event.code === 'Space') {
+  if (event.code === 'Space' && event.target !== zoom) {
     event.preventDefault();
     if (!event.repeat) dialog.close();
   }
@@ -200,6 +213,17 @@ for (const filter of filters.children) {
   };
 }
 
+const catalog = document.querySelector('.catalog');
+const allTools = document.querySelector('.all-tools');
+const moreLabel = allTools.textContent;
+allTools.hidden = false;
+allTools.onclick = () => {
+  const expanded = catalog.classList.toggle('expanded');
+  allTools.textContent = expanded ? allTools.dataset.less : moreLabel;
+  allTools.setAttribute('aria-expanded', String(expanded));
+  if (!expanded) filters.scrollIntoView({ block: 'start' });
+};
+
 // The full, accessible feature list lives in the catalog below the tour.
 const ribbon = document.querySelector('.ribbon');
 const toggle = ribbon.querySelector('button');
@@ -226,7 +250,160 @@ motionObserver.observe(ribbon);
 
 // Closing a long answer above the new one can pull its question behind the nav.
 for (const item of document.querySelectorAll('.faq details')) {
-  item.addEventListener('toggle', () => {
-    if (item.open) item.querySelector('summary').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  const summary = item.querySelector('summary');
+  function keepQuestionVisible() {
+    if (item.open) summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }
+  summary.addEventListener('click', () => {
+    if (item.open) return;
+    requestAnimationFrame(keepQuestionVisible);
+    item.addEventListener('transitionend', keepQuestionVisible, { once: true });
   });
 }
+
+// Use matching sections and relative offsets: translations have different heights.
+const homeSections = [...document.querySelectorAll('#features, main > section, #footer')];
+const homeLanguage = document.querySelector('.language');
+const homeKey = 'filetile.return';
+const activeDemo = () => document.querySelector('[data-demo][aria-current]')?.hash;
+function readingSection() {
+  return homeSections.findLast(el => el.getBoundingClientRect().top <= 110);
+}
+function sectionHash(section) {
+  return section?.id === 'tour' ? activeDemo() : section ? '#' + section.id : '';
+}
+
+let lastSection;
+function syncLocation() {
+  const section = readingSection();
+  const hash = sectionHash(section) || '';
+  if (homeLanguage.hash !== hash) homeLanguage.hash = hash;
+  if (lastSection === section) return;
+  lastSection = section;
+  const id = section?.id === 'try' ? 'tour' : section?.id;
+  document.dispatchEvent(new CustomEvent('sectionchange', { detail: id }));
+}
+window.addEventListener('scroll', syncLocation, { passive: true });
+window.addEventListener('pageshow', syncLocation);
+new ResizeObserver(syncLocation).observe(document.querySelector('main'));
+
+document.addEventListener('click', event => {
+  const link = event.target.closest('a');
+  if (!link || link.origin !== location.origin || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const translate = link === homeLanguage;
+  if (!translate && !/\/(guide|changelog)\/$/.test(link.pathname)) return;
+  const section = readingSection();
+  if (translate) link.hash = sectionHash(section);
+  const state = {
+    at: Date.now(), section: section?.id,
+    offset: section ? (80 - section.getBoundingClientRect().top) / section.offsetHeight : 0,
+    demo: activeDemo(),
+    speed: document.querySelector('.demo-options select').value,
+    elapsed: document.querySelector('.transport input').valueAsNumber,
+    paused: document.querySelector('[data-play]').dataset.action !== 'pause',
+    filter: filters.querySelector('[aria-pressed=true]').dataset.filter,
+    faq: [...document.querySelectorAll('.faq details')].findIndex(el => el.open),
+    layout: reel.style.getPropertyValue('--travel') ? [...choices.children].indexOf(requestedLayout) : -1,
+    expanded: document.querySelector('.catalog').classList.contains('expanded')
+  };
+  history.replaceState({ ...history.state, home: state }, '');
+  try { sessionStorage.setItem(homeKey, JSON.stringify(state)); } catch { /* Fragment links still work. */ }
+});
+
+function restoreHome() {
+  let state = history.state?.home;
+  try {
+    const from = document.referrer && new URL(document.referrer);
+    if (!state && from?.origin === location.origin &&
+        (from.pathname === homeLanguage.pathname || (/\/(guide|changelog)\/$/.test(from.pathname) && !location.hash))) {
+      state = JSON.parse(sessionStorage.getItem(homeKey));
+    }
+    sessionStorage.removeItem(homeKey);
+  } catch { /* Private browsing */ }
+  if (!state || Date.now() - state.at > 30 * 60 * 1000) return;
+  const section = homeSections.find(el => el.id === state.section);
+  if (state.layout >= 0) choices.children[state.layout]?.click();
+  [...filters.children].find(el => el.dataset.filter === state.filter)?.click();
+  const question = document.querySelectorAll('.faq details')[state.faq];
+  if (question) question.open = true;
+  if (state.expanded) document.querySelector('.all-tools')?.click();
+  window.addEventListener('pageshow', () => {
+    if (section && !history.state?.home) {
+      scrollBy({ top: section.getBoundingClientRect().top - 80 + state.offset * section.offsetHeight, behavior: 'instant' });
+    }
+  }, { once: true });
+  return state;
+}
+const homeState = restoreHome();
+
+// The six examples use only bundled samples. No file picker or file reads.
+function setupSamples() {
+  const zh = document.documentElement.lang.startsWith('zh');
+  const search = document.querySelector('.sample-search');
+  const [type, period] = search.querySelectorAll('select');
+  const files = [['Brief.pdf', 1], ['Invoice.pdf', 5], ['Notes.pdf', 16],
+    ['Alpine.jpg', 2], ['Cover.jpg', 9], ['Lake.jpg', 20]];
+  search.hidden = false;
+  document.querySelector('.smart > .criteria').hidden = true;
+  function matchFiles() {
+    const hits = files.filter(([name, age]) => name.endsWith(type.value.toLowerCase()) && age <= Number(period.value));
+    document.querySelector('.query').lastChild.data = zh ? hits.length + ' 个匹配项' : hits.length + (hits.length === 1 ? ' match' : ' matches');
+    search.querySelector('ul').replaceChildren(...hits.map(([name, age]) => {
+      const li = document.createElement('li');
+      const date = document.createElement('span');
+      date.textContent = zh ? age + ' 天前' : age + (age === 1 ? ' day ago' : ' days ago');
+      li.append(name, date);
+      return li;
+    }));
+  }
+  search.onchange = matchFiles;
+  matchFiles();
+
+  const transfer = document.querySelector('.transfer');
+  const move = document.querySelector('.move-demo');
+  const status = move.querySelector('output');
+  const initial = status.textContent;
+  move.hidden = false;
+  transfer.append(document.createElement('i'));
+  for (const button of move.querySelectorAll('button')) {
+    button.onclick = () => {
+      const action = button.dataset.action;
+      transfer.dataset.result = action;
+      status.textContent = action === 'copy' ? (zh ? '两个文件夹里都有 Alpine.jpg。' : 'Both folders now contain Alpine.jpg.')
+        : action === 'move' ? (zh ? 'Alpine.jpg 只在右边的文件夹里。' : 'Alpine.jpg is now only in the right folder.') : initial;
+      move.querySelector('[data-action=undo]').disabled = action === 'undo';
+    };
+  }
+
+  const zip = document.querySelector('.zip-demo');
+  const archive = document.querySelector('.archive-art');
+  const add = zip.querySelector('[data-add]');
+  const undo = zip.querySelector('[data-undo]');
+  const label = add.textContent;
+  zip.hidden = false;
+  let included = false;
+  function update(value, reset = false) {
+    included = value;
+    add.draggable = !included;
+    undo.disabled = reset;
+    add.textContent = included ? (zh ? '移除 Alpine.jpg' : 'Remove Alpine.jpg') : label;
+    archive.classList.toggle('included', included);
+    zip.querySelector('output').textContent = included ? 'Atlas.zip · Brief.pdf + Alpine.jpg' : 'Atlas.zip · Brief.pdf';
+  }
+  add.onclick = () => update(!included);
+  undo.onclick = () => update(!included, true);
+  // Accept only our sample button, never files dragged from the computer.
+  add.ondragstart = event => event.dataTransfer.setData('application/x-filetile-sample', 'Alpine.jpg');
+  archive.ondragover = event => {
+    if (!event.dataTransfer.types.includes('application/x-filetile-sample')) return;
+    event.preventDefault();
+    archive.classList.add('over');
+  };
+  archive.ondragleave = add.ondragend = () => archive.classList.remove('over');
+  archive.ondrop = event => {
+    event.preventDefault();
+    archive.classList.remove('over');
+    if (event.dataTransfer.getData('application/x-filetile-sample') === 'Alpine.jpg') update(true);
+  };
+}
+setupSamples();

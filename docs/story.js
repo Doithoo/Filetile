@@ -24,6 +24,44 @@
   const clip = camera.querySelector('.clip');
   const status = tour.querySelector('.tour-status');
   const zh = document.documentElement.lang.startsWith('zh');
+  const cinema = tour.querySelector('.cinema');
+  const options = cinema.querySelector('.demo-options');
+  const speed = options.querySelector('select');
+  const expand = options.querySelector('.expand-demo');
+  const expandLabel = expand.getAttribute('aria-label');
+  const nextDemo = cinema.querySelector('.next-demo');
+  const viewer = document.createElement('dialog');
+  viewer.className = 'player';
+  viewer.setAttribute('aria-labelledby', 'demo-title');
+  options.hidden = false;
+  expand.onclick = () => {
+    if (viewer.open) return viewer.close();
+    // Move the live player, so seeking and playback survive entering/exiting.
+    cinema.parentElement.style.setProperty('--reserved', cinema.offsetHeight + 'px');
+    cinema.before(viewer);
+    viewer.append(cinema);
+    viewer.showModal();
+    expand.setAttribute('aria-label', expand.dataset.close);
+    expand.focus({ preventScroll: true });
+  };
+  viewer.onclose = () => {
+    viewer.replaceWith(cinema);
+    cinema.parentElement.style.removeProperty('--reserved');
+    expand.setAttribute('aria-label', expandLabel);
+    expand.focus({ preventScroll: true });
+  };
+  options.querySelector('.share-demo').onclick = event => {
+    copySiteLink(event.currentTarget, new URL('#demo-' + topic, location.href).href);
+  };
+  let outgoing;
+  function fadeFrame() {
+    const previous = outgoing;
+    outgoing = null;
+    if (!previous) return;
+    if (reduced.matches) return previous.remove();
+    const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 230);
+    fade.onfinish = fade.oncancel = () => previous.remove();
+  }
   const timelines = demoTimelines(zh);
   const title = tour.querySelector('h2');
   const intro = tour.querySelector('header p');
@@ -122,7 +160,7 @@
     const px = x + (nx - x) * ease;
     const py = y + (ny - y) * ease;
     const bounds = sheets[topic]?.[index];
-    let zoom = Math.min(1.05, width / 520 + .32);
+    let zoom = Math.max(width / 1160, Math.min(viewer.open ? 1.3 : 1.05, width / 520 + .32));
     if (topic === 'panes') zoom = Math.min(width / 1160, height / 680);
     if (bounds) zoom = Math.max(.84, Math.min(1.2, width / bounds[0], height / bounds[1]));
     position(px, py, 680, zoom, bounds);
@@ -147,7 +185,7 @@
   }
 
   function tick(now) {
-    if (last != null) time = Math.min(duration, time + (now - last) / 1000);
+    if (last != null) time = Math.min(duration, time + (now - last) * Number(speed.value) / 1000);
     last = now;
     draw(time);
     if (time === duration) setPlayback(false);
@@ -159,6 +197,7 @@
     cancelAnimationFrame(frame);
     last = null;
     const action = time === duration ? 'replay' : playing ? 'pause' : 'play';
+    nextDemo.hidden = action !== 'replay';
     playback.dataset.action = action;
     playback.setAttribute('aria-label', playback.dataset[action]);
     if (ready && visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
@@ -199,9 +238,12 @@
     film.hidden = false;
     setReady(true);
     resizeFilm();
+    fadeFrame();
   }
 
   function failed() {
+    outgoing?.remove();
+    outgoing = null;
     status.hidden = false;
     film.hidden = true;
     playing = false;
@@ -234,6 +276,11 @@
   }
 
   function choose(link, reset = true) {
+    if (ready && visible && !reduced.matches) {
+      outgoing = film.cloneNode(true);
+      outgoing.classList.add('outgoing');
+      film.after(outgoing);
+    }
     generation++;
     topic = link.dataset.demo;
     lists.forEach((list, i) => {
@@ -245,6 +292,8 @@
       else item.removeAttribute('aria-current');
     });
     const next = topics[(topics.indexOf(link) + 1) % topics.length];
+    options.querySelector('.counter').textContent = String(topics.indexOf(link) + 1).padStart(2, '0') + ' / ' + topics.length;
+    nextDemo.textContent = (zh ? '下一段：' : 'Up next: ') + next.textContent + ' ›';
     advance.title = advance.getAttribute('aria-label') + ': ' + next.textContent;
     if (reset) {
       time = 0;
@@ -268,6 +317,7 @@
   function select(link) {
     history.replaceState(null, '', link.hash);
     choose(link);
+    syncLocation();
   }
 
   function fromLocation() {
@@ -286,12 +336,17 @@
       select(link);
     };
   });
+  nextDemo.onclick = () => { advance.focus({ preventScroll: true }); advance.click(); };
   advance.onclick = () => {
     const i = topics.findIndex(link => link.dataset.demo === topic);
     select(topics[(i + 1) % topics.length]);
   };
   playback.onclick = () => {
-    if (time === duration) time = 0;
+    if (time === duration) {
+      time = 0;
+      draw(time);
+    }
+    if (!playing && !visible && !viewer.open) film.scrollIntoView({ block: 'center' });
     setPlayback(!playing);
   };
   scrubber.oninput = () => {
@@ -331,5 +386,11 @@
     });
   });
   window.addEventListener('hashchange', fromLocation);
-  choose(topics.find(link => link.hash === location.hash) ?? topics[0]);
+  choose(topics.find(link => link.hash === (homeState?.demo || location.hash)) ?? topics[0]);
+  if (homeState?.demo) {
+    if (['.75', '1', '1.5'].includes(homeState.speed)) speed.value = homeState.speed;
+    if (homeState.elapsed >= 0 && homeState.elapsed <= duration) time = homeState.elapsed;
+    draw(time);
+    setPlayback(!homeState.paused && !reduced.matches && time < duration);
+  }
 })();

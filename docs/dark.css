@@ -7,3 +7,6 @@ h1 span { --title-color: linear-gradient(120deg,#7ddaff,#5994ff); --glint: #c5f8
 .look p,.rename p { color: #e7ecff }
 .rename { background: linear-gradient(120deg,#191b29,#323057); color: white }
 .text-link { color: var(--blue) }
+:root { --shadow: 0 28px 58px -18px #0009, 0 6px 18px #0004, 0 0 0 1px #b6d7ff29 }
+.appearance::before { background-color: #323743 }
+.demo-options, .transport { color: #f4f7ff }

@@ -16,6 +16,11 @@
 <meta property="og:title" content="What’s new — Filetile for Mac">
 <meta property="og:description" content="Explore Filetile for Mac release notes, improvements and fixes by version.">
 <meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Filetile for Mac: two folders in one window">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../images/filetile.png">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
@@ -37,7 +42,7 @@
       <a href="../#compare">Compare</a></div>
       <div class="utilities">
         <a class="language" lang="zh-CN" href="../zh/changelog/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>简体中文</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">Download</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.36.2/Filetile-arm64.dmg">Download</a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Menu"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -674,7 +679,7 @@
 </section>
     </div>
   </main>
-  <footer class="wrap">
+  <footer class="wrap" id="footer">
     <div class="directory">
       <div><strong>Product</strong>
         <a href="../#features">Workspace</a>
@@ -714,5 +719,20 @@
       <a href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
   </footer>
+  <section id="install-help" aria-labelledby="install-title" tabindex="-1" hidden>
+    <button class="dismiss" aria-label="Close">×</button>
+    <h2 id="install-title">Thanks for downloading Filetile</h2>
+    <span class="build-info">v0.36.2 · 7.68 MB</span>
+    <ol>
+      <li>Open <span>Filetile-arm64.dmg</span> on your Mac.</li>
+      <li>Drag Filetile to Applications.</li>
+      <li>Launch Filetile from Applications.</li>
+    </ol>
+    <p>Filetile isn’t notarized by Apple. If macOS can’t verify the developer on first launch, choose System Settings → Privacy & Security → Open Anyway only if you trust the download.</p>
+    <details><summary>SHA-256</summary><code id="digest">2867a8ebbb9ff37bd6a1b212e44619b9c56c30642aa93ef6bf801bf5f00467e1</code></details>
+    <div><a href="../guide/#install">Install guide</a>
+      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.36.2/Filetile-arm64.dmg">Retry download</a>
+      <button data-copy aria-live="polite">Copy Mac link</button></div>
+  </section>
 </body>
 </html>

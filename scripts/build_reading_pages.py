@@ -1,5 +1,6 @@
 """Render the bilingual guide and release history. Requires Pandoc 3."""
 import csv
+import json
 import re
 import subprocess
 from datetime import date
@@ -18,7 +19,69 @@ GROUPS = {
 }
 
 
-def guide(zh, assets):
+DMG = "https://github.com/Doithoo/Filetile/releases/download/v{}/Filetile-arm64.dmg"
+
+
+def current_release():
+    """Refresh on a new history row; ordinary guide edits work offline."""
+    with Path(__file__).with_name("site-releases.csv").open(newline="") as f:
+        row = next(csv.DictReader(f))
+    version = row["version"]
+    cache = Path(__file__).with_name("site-download.json")
+    data = json.loads(cache.read_text()) if cache.exists() else {}
+    if data.get("version") != version:
+        release = json.loads(subprocess.check_output(
+            ["gh", "api", "repos/Doithoo/Filetile/releases/latest"]))
+        if (release["tag_name"] != "v" + version or release["published_at"][:10] != row["date"]
+                or release["draft"] or release["prerelease"]):
+            raise ValueError("The first history row must match the latest public release")
+        asset, = (a for a in release["assets"] if a["browser_download_url"] == DMG.format(version))
+        data = dict(version=version, size=asset["size"], digest=asset["digest"])
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or data["size"] <= 0 or not re.fullmatch(
+            r"sha256:[a-f0-9]{64}", data["digest"]):
+        raise ValueError("Invalid release metadata")
+    cache.write_text(json.dumps(data, indent=2) + "\n")
+    return row | data
+
+
+def update_home(zh, release):
+    path = DOCS / ("zh/index.html" if zh else "index.html")
+    version = release["version"]
+    size = f'{release["size"] / 1_000_000:.2f} MB'
+    home = path.read_text()
+    spec = (f'<p class="spec"><span><a href="changelog/#v{version}">v{version}</a> · {size}</span>'
+            f'<span>macOS 26+ · {"Apple 芯片" if zh else "Apple silicon"}</span>'
+            f'<a href="guide/#install">{"安装指南" if zh else "Install guide"} ›</a>'
+            f'<button class="copy-mac" hidden aria-live="polite">{"复制 Mac 下载链接" if zh else "Copy Mac link"}</button></p>')
+    home = re.sub(r'<p class="spec">.*?</p>', spec, home)
+    home = re.sub(r'https://github.com/Doithoo/Filetile/releases/(?:latest/download|download/v[\d.]+)/Filetile-arm64.dmg',
+                  DMG.format(version), home)
+    home = re.sub(r'  "softwareVersion": ".*?",', f'  "softwareVersion": "{version}",', home)
+    home = re.sub(r'  "fileSize": ".*?",', f'  "fileSize": "{size}",', home)
+    home = re.sub(r'<code id="digest">.*?</code>', f'<code id="digest">{release["digest"][7:]}</code>', home)
+    home = re.sub(r'<span class="build-info">.*?</span>', f'<span class="build-info">v{version} · {size}</span>', home)
+    day = date.fromisoformat(release["date"])
+    label = f"{day.year}年{day.month}月{day.day}日" if zh else f"{day:%B} {day.day}, {day.year}"
+    summary = release["zh" if zh else "en"]
+    points = re.split(r"(?<=。)(?=\S)|(?<=[.!?]) +(?=[A-Z])", summary, maxsplit=2)
+    items = "".join(f"<li>{escape(point)}</li>" for point in points)
+    news = f"""    <section class="news wrap" id="news" aria-labelledby="news-title">
+      <header>
+        <h2 id="news-title">{"最近更新" if zh else "What’s new"}</h2>
+        <a href="changelog/#v{version}">Filetile {version}</a> · <time datetime="{day}">{label}</time>
+      </header>
+      <div>
+        <ul>{items}</ul>
+        <a class="text-link" href="changelog/">{"全部更新记录" if zh else "All releases"} ›</a>
+      </div>
+    </section>
+"""
+    start = home.index('    <section class="news wrap"')
+    home = home[:start] + news + home[home.index('    <section class="faq wrap"', start):]
+    path.write_text(home)
+
+
+def guide(zh, assets, release):
     source = DOCS / ("GUIDE.zh-CN.md" if zh else "GUIDE.md")
     html = subprocess.check_output(
         ["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none", str(source)], text=True
@@ -45,6 +108,8 @@ def guide(zh, assets):
             raise ValueError(f"Duplicate chapter {key}")
         body = re.sub(r'<p><img src="images/([^"]+)" alt="([^"]+)" /></p>', picture, body)
         body = body.replace(SITE + ("zh/" if zh else "") + "changelog/", "../changelog/")
+        body = body.replace("https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg",
+                            DMG.format(release["version"]))
         chapters[key] = (title, body.strip())
     homepage = DOCS / ("zh/index.html" if zh else "index.html")
     linked = set(re.findall(r'href="guide/#([^"]+)"', homepage.read_text()))
@@ -118,6 +183,9 @@ def render(zh, slug, entries):
     home = (DOCS / base / "index.html").read_text()
     nav = home[home.index('  <a class="skip"'):home.index("  <main")]
     footer = home[home.index("  <footer"):home.index("  </footer>") + len("  </footer>")]
+    start = home.index('  <section id="install-help"')
+    panel = home[start:home.index("  </section>", start) + len("  </section>")]
+    panel = panel.replace('href="guide/', 'href="../guide/')
     # The footer's back-to-top link belongs to the current page.
     footer = re.sub(r'href="(?=#(?!top")|guide/|changelog/)', 'href="../', footer)
     nav = nav.replace('href="#top"', 'href="../"').replace('href="#', 'href="../#').replace('../#main', '#main')
@@ -157,6 +225,11 @@ def render(zh, slug, entries):
 <meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{tr('Filetile for Mac: two folders in one window', 'Filetile：在一个 Mac 窗口中并排浏览两个文件夹')}">
+<meta property="og:locale" content="{tr('en_US', 'zh_CN')}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{assets}images/filetile.png">
 <link rel="stylesheet" href="{assets}site.css">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
@@ -190,16 +263,19 @@ def render(zh, slug, entries):
     </div>
   </main>
 {footer}
+{panel}
 </body>
 </html>
 """)
 
 
 if __name__ == "__main__":
-    en = guide(False, "../")
-    cn = guide(True, "../../")
+    release = current_release()
+    en = guide(False, "../", release)
+    cn = guide(True, "../../", release)
     if list(en) != list(cn):
         raise ValueError("Chapter anchors must match across languages")
     for chinese, chapters in [(False, en), (True, cn)]:
+        update_home(chinese, release)
         render(chinese, "guide", guide_sections(chapters, chinese))
         render(chinese, "changelog", releases(chapters, chinese))

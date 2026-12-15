@@ -119,3 +119,79 @@
   :lang(zh-CN):is(.tour-groups,.tour-topics) { display: flex; justify-content: space-evenly }
   .tour-groups:lang(zh-CN) button { flex: auto; font-size: 13px }
 }
+
+.cinema { position: relative; container-type: inline-size }
+.demo-options {
+  display: flex; gap: 10px; align-items: center; font-size: 13px;
+  margin-top: 4px; font-variant-numeric: tabular-nums;
+}
+.demo-options .counter { margin-right: auto; white-space: nowrap }
+.demo-options button, .demo-options select {
+  color: inherit; background: transparent; font: inherit; border: none; cursor: pointer; min-height: 36px;
+  display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 12px;
+}
+.demo-options svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.demo-options button { min-width: 36px }
+.demo-options :is(button,select):hover { color: var(--blue) }
+.demo-options select { padding-inline: 5px; background: var(--glass); border-radius: 18px }
+.next-demo {
+  position: absolute; right: 8%; bottom: 122px; max-width: 84%; min-height: 40px;
+  font-size: 14px; background: var(--page); padding: 8px 16px; border-radius: 24px;
+  box-shadow: var(--shadow); color: var(--blue);
+}
+/* Changing sprite frames must never move the document scroll anchor. */
+.viewport { position: relative; overflow-anchor: none }
+.film.outgoing { position: absolute; inset: 0; pointer-events: none; z-index: 3 }
+.walk[aria-busy=true] .outgoing .camera { visibility: visible }
+.walk[aria-busy=true] .outgoing::after { display: none }
+.sequence:has(.player[open])::before { content: ""; height: var(--reserved) }
+.player[open] {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0;
+  background: var(--soft); display: grid; place-items: center;
+}
+.player .cinema {
+  animation: none; width: min(100%, 1480px, max(620px, (100dvh - 146px) * 1.72));
+  padding: 14px; border-radius: 20px;
+}
+.player .film[data-scene] { min-height: min(55dvh, 520px); max-height: calc(100dvh - 146px) }
+.player .expand-demo path { d: path("M10 4v6H4m10-6v6h6M4 14h6v6m4 0v-6h6") }
+.player .expand-demo { background: var(--page); color: var(--blue) }
+@container (max-width: 310px) {
+  .demo-options { font-size: 12px; gap: 4px }
+  .demo-options .share-demo svg { display: none }
+  .transport output { display: none }
+}
+
+
+.highlights, .comparison {
+  background: radial-gradient(ellipse at 85% 8%, #5895ff12, transparent 45%),
+              radial-gradient(ellipse at 10% 78%, #9381ff0d, transparent 40%), var(--soft);
+}
+.benefits a { color: var(--blue) }
+.benefits a:hover { text-decoration: underline }
+.stories article { box-shadow: 0 12px 36px -24px #11285430, inset 0 0 0 1px #7f8fb419 }
+.sample-search .criteria { align-items: center }
+.sample-search select, .sim-actions button {
+  background: var(--soft); color: var(--ink); padding: 7px 13px; min-height: 38px;
+  font: inherit; font-size: 14px; font-weight: 500; border-radius: 24px;
+  border: 1px solid var(--line); cursor: pointer;
+}
+.sample-search select, .archive .sim-actions button { background: #ffffff20; color: white; border-color: #fff4 }
+.sample-search select option { color: CanvasText; background: Canvas }
+.sample-search ul { list-style: none; padding: 0; min-height: 102px; margin-top: 14px }
+.sample-search li { display: flex; justify-content: space-between; padding: 6px 4px; font-size: 14px; border-top: 1px solid #ffffff32 }
+.sample-search li span { opacity: .85 }
+.sim-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px }
+.sim-actions button:enabled:hover { border-color: currentColor }
+.sim-actions button:disabled { opacity: .55; cursor: default }
+.stories output { display: block; margin-top: 12px; text-align: center; font-size: 14px; text-wrap: balance }
+.transfer i:first-of-type { opacity: 0 }
+.transfer[data-result=copy] i:first-of-type { opacity: 1 }
+.transfer:is([data-result=copy],[data-result=move]) i:last-child { transform: translateX(490%) rotate(8deg) }
+.archive:has(.zip-demo:not([hidden])) .archive-art { height: auto; gap: 10px }
+.archive-art.included .parcel::after { background: url(images/alpine.webp) center/cover; inset: auto -14px 14px 50%; aspect-ratio: 1.3; border-radius: 6px; border: 3px solid white; rotate: 8deg }
+.archive-art.over .parcel { outline: 3px solid white; outline-offset: 7px }
+.archive-art > * { pointer-events: none }
+@media (max-width: 389px) {
+  .sample-search select,.sim-actions button { font-size: 13px; padding-inline: 8px }
+}

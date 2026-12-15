@@ -37,8 +37,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     picker = document.querySelector('.appearance');
     apply(mode);
+    if (!picker) return;
     picker.hidden = false;
+    let finish;
     picker.addEventListener('change', event => {
+      root.classList.add('theming');
+      clearTimeout(finish);
+      finish = setTimeout(() => root.classList.remove('theming'), 320);
       apply(event.target.value);
       try {
         if (mode === 'auto') localStorage.removeItem(key);

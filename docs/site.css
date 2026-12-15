@@ -105,7 +105,7 @@ h1:lang(en) span { margin-left: .055em }
 .source { background: var(--glass); border: 1px solid var(--line); box-shadow: 0 3px 10px #22447809 }
 .source:hover { background: var(--page) }
 .spec { color: var(--sub); font-size: 13px; margin-top: 12px }
-.spec b { margin-inline: 5px }
+.copy-mac { display: none }
 figure { margin: clamp(40px, 4vw, 64px) auto 0 }
 .showcase {
   position: relative;
@@ -199,7 +199,7 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .file i, .finder button i { width: 16px; height: 20px; background: repeating-linear-gradient(#fff 0 4px,#ccc 4px 5px); margin: 0 4px; border: 1px solid #aaa; border-radius: 3px }
 .smart { background: #151623; color: white; position: relative; isolation: isolate }
 .smart::before { content:""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 30% 110%, #6353cc 0, transparent 62%), radial-gradient(ellipse at 95% 120%, #095da9 0, transparent 60%) }
-.smart p { color: #dee0f4; margin-bottom: 45px }
+.smart p { color: #dee0f4; margin-bottom: 28px }
 .query { display: flex; align-items: center; gap: 10px; padding: 15px 19px; font-weight: 520; margin-top: auto; background: #ffffff2b; box-shadow: inset 0 0 0 1px #ffffff50,0 10px 24px #12062b50; color: white }
 .criteria { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px }
 .criteria span { background: #ffffff26; font-size: 14px; border-radius: 10px; padding: 4px 11px }
@@ -311,18 +311,26 @@ footer.wrap { display: block; color: var(--sub); font-size: 13px; padding: 48px 
 .credit { display: flex; align-items: center; gap: 20px; padding-top: 30px; border-top: 1px solid var(--line) }
 .credit > span { margin-right: auto }
 .appearance {
-  display: inline-flex; padding: 1px; border: 1px solid var(--blue); border-radius: 99px;
+  display: inline-grid; grid-template-columns: repeat(3, 1fr); position: relative; padding: 2px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--soft);
   font-size: 12px; line-height: 1; color: var(--blue);
 }
 .appearance label { position: relative; cursor: pointer }
 .appearance input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
 .appearance span { display: block; min-width: 3.9em; padding: 6px 7px; text-align: center; border-radius: 99px }
-.appearance label:hover span { background: var(--soft) }
-.appearance input:checked + span { background: var(--blue); color: var(--page); font-weight: 550 }
+.appearance::before {
+  content: ""; position: absolute; inset: 2px auto 2px 2px; width: calc((100% - 4px) / 3);
+  border-radius: 99px; background: var(--page); box-shadow: 0 1px 4px #09122930;
+}
+.appearance:has([value=dark]:checked)::before { transform: translateX(100%) }
+.appearance:has([value=auto]:checked)::before { transform: translateX(200%) }
+.appearance label { color: var(--sub) }
+.appearance label:hover, .appearance input:checked + span { color: var(--blue) }
+.appearance input:checked + span { font-weight: 600 }
 .appearance input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 3px }
 dialog { width: fit-content; max-width: 94vw; border: 0; border-radius: 17px; padding: 0; background: var(--page); color: var(--ink); box-shadow: var(--shadow) }
 dialog::backdrop { background: #080f27b8; backdrop-filter: blur(12px) }
-dialog img { display: block; max-width: 94vw; max-height: 80dvh; object-fit: contain }
+dialog .pan img { display: block; max-width: 94vw; max-height: 68dvh; object-fit: contain }
 dialog .title { line-height: 1.3; padding: 15px 50px; text-wrap: balance }
 dialog .title button { opacity: 1; top: 9px; right: 12px; bottom: auto; padding: 6px; background: var(--soft); color: var(--ink) }
 .note { padding: 50px; font-size: 21px }
@@ -385,7 +393,7 @@ body:has(dialog[open]) { overflow: hidden }
   .appearance input { inset-block: -7px; height: calc(100% + 14px) }
   dialog:has(.large) { width: 94vw }
   dialog:has(.large) .title { width: 94vw; font-size: 14px }
-  dialog .large { max-width: none; width: 920px; max-height: none }
+
   dialog .title { position: sticky; left: 0; top: 0; background: var(--page) }
 }
 @media (max-width: 580px) {
@@ -487,8 +495,7 @@ body:has(dialog[open]) { overflow: hidden }
   .showcase { animation: enter .7s ease-out }
   .button,.primary,.i-chevron,.screen span,.transfer i,.switch button { transition: transform .32s, opacity .3s, background-color .2s, color .2s }
   .button:hover { transform: translateY(-2px) }
-  .button:active { transform: scale(.98) }
-  .move:hover i { transform: translateX(490%) rotate(8deg) }
+
   dialog[open] { animation: enter .24s ease-out }
   @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(.98) } }
 }
@@ -562,4 +569,111 @@ body:has(dialog[open]) { overflow: hidden }
   nav::after { background: Highlight; forced-color-adjust: none }
   h1 span { -webkit-text-fill-color: currentColor }
   .button,.switch button[aria-pressed=true],.filters button[aria-pressed=true],.ratios label:has(:checked) { border: 1px solid }
+}
+
+.spec { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-variant-numeric: tabular-nums }
+.spec > * { white-space: nowrap }
+.end .spec a { margin: 0 }
+.spec a:hover, #install-help a:hover { text-decoration: underline; text-underline-offset: 3px }
+.spec > a, #install-help :is(a,[data-copy]) { color: var(--blue) }
+#install-help {
+  position: fixed; z-index: 8; inset: auto 16px 16px auto; overflow: auto;
+  width: min(394px, 100% - 32px); max-height: calc(100dvh - 32px);
+  padding: 24px; border-radius: 22px; background: var(--page); color: var(--ink);
+  box-shadow: var(--shadow); font-size: 14px; text-align: left; outline: none;
+}
+#install-help h2 { font-size: 21px; padding-right: 25px; margin: 0 0 5px }
+#install-help .dismiss { position: absolute; top: 9px; right: 10px; width: 40px; height: 40px; font-size: 22px }
+#install-help :is(.build-info,p,details) { color: var(--sub); font-size: 13px }
+#install-help ol { padding-left: 20px; line-height: 1.8 }
+#install-help li span { white-space: nowrap }
+#install-help details { margin-top: 10px; overflow-wrap: anywhere }
+#install-help div { margin-top: 12px; display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; font-size: 13px }
+#install-help div > * { padding-block: 6px }
+@media (max-width: 520px) {
+  .spec { max-width: 290px; margin-inline: auto }
+  .spec > a, .copy-mac { display: block; padding-block: 5px; color: var(--blue) }
+  #install-help { padding: 20px }
+}
+
+
+nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); box-shadow: 0 4px 18px #10204008 }
+#links { position: relative }
+#links [aria-current] { color: var(--blue) }
+@media (min-width: 761px) {
+  #links::before {
+    content: ""; position: absolute; bottom: 3px; left: 0; width: var(--width); height: 2px;
+    transform: translateX(var(--left)); background: var(--blue); border-radius: 2px; opacity: 0;
+  }
+  #links.marked::before { opacity: .85 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #links::before { transition: transform .28s ease, width .28s ease, opacity .2s }
+  nav, #links a, .language { transition: background-color .22s, color .2s, box-shadow .2s }
+}
+.pan { max-height: 68dvh; overflow: auto; overscroll-behavior: contain }
+.pan .large { cursor: zoom-in; max-height: 68dvh }
+.pan.magnified .large { cursor: zoom-out; max-height: none; max-width: none; width: max(132vw, 1160px) }
+.zoom, .all-tools { margin: 4px auto; display: block; min-height: 44px; color: var(--blue); font-size: 14px }
+.all-tools { display: none }
+:lang(zh-CN):is(.intro,.spec,.walk header p,article p,.choice p,.benefits p) { text-wrap: pretty; line-break: strict }
+@media (max-width: 760px) {
+  .tools:has(.filters:not([hidden]) [data-filter=all][aria-pressed=true]) .all-tools { display: block; margin-top: 26px }
+  .tools:has(.filters:not([hidden]) [data-filter=all][aria-pressed=true]) .catalog:not(.expanded) section {
+    padding-block: 15px; border-bottom: none;
+  }
+  .tools:has(.filters:not([hidden]) [data-filter=all][aria-pressed=true]) .catalog:not(.expanded) section > div:not(.featured) { display: none }
+}
+
+
+#compare-title span, .smart h3 span, .archive h3 span { display: inline-block }
+@media (max-width: 520px) { #compare-title span { display: block } }
+#install-help summary::before { content: "›"; display: inline-block; margin-right: 6px }
+#install-help details[open] summary::before { transform: rotate(90deg) }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .faq details { interpolate-size: allow-keywords }
+    .faq details::details-content {
+      height: 0; overflow: clip;
+      transition: height .24s ease, content-visibility .24s allow-discrete;
+    }
+    .faq details[open]::details-content { height: auto }
+  }
+  .appearance::before { transition: transform .25s cubic-bezier(.2,.75,.25,1), background-color .2s }
+  .appearance span { transition: color .18s }
+  .theming, .theming :is(.end,.highlights,.comparison,.stories article,.reading,.credit,.appearance) {
+    transition: background-color .2s, color .2s, border-color .2s;
+  }
+  :is(.directory a,.text-link,.demo-link,.watch,.spec a) {
+    background: linear-gradient(currentColor,currentColor) left 90% / 0 1px no-repeat;
+    transition: background-size .22s, color .2s;
+  }
+  :is(.directory a,.text-link,.demo-link,.watch,.spec a):is(:hover,:focus-visible) {
+    text-decoration: none; background-size: 100% 1px;
+  }
+  :is(.primary,.sim-actions button,.transport button,.back-top) {
+    transition: scale .22s cubic-bezier(.2,.85,.3,1.4), transform .24s, background-color .18s, color .18s;
+  }
+  :is(.primary,.sim-actions button:enabled,.transport button:enabled,.back-top):active { scale: .96 }
+  #install-help:not([hidden]) { animation: enter .2s ease-out }
+}
+@media (forced-colors: active) {
+  .appearance::before, #links::before { display: none }
+  #links [aria-current] { text-decoration: underline }
+}
+
+
+.news {
+  display: grid; grid-template-columns: 32% 1fr; gap: 6%; max-width: 876px;
+  padding: clamp(56px,6vw,88px) 0; border-bottom: 1px solid var(--line); color: var(--sub);
+}
+.news header { font-size: 14px }
+.news h2 { margin-bottom: 15px; color: var(--ink); font-size: clamp(29px,3.5vw,42px) }
+.news a { color: var(--blue) }
+.news ul { padding-left: 1.1em; text-wrap: pretty; line-height: 1.6 }
+.news li + li { margin-top: 10px }
+.news li::marker { color: var(--blue) }
+.news .text-link { font-size: 15px }
+@media (max-width: 760px) {
+  .news { grid-template-columns: 1fr; gap: 22px }
 }
