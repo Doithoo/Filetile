@@ -15,9 +15,25 @@
 - **导航偏好迁移**：升级时在工具栏前进/后退附近加入一次 Go To，保留全部原有条目的 ID、相对顺序和标签设置。以后通过自定义工具栏移动或移除会被保留。最近访问保存最多 20 项，可在 Recent 页清除；仅展开候选不记录访问。
 - **显示偏好**：设置按用途分类；列表行高和图标视图大小单独调节。首次升级按旧的紧凑模式迁移行高；隐藏扩展名后重命名保留实际后缀。缩略图默认关闭，空格对普通文件夹使用内置预览，ZIP、常见代码/文本、Markdown、JSON 和 plist 同样使用内置预览；其他格式使用系统 Quick Look。
 
+## 提交前的隐私检查
+
+在仓库根目录运行，使用 Python 3 标准库，无需联网：
+
+```sh
+python3 scripts/check_privacy.py --install
+python3 scripts/check_privacy.py --staged
+python3 scripts/check_privacy.py
+```
+
+第一行仅需在每个新克隆中执行一次。它使用 Git 的命名钩子，只改变当前仓库的配置，保留原有提交规范。旧版 Git 若不支持命名钩子，可手动运行后两项。
+
+- 提交时检查实际暂存的内容、文件名和提交说明。作者与提交者请使用本人 GitHub 的 noreply 地址。发现问题后，移除个人信息并重新暂存；误加的文件可用 `git restore --staged -- 文件名` 取消暂存。
+- 不带参数时检查整个 Git 索引，推送前也可手动执行。GitHub Actions 在推送后复查，不能撤回已经公开的内容。
+- 新增 PNG、WebP 或 JPEG 前，移除 EXIF、XMP、注释等附加信息。检查器不识别画面中的文字，请人工复核侧栏、路径、文件名和通知。示例邮箱用 `example.com`，演示目录使用共享位置。
+
 ## 如何验证改动
 
-推送分支、标签或提交 PR 时，GitHub Actions 的 **Project checks / preflight** 在 Ubuntu 上执行 `python3 scripts/check_localization.py` 和 `python3 scripts/check_release_settings.py`，检查翻译覆盖、占位符、版本、产品标识和更新配置。无须 macOS、Xcode 或签名证书。macOS 上运行相同脚本时还会用系统 `plutil` 检查字符串表。此项通过不代表应用已构建或通过界面测试。
+推送分支、标签或提交 PR 时，GitHub Actions 的 **Project checks / preflight** 在 Ubuntu 上执行 `python3 scripts/check_localization.py` 和 `python3 scripts/check_release_settings.py`，检查翻译覆盖、占位符、仓库隐私、版本、产品标识和更新配置。无须 macOS、Xcode 或签名证书。修改隐私规则后，另行执行 `python3 scripts/test_privacy.py`，在临时仓库中验证拦截行为。macOS 上运行本地化检查时还会用系统 `plutil` 检查字符串表。此项通过不代表应用已构建或通过界面测试。
 
 修改应用行为后，在 Mac 上运行下面的回归；工具栏可先用 `python3 scripts/build.py --test --sidebar-toolbar-only` 检查宽窄窗口。仅更新文档或 CI 时，无需递增应用版本或重新打包。
 

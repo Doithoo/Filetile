@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Check the Xcode and scripted release channels without private keys or network."""
+"""Check indexed files and release configuration without private keys or network."""
 import plistlib
 import re
+import subprocess
+import sys
 
 from apple_resources import read_project, read_strings
 from build_support import BUNDLE_ID, CONFIG, FEED_URL, ROOT
 
 
 def main():
+    # Shared preflight for CI, local preparation and publication.
+    subprocess.run([sys.executable, "scripts/check_privacy.py"], cwd=ROOT, check=True)
     project = read_project(ROOT / "Filetile.xcodeproj/project.xcproj")
     target, = [t for t in project["targets"] if t["name"] == CONFIG["product_name"]]
     settings = {**project["build-settings"], **target["build-settings"]}

@@ -5,10 +5,37 @@
 xcuserdata/
 *.xcuserstate
 DerivedData/
+*.xcarchive/
+*.dSYM/
+*.xcresult/
+*.local.xcconfig
+
+# Developer settings, signing exports and local diagnostic reports
+.env
+.env.*
+!.env.example
+.venv/
+*.p8
+*.p12
+*.pfx
+*.key
+*.pem
+*.cer
+*.keychain
+*.keychain-db
+*.mobileprovision
+*.provisionprofile
+*.log
+*.crash
+*.ips
+*.trace/
+folder-access.json
 
 # Generated builds, dependency caches, reports and release artifacts
 build/
 .build/
+*.dmg
+*.zip
 
 # Python bytecode
 __pycache__/

@@ -10,6 +10,21 @@ Sparkle 2.10.1 performs downloading, Ed25519 validation, installation and relaun
 
 The signed feed specifies an increasing numeric build, Apple Silicon hardware and macOS 26 or later. The archive is verified before extraction. Release notes are embedded as plain text. No authentication token or signing private key is shipped in the app.
 
+## Before sharing changes
+
+Run `python3 scripts/check_privacy.py --install` once per clone with a Git
+version that supports named hooks. This preserves existing commit hooks.
+Use your GitHub noreply email for both author and committer. The hooks check
+staged blobs and commit messages locally; CI checks the full index after push.
+Run `python3 scripts/check_privacy.py --staged` or omit the flag to check
+all indexed files. Remove metadata from PNG, WebP and JPEG screenshots
+and review visible filenames, paths and notifications yourself.
+
+Release preparation and publication both check the index, notes, ZIP entries,
+mounted read-only DMG contents and feed. Before contacting GitHub to publish,
+the script also checks the checksum list and rendered description. Fix the
+source of a finding and prepare again; do not edit signed assets in place.
+
 ## Publish the next improvement
 
 1. Implement and review the change. Use standard `MAJOR.MINOR.PATCH` versions (for example `0.3.1` or `0.4.0`). Increment `version` and `build` in `scripts/release-config.json`; keep `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `Filetile.xcodeproj/project.xcproj` aligned. The build must be greater than the previous release, even when the visible version changes.
