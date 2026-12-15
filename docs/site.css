@@ -96,11 +96,12 @@ h1 span {
 .intro { font-size: clamp(1.1rem, 1.5vw, 1.1875rem); line-height: 1.55; color: var(--sub); text-wrap: balance }
 .actions { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0 }
 .actions .button { width: 100%; justify-content: center }
-.source .external { width: 15px; margin-left: 2px }
-.button { white-space: nowrap; width: fit-content; gap: 9px; border-radius: 50px; font-size: 16px; padding: 0 21px; height: 46px; line-height: 1.25; font-weight: 500 }
+.button { white-space: nowrap; width: fit-content; gap: 8px; border-radius: 50px; font-size: 14px; padding: 0 24px; height: 46px; line-height: 1.25; font-weight: 500 }
+.button svg { width: 16px; height: 16px }
+.source .external { width: 12px; height: 12px }
+.i-apple { margin-top: -2px }
 .button.primary { box-shadow: 0 6px 14px #0062ce26, inset 0 1px #ffffff38 }
 h1:lang(en) span { margin-left: .055em }
-.i-apple { width: 21px; height: 21px; margin-top: -3px }
 .source { background: var(--glass); border: 1px solid var(--line); box-shadow: 0 3px 10px #22447809 }
 .source:hover { background: var(--page) }
 .spec { color: var(--sub); font-size: 13px; margin-top: 12px }
@@ -348,8 +349,7 @@ body:has(dialog[open]) { overflow: hidden }
   .intro,.intro:lang(zh-CN) { font-size: 17px; line-height: 1.5; margin-inline: auto; max-width: 390px }
   .intro:lang(en) br { display: none }
   .actions { gap: 9px; margin-top: 24px }
-  .button { font-size: 15px; height: 46px; padding: 0 16px; gap: 6px }
-  .button svg { width: 18px }
+  .button { padding-inline: 16px; gap: 6px }
   .spec { margin-top: 12px; font-size: 13px }
   .showcase { width: 108%; margin-inline: -4% }
   .switch { gap: 1px; padding: 4px; margin-bottom: 28px }
@@ -381,7 +381,7 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 580px) {
   .daybreak { top: 305px; height: clamp(395px, 99vw, 470px) }
   .daybreak::before, .daybreak::after { inset-inline: -8% }
-  .actions .button { padding-inline: 10px }
+  .actions .button { padding-inline: 14px }
   .tracks { margin-right: 44px; padding-bottom: 24px }
   .track span { font-size: 13px; padding: 8px 13px; margin-right: 9px }
   .ribbon button { top: calc(50% - 8px) }
@@ -396,9 +396,8 @@ body:has(dialog[open]) { overflow: hidden }
   #links { font-size: 12px }
   .utilities { gap: 8px }
   .intro:lang(zh-CN) { font-size: 16px }
-  .button { font-size: 14px; padding: 0 11px }
   .actions { gap: 8px; min-width: min(100%, 272px) }
-  .actions .button { padding-inline: 7px; gap: 4px }
+  .actions .button { padding-inline: 8px }
   .switch button { padding-inline: 8px; font-size: 13px }
   .criteria span { font-size: 12px }
   .rename li { font-size: 12px }
