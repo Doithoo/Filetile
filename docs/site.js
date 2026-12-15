@@ -1,3 +1,10 @@
+const backdrop = document.querySelector('.daybreak');
+if (backdrop) {
+  new IntersectionObserver(([entry]) => {
+    backdrop.classList.toggle('running', entry.isIntersecting);
+  }).observe(backdrop);
+}
+
 const screenLink = document.querySelector('.screen');
 const shot = screenLink.querySelector('img');
 const nightShot = screenLink.querySelector('source');
