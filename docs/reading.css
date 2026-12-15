@@ -58,7 +58,6 @@ html { scroll-behavior: auto }
 .reading table { margin-top: 20px; width: 100%; border-collapse: collapse; text-align: left; font-size: 15px }
 .reading :is(th,td) { border-bottom: 1px solid var(--line); padding: 11px 8px }
 .reading th { background: var(--soft) }
-.back-top { display: inline-block; margin-top: 44px; font-size: 14px }
 footer.wrap { max-width: 1040px; border-top: 1px solid var(--line) }
 
 .changelog .topics { font-variant-numeric: tabular-nums }
@@ -102,7 +101,7 @@ footer.wrap { max-width: 1040px; border-top: 1px solid var(--line) }
   .version time { flex-basis: 100% }
 }
 @media print {
-  nav,.reader aside,footer,.back-top { display: none }
+  nav,.reader aside,footer { display: none }
   .reader { display: block; padding: 0 }
   .reading h2,.reading h3 { break-after: avoid }
 }
