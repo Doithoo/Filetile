@@ -442,6 +442,26 @@ body:has(dialog[open]) { overflow: hidden }
     0% { background-position: 100% 0, center }
     52%, 100% { background-position: 0 0, center }
   }
+  @media (forced-colors: none) {
+    .button.primary {
+      position: relative; isolation: isolate; overflow: hidden;
+      background-color: #0067d9;
+    }
+    .button.primary:hover { background-color: #0064d2 }
+    /* Keep the reflection behind the label and strongest at the rim. */
+    .button.primary.running::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(112deg, transparent 24%, #aeeaff36 43%, #fff6 50%, #b5efff2b 59%, transparent 76%);
+      mask-image: linear-gradient(#000, #0003 28% 72%, #000b);
+      animation: download-light 8s linear .35s infinite backwards;
+    }
+    .hero .button.primary::before { animation-delay: 3.1s }
+    body:has(dialog[open]) .button.primary::before { animation-play-state: paused }
+    @keyframes download-light {
+      from { transform: translateX(-90%) }
+      26%, 100% { transform: translateX(90%) }
+    }
+  }
   @keyframes daylight {
     from { transform: scale(1.01); opacity: .82 }
     to { transform: translateX(1.5%) scale(1.12, 1.05) rotate(-2deg) }

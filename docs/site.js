@@ -53,11 +53,13 @@ function introduceHeadline() {
 
 introduceHeadline();
 
-const backdrop = document.querySelector('.daybreak');
-if (backdrop) {
-  new IntersectionObserver(([entry]) => {
-    backdrop.classList.toggle('running', entry.isIntersecting);
-  }).observe(backdrop);
+const motionObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    entry.target.classList.toggle('running', entry.isIntersecting);
+  }
+});
+for (const element of document.querySelectorAll('.daybreak, .button.primary')) {
+  motionObserver.observe(element);
 }
 
 const screenLink = document.querySelector('.screen');
@@ -177,6 +179,4 @@ toggle.onclick = () => {
   toggle.setAttribute('aria-label', paused ? toggle.dataset.resume : pauseLabel);
 };
 ribbon.hidden = false;
-new IntersectionObserver(([entry]) => {
-  ribbon.classList.toggle('running', entry.isIntersecting);
-}).observe(ribbon);
+motionObserver.observe(ribbon);
