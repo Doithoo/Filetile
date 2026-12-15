@@ -68,25 +68,69 @@ const nightShot = screenLink.querySelector('source');
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const darkURL = url => url.replace(/-(two|three|four)\.webp$/, '-dark-$1.webp');
 const choices = document.querySelector('.switch');
-let pending;
+const reel = document.querySelector('.workspace-reel');
+const stage = reel.querySelector('.workspace-stage');
+const motionAllowed = matchMedia('(prefers-reduced-motion: no-preference)');
+let requestedLayout;
 choices.hidden = false;
+async function showLayout(button) {
+  requestedLayout = button;
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  const next = new Image();
+  const url = button.dataset.image;
+  next.src = dark.matches ? darkURL(url) : url;
+  try {
+    await next.decode();
+  } catch {
+    // Keep the last working screenshot if the network drops.
+    return;
+  }
+  if (requestedLayout !== button) return;
+  // Dissolve only the changing panes; keep the surrounding window steady.
+  screenLink.querySelector(':scope > img')?.remove();
+  if (motionAllowed.matches && shot.naturalWidth) {
+    const previous = new Image();
+    previous.alt = '';
+    previous.src = shot.currentSrc;
+    screenLink.querySelector('picture').after(previous);
+    const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 300);
+    fade.onfinish = fade.oncancel = () => previous.remove();
+  }
+  nightShot.srcset = darkURL(url);
+  screenLink.href = shot.src = url;
+  shot.alt = button.dataset.alt;
+  for (const choice of choices.children) choice.setAttribute('aria-pressed', String(choice === button));
+}
+
+// The extra scroll distance exists only when the whole stage fits on screen.
+function followLayout() {
+  const travel = reel.offsetHeight - stage.offsetHeight;
+  if (travel <= 0) return;
+  const progress = (stage.getBoundingClientRect().top - reel.getBoundingClientRect().top) / travel;
+  const button = choices.children[progress < .3 ? 0 : progress < .7 ? 1 : 2];
+  if (button !== requestedLayout) showLayout(button);
+}
+const reelSize = new ResizeObserver(followLayout);
+const reelVisibility = new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) {
+    reelSize.observe(reel);
+    window.addEventListener('scroll', followLayout, { passive: true });
+  } else {
+    reelSize.disconnect();
+    window.removeEventListener('scroll', followLayout);
+  }
+});
+reelVisibility.observe(reel);
+
 for (const button of choices.children) {
-  button.onclick = async () => {
-    pending = button;
-    const next = new Image();
-    const url = button.dataset.image;
-    next.src = dark.matches ? darkURL(url) : url;
-    try {
-      await next.decode();
-    } catch {
-      // Keep the last working screenshot if the network drops.
-      return;
-    }
-    if (pending !== button) return;
-    nightShot.srcset = darkURL(url);
-    screenLink.href = shot.src = url;
-    shot.alt = button.dataset.alt;
-    for (const choice of choices.children) choice.setAttribute('aria-pressed', String(choice === button));
+  button.onclick = () => {
+    // Release the stage here without moving the button under the pointer.
+    reelVisibility.disconnect();
+    reelSize.disconnect();
+    window.removeEventListener('scroll', followLayout);
+    const traveled = stage.getBoundingClientRect().top - reel.getBoundingClientRect().top;
+    reel.style.setProperty('--travel', Math.max(0, traveled) + 'px');
+    showLayout(button);
   };
 }
 

@@ -124,13 +124,14 @@ figure { margin: clamp(40px, 4vw, 64px) auto 0 }
 }
 .screen picture { display: block; border-radius: inherit }
 .screen img { display: block; width: 100%; height: auto; border-radius: inherit }
+.screen > img { position: absolute; inset: 0; pointer-events: none }
 .screen span, .title button {
   position: absolute; bottom: 14px; right: 14px; background: #1e2738bd; color: white; padding: 10px;
   border-radius: 50%; line-height: 0; opacity: 0;
 }
 .screen:hover span, .screen:focus-visible span { opacity: 1 }
 figcaption { padding: 36px 0 clamp(60px,6vw,90px) }
-.switch { display: inline-flex; padding: 5px; gap: 3px; border-radius: 40px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 38px }
+.switch { display: inline-flex; padding: 5px; gap: 3px; border-radius: 40px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); margin-top: 36px }
 .switch button { padding: 10px 22px; border-radius: 24px; font-size: 15px; font-weight: 550; display: flex; align-items: center; gap: 7px }
 .switch button[aria-pressed="true"] { color: var(--blue); background: var(--page); box-shadow: 0 1px 4px #0002 }
 .switch button:hover { color: var(--blue) }
@@ -352,7 +353,7 @@ body:has(dialog[open]) { overflow: hidden }
   .button { padding-inline: 16px; gap: 6px }
   .spec { margin-top: 12px; font-size: 13px }
   .showcase { width: 108%; margin-inline: -4% }
-  .switch { gap: 1px; padding: 4px; margin-bottom: 28px }
+  .switch { gap: 1px; padding: 4px; margin-top: 28px }
   .switch button { padding: 9px 12px; font-size: 14px; gap: 5px }
   figcaption { padding: 28px 0 64px }
   figcaption p,article p,.faq p { font-size: 16px; line-height: 1.5 }
@@ -478,8 +479,59 @@ body:has(dialog[open]) { overflow: hidden }
   dialog[open] { animation: enter .24s ease-out }
   @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(.98) } }
 }
+/* Let the headline fill in first, then settle the content below it. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (animation-timeline: view()) and (animation-range: cover 0% cover 30%) {
+    :is(.hero, .walk, .highlights, .tools, .comparison, .faq, .end) h2 {
+      width: fit-content;
+      mask-image: linear-gradient(105deg, #000 43%, #0005 57%);
+      mask-size: 220% 100%;
+      animation: read-heading linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 36%;
+    }
+    :is(.hero, .walk, .comparison, .end) h2 { margin-inline: auto }
+    .end h2 { animation-range-end: cover min(30%, 290px) }
+    @keyframes read-heading {
+      from { mask-position: 100% 0; translate: 0 22px }
+      to { mask-position: 0 0; translate: 0 0 }
+    }
+    :is(figcaption p, .walk header p, .comparison header p, .instructions, .cinema,
+        .stories article, .benefits li, .choice, .catalog section > div, .faq details, .end .icon) {
+      animation: settle-section ease-out both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 23%;
+      &:has(:focus-visible) { animation: none }
+    }
+    @keyframes settle-section {
+      from { opacity: .28; translate: 0 30px }
+    }
+    .cinema, .stories article {
+      animation-name: settle-panel;
+      animation-range-end: cover 28%;
+    }
+    @keyframes settle-panel {
+      from { opacity: .45; translate: 0 36px; scale: .975 }
+    }
+    @media (min-width: 761px) {
+      .stories :is(.move,.archive), .benefits li:nth-child(even), .catalog section > div:nth-child(even) {
+        animation-range: cover 4% cover 29%;
+      }
+    }
+    @media (min-width: 1021px) {
+      .catalog section > div:nth-child(4n+3) { animation-range: cover 7% cover 32% }
+      .catalog section > div:nth-child(4n) { animation-range: cover 10% cover 35% }
+    }
+  }
+}
 /* On tall desktops, finish the pullback sooner so the notebook stays in view. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  @media screen and (min-height: 700px) and (min-aspect-ratio: 1/1) {
+    .workspace-reel:has(.switch:not([hidden]))::after { content: ""; display: block; height: var(--travel, 88svh) }
+    .workspace-stage { position: sticky; top: 68px }
+    .showcase { width: min(100%, 140svh, (100svh - 166px) / .6) }
+    .switch { margin-top: 18px }
+  }
   @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 30svh) {
     .showcase::before { animation: reveal-notebook ease-out both }
     .screen { animation: settle-window ease-in-out both }
