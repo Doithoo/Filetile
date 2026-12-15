@@ -1,3 +1,58 @@
+// Reveal the original, fully laid out heading. Measuring glyph edges keeps
+// proportional type, kerning and line breaks intact without rewriting text.
+function introduceHeadline() {
+  const heading = document.querySelector('.hero h1');
+  const start = heading?.getAnimations().find(a => a.animationName === 'headline-ready');
+  if (!start) return; // Reduced motion, or the title is already visible.
+  start.cancel();
+  if (location.hash || document.hidden) return;
+
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const box = heading.getBoundingClientRect();
+  const em = parseFloat(getComputedStyle(heading).fontSize);
+  const range = document.createRange();
+  const frames = [];
+  const interval = heading.matches(':lang(zh)') ? 86 : 40;
+  let time = 0;
+  const text = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  while (text.nextNode()) {
+    const node = text.currentNode;
+    if (frames.length) time += 140;
+    let index = 0;
+    for (const character of node.data) {
+      range.setStart(node, index);
+      index += character.length;
+      if (!character.trim()) continue;
+      range.setEnd(node, index);
+      const rect = range.getBoundingClientRect();
+      // Tight tracking crowds the period; the full-width comma has extra space.
+      const inset = character === '，' ? -.15 : character === '.' ? .07 : 0;
+      const x = Math.ceil(rect.right - box.left + inset * em);
+      const y = Math.max(0, rect.top - box.top);
+      const bottom = rect.bottom - box.top;
+      // Keep previous lines visible when the blue phrase wraps below the first.
+      frames.push({
+        clipPath: `polygon(0 0, 100% 0, 100% ${y}px, ${x}px ${y}px, ${x}px ${bottom}px, 0 ${bottom}px)`,
+        offset: time, easing: 'steps(1, end)'
+      });
+      time += interval;
+    }
+  }
+  if (!frames.length) return;
+  for (const frame of frames) frame.offset /= time;
+  frames.push({ offset: 1, clipPath: 'none' });
+  const reveal = heading.animate(frames, time);
+  const finish = () => reveal.cancel();
+  window.addEventListener('resize', finish, { once: true });
+  motion.addEventListener('change', finish, { once: true });
+  reveal.onfinish = reveal.oncancel = () => {
+    window.removeEventListener('resize', finish);
+    motion.removeEventListener('change', finish);
+  };
+}
+
+introduceHeadline();
+
 const backdrop = document.querySelector('.daybreak');
 if (backdrop) {
   new IntersectionObserver(([entry]) => {

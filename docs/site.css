@@ -420,6 +420,11 @@ body:has(dialog[open]) { overflow: hidden }
     background: radial-gradient(ellipse, #428bff55, #5dbfff1a 45%, transparent 70%);
     animation: icon-light var(--breath) ease-in-out infinite var(--hero-play);
   }
+  /* Give the deferred script a brief window to start before first showing the title. */
+  @media (scripting: enabled) {
+    .hero h1 { animation: headline-ready .25s step-end }
+    @keyframes headline-ready { from { opacity: 0 } }
+  }
   .hero h1 span {
     background-image: linear-gradient(110deg, transparent 36%, var(--glint) 50%, transparent 64%), var(--title-color);
     background-size: 320% 100%, 100% 100%;
