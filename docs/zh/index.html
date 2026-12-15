@@ -650,9 +650,48 @@
         </div>
       </div>
     </section>
-    <section class="faq wrap" id="faq">
-      <h2>常见问题。</h2>
-      <details><summary>支持哪些 Mac？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>需要搭载 Apple 芯片的 Mac，运行 macOS 26 或更高版本。目前没有 Intel 版本。应用与内置帮助均支持简体中文和英文。</p></details><details><summary>可以和 Finder 一起使用吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>可以。Filetile 作为独立应用运行，Finder 照常可用，需要同时整理多个目录时再打开 Filetile 就好。</p></details><details><summary>下载安装需要付费吗？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>不需要。Filetile 采用 <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT 许可证</a> 免费开源。你可以在 <a href="https://github.com/Doithoo/Filetile">GitHub</a> 阅读 SwiftUI 和 AppKit 源码并自行构建。</p></details><details><summary>如何安装？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>双击打开 <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">DMG</a>，将 Filetile 拖入“应用程序”。Filetile 尚未经 Apple 公证。若首次打开时 macOS 提示无法验证开发者，且你信任下载来源，请在“系统设置 → 隐私与安全性”中选择“仍要打开”并确认。</p></details><details><summary>为什么系统提示授予文件夹权限？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>macOS 会保护桌面、下载等位置，你可以按需授权。访问废纸篓等受保护的位置可能需要完全磁盘访问权限。<a href="guide/#permissions">查看权限说明</a>。</p></details><details><summary>如何更新？<svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary><p>选择“Filetile → 检查更新…”，或在“设置 → 更新”中开启自动更新。下载好的更新会在退出应用时安装。</p></details>
+    <section class="faq wrap" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">FAQ</h2>
+      <details>
+        <summary>支持哪些 Mac？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>需要搭载 Apple 芯片的 Mac，运行 macOS 26 或更高版本。目前没有 Intel 版本。应用与内置帮助均支持简体中文和英文。</p>
+      </details>
+      <details>
+        <summary>可以和 Finder 一起使用吗？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>可以。Filetile 作为独立应用运行，Finder 照常可用，需要同时整理多个目录时再打开 Filetile 就好。</p>
+      </details>
+      <details>
+        <summary>下载安装需要付费吗？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>不需要。Filetile 采用 <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT 许可证</a> 免费开源。你可以在 <a href="https://github.com/Doithoo/Filetile">GitHub</a> 阅读 SwiftUI 和 AppKit 源码并自行构建。</p>
+      </details>
+      <details>
+        <summary>如何安装？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>双击打开 <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">DMG</a>，将 Filetile 拖入“应用程序”。Filetile 尚未经 Apple 公证。若首次打开时 macOS 提示无法验证开发者，且你信任下载来源，请在“系统设置 → 隐私与安全性”中选择“仍要打开”并确认。</p>
+      </details>
+      <details>
+        <summary>开发者能看到我的文件或浏览记录吗？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>不能。Filetile 不会向开发者发送文件或浏览记录。管理本机文件无需注册账号，也可以离线操作。存入云盘的文件会按云服务的设置同步，存入网络共享文件夹的文件则会传到对应的服务器。</p>
+      </details>
+      <details>
+        <summary>Filetile 会保存哪些访问记录？怎么清除？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>「<a href="guide/#sidebar">最近</a>」在这台 Mac 上保存最多 50 个文件和文件夹的路径。点击「最近 → 清除记录」只会清空列表，不会删除文件。最近使用的服务器地址可以在「<a href="guide/#servers">连接服务器</a>」里单独清除。</p>
+      </details>
+      <details>
+        <summary>哪些操作需要磁盘或本地网络权限？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>浏览普通本机文件夹不需要这两项权限。桌面、下载等位置可以按需授权；访问废纸篓等受保护的位置，可能需要<a href="guide/#permissions">完全磁盘访问权限</a>。Filetile 会使用本地网络查找附近的共享服务器。</p>
+      </details>
+      <details>
+        <summary>如何保护私密文件？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>经常使用的文件可以放进 <a href="guide/#privacy">AES-256 加密保险库</a>。解锁期间其他应用也能读取其中的文件，用完记得锁定。需要分享时，右键选择「创建加密副本…」，即可生成受密码保护的 7z 压缩包。原文件不会因此加密。密码遗失后，Filetile 无法帮你找回。</p>
+      </details>
+      <details>
+        <summary>误删文件后还能找回吗？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>如果文件还在<a href="guide/#trash">废纸篓</a>，选中它，点击「移出…」并选择恢复位置。文件来自外置硬盘时，请先接回原硬盘。「清倒废纸篓」和「立即删除」无法撤销。</p>
+      </details>
+      <details>
+        <summary>如何更新？<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+        <p>选择「Filetile → 检查更新…」，或在「设置 → 更新」中管理自动更新。检查更新时会连接 GitHub，不会上传文件内容或发送系统配置报告。更新组件会验证下载包的签名，退出应用时安装更新。</p>
+      </details>
     </section>
     <section class="end">
       <img class="icon" src="../images/icon.webp" alt="" width="80" height="80">

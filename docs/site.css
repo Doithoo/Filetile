@@ -286,8 +286,8 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
   .catalog section { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }
 .faq { max-width: 876px; padding-block: clamp(70px,9vw,132px) }
-.faq h2 { margin-bottom: 45px }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 24px 0; font-size: clamp(17px,1.6vw,20px); font-weight: 580; letter-spacing: -.025em }
+.faq h2 { margin: 0 auto 45px; text-align: center }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 24px 0; font-size: clamp(17px,1.6vw,20px); font-weight: 580; letter-spacing: -.025em; text-wrap: balance }
 .faq .i-chevron { width: 22px; transform: rotate(90deg); color: var(--sub) }
 .faq details[open] .i-chevron { transform: rotate(-90deg) }
 .faq p { margin: 0 0 24px; max-width: 740px }
