@@ -87,7 +87,11 @@ nav::after {
 .hero .wrap { width: min(96%, 1440px); padding-top: clamp(46px, 4.2vw, 68px) }
 h1,h2,h3 { text-wrap: balance; line-height: 1.07; font-weight: 620; letter-spacing: -.035em }
 h1 { font-size: clamp(3.1rem, 5.2vw, 4.25rem); margin: 22px 0 16px; font-weight: 650; letter-spacing: -.034em; word-spacing: .025em }
-h1 span { color: #0973e6; background: linear-gradient(115deg,#068af5,#1355dc); background-clip: text; -webkit-text-fill-color: transparent }
+h1 span {
+  --title-color: linear-gradient(115deg,#0579ee,#134ed7);
+  --glint: #0090eddb;
+  color: #0973e6; background-image: var(--title-color); background-clip: text; -webkit-text-fill-color: transparent;
+}
 .intro { font-size: clamp(1.1rem, 1.5vw, 1.25rem); font-weight: 400; line-height: 1.35; color: var(--sub); letter-spacing: -.02em; text-wrap: balance }
 .actions { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0 0 }
 .actions .button { width: 100%; justify-content: center }
@@ -307,7 +311,7 @@ body:has(dialog[open]) { overflow: hidden }
 :lang(zh-CN):is(p) { line-height: 1.65 }
 @media (prefers-color-scheme: dark) {
   :root { --page: #101115; --soft: #1b1c21; --ink: #f5f5f7; --sub: #bcc2ce; --blue: #68b3ff; --line: #ffffff29; --glass: #15161beb; --sky: url(images/night.webp) }
-  h1 span { background-image: linear-gradient(120deg,#7ddaff,#5994ff) }
+  h1 span { --title-color: linear-gradient(120deg,#7ddaff,#5994ff); --glint: #c5f8ffb0 }
   .daybreak::before { background-image: url(images/midnight.webp) }
   .daybreak::after { background-image: url(images/midnight-fold.webp) }
   .spec { color: #e0e8fa }
@@ -404,11 +408,35 @@ body:has(dialog[open]) { overflow: hidden }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
-  /* Only the two backdrop layers move; content stays on its own plane. */
-  .daybreak::before { animation: daylight 12s ease-in-out -5s infinite alternate paused }
-  .daybreak::after { animation: refraction 8s ease-in-out -3s infinite alternate paused }
-  .daybreak.running::before, .daybreak.running::after { animation-play-state: running }
-  body:has(dialog[open]) .daybreak::before, body:has(dialog[open]) .daybreak::after { animation-play-state: paused }
+  /* Share the backdrop's visibility state with the icon and headline. */
+  .hero { --hero-play: paused; --breath: 8s }
+  body:not(:has(dialog[open])) .hero:has(> .daybreak.running) { --hero-play: running }
+  .daybreak::before { animation: daylight 12s ease-in-out -5s infinite alternate var(--hero-play) }
+  .daybreak::after { animation: refraction 8s ease-in-out -3s infinite alternate var(--hero-play) }
+  .hero .icon { animation: lift-icon var(--breath) ease-in-out infinite var(--hero-play) }
+  .hero .wrap::before {
+    content: ""; position: absolute; left: 50%; z-index: -1; pointer-events: none;
+    width: 196px; height: 144px; margin: -32px 0 0 -98px;
+    background: radial-gradient(ellipse, #428bff55, #5dbfff1a 45%, transparent 70%);
+    animation: icon-light var(--breath) ease-in-out infinite var(--hero-play);
+  }
+  .hero h1 span {
+    background-image: linear-gradient(110deg, transparent 36%, var(--glint) 50%, transparent 64%), var(--title-color);
+    background-size: 320% 100%, 100% 100%;
+    animation: title-light var(--breath) linear infinite var(--hero-play);
+  }
+  .hero .intro { animation: introduce .65s ease-out both }
+  @keyframes introduce { from { opacity: .25; transform: translateY(5px) } }
+  @keyframes lift-icon { 50% { transform: translateY(-5px) scale(1.025) } }
+  @keyframes icon-light {
+    0%, 100% { opacity: .3; transform: scale(.85) }
+    50% { opacity: 1; transform: scale(1.08) }
+  }
+  /* Let the light pass once as the icon rises, then rest for half a cycle. */
+  @keyframes title-light {
+    0% { background-position: 100% 0, center }
+    52%, 100% { background-position: 0 0, center }
+  }
   @keyframes daylight {
     from { transform: scale(1.01); opacity: .82 }
     to { transform: translateX(1.5%) scale(1.12, 1.05) rotate(-2deg) }
@@ -439,7 +467,7 @@ body:has(dialog[open]) { overflow: hidden }
   }
 }
 @media (forced-colors: active) {
-  .daybreak, .hero::after { display: none }
+  .daybreak, .hero::after, .hero .wrap::before { display: none }
   nav::after { background: Highlight; forced-color-adjust: none }
   h1 span { -webkit-text-fill-color: currentColor }
   .button,.switch button[aria-pressed=true],.filters button[aria-pressed=true],.ratios label:has(:checked) { border: 1px solid }
