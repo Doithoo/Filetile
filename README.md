@@ -1,55 +1,104 @@
-<p align="center"><img src="docs/images/filetile.png" width="80" height="80" alt=""></p>
-<h1 align="center">Filetile</h1>
-<p align="center"><strong>A free, open-source multi-pane file manager for macOS, built with SwiftUI and AppKit.</strong><br>Keep the files you’re sorting on the left and their destination on the right.</p>
-<p align="center"><strong><a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg">Download for Mac (DMG)</a></strong> · <a href="https://doithoo.github.io/Filetile/">Website</a> · <a href="https://doithoo.github.io/Filetile/guide/">User guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
-<p align="center"><sub>macOS 26+ · Apple silicon · MIT</sub></p>
+<h1 align="center"><img src="docs/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
 
-![Filetile with Projects and Landscapes side by side. Drop Stack holds Brief.pdf and Alpine.jpg.](docs/images/en-two.webp)
+<p align="center">
+  A free, open-source multi-pane file manager for Mac.<br>
+  <sub>macOS 26+ &nbsp;·&nbsp; Apple silicon</sub>
+</p>
 
-## Work across folders in one window
+<p align="center">
+  <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg"><img src=".github/readme/en-download.svg" alt="Download Filetile for Mac (DMG)"></a>&nbsp;
+  <a href="https://doithoo.github.io/Filetile/#demo-drop-stack"><img src=".github/readme/en-demos.svg" alt="Watch Filetile demos"></a>
+</p>
 
-- **Keep both ends in view.** Split a pane horizontally or vertically and give each pane its own tabs. A window supports up to 16 panes and restores your layout next time.
-- **Look inside without leaving.** Expand a folder inline, or press Space on a folder or ZIP archive to preview its contents.
-- **Gather files from different folders.** Drag a PDF and a photo into [Drop Stack](https://doithoo.github.io/Filetile/guide/#drop-stack) in the sidebar. Select both and Option-drag them to copy them together. Clearing the list leaves the files intact.
-- **Finish a batch in place.** Drag files between folders, rename a set of photos, or compare two directories before syncing them.
-- **Keep a search in the sidebar.** Save recently modified PDFs in Downloads as a Smart Folder. Reopen it to see the originals that currently match in Spotlight.
-- **Give each folder its own layout.** Show Tags in a photo folder and Size in a delivery folder. Each tab remembers its columns per folder. Toolbar actions stay in place when you toggle captions.
+<p align="center">
+  <a href="https://doithoo.github.io/Filetile/">Website</a> ·
+  <a href="https://doithoo.github.io/Filetile/guide/">Guide</a> ·
+  <a href="https://doithoo.github.io/Filetile/changelog/">Updates</a> ·
+  <a href="README.zh-CN.md" lang="zh-CN">中文</a>
+</p>
 
-[Toolbar setup](https://doithoo.github.io/Filetile/guide/#toolbar) · [Smart Folders](https://doithoo.github.io/Filetile/guide/#smart-folders) · [File operations](https://doithoo.github.io/Filetile/guide/#files) · [Archive formats](https://doithoo.github.io/Filetile/guide/#archives) · [Release notes](https://doithoo.github.io/Filetile/changelog/)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/en-dark-workspace.webp">
+  <img src=".github/readme/en-workspace.webp" alt="Filetile with Projects and Landscapes open side by side, two files in Drop Stack and a preview of Alpine.jpg on the right.">
+</picture>
 
-## Install on macOS
+## Try Drop Stack
 
-The published app requires **macOS 26 or later** and a **Mac with Apple silicon**. There is no Intel download. The interface and built-in help are available in English and Simplified Chinese.
+Your project brief and cover photo live in different folders. Here’s how to copy them into one delivery folder without moving the originals.
 
-1. [Download the disk image (DMG)](https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg) and double-click it to open it in Finder.
-2. Drag **Filetile** onto **Applications** in the same window. After the copy finishes, eject the disk image and open Filetile from Applications.
-3. If macOS cannot verify the developer on first launch and you trust the copy downloaded from this project, go to **System Settings → Privacy & Security → Security → Open Anyway**, then confirm. Skip this step if Filetile opens normally.
+1. **Open both folders.** If you have one pane, right-click empty space and choose **Split Vertically**. Expand the project folder on the left. Select a photo on the right and press <kbd>Space</kbd> to preview it.
+2. **Collect your picks.** Drag `Brief.pdf` and `Alpine.jpg` into **Drop Stack** at the top of the sidebar. It remembers their locations without moving either file.
+3. **Copy them together.** Open the destination, select both entries in the stack and hold <kbd>⌥</kbd> as you drag them out. Check for **Copy** before releasing. Clearing the stack only clears the list.
 
-To change the interface language, open **Settings → General → Interface language**, choose a language, then quit and reopen the app.
+[Watch the 15-second demo](https://doithoo.github.io/Filetile/#demo-drop-stack) · [How dragging works across drives](https://doithoo.github.io/Filetile/guide/#files)
 
-For subsequent releases, choose **Filetile → Check for Updates…**, or enable **Settings → Updates → Automatically check for and install updates**. Sparkle verifies the signed update feed and download. Automatic updates install when you quit; you don’t have to replace the app by hand.
+## Install on your Mac
 
-[First launch](https://doithoo.github.io/Filetile/guide/#install) · [Folder access](https://doithoo.github.io/Filetile/guide/#permissions)
+**Apple silicon · macOS 26 or later.** The published build doesn’t run on Intel Macs. You can use Filetile alongside Finder.
 
-## Build from source
+[Download the latest DMG](https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg), open it and drag **Filetile** into **Applications**. Eject the disk image, then launch Filetile from Applications.
 
-On a Mac with Python 3 and Xcode 26 or later selected as the active developer directory (including the Swift toolchain, macOS SDK and icon compiler), run:
+> [!NOTE]
+> Filetile is signed by the maintainer but isn’t notarized by Apple. If macOS can’t verify the developer on first launch, choose **System Settings → Privacy & Security → Open Anyway** only if you trust the download. [First launch and troubleshooting](https://doithoo.github.io/Filetile/guide/#install)
+
+Choose **Filetile → Check for Updates…** or turn on automatic updates in **Settings → Updates**. Sparkle verifies the signature and installs the update when you quit.
+
+## Explore Filetile
+
+Split a window into up to [**16 panes**](https://doithoo.github.io/Filetile/#demo-panes), each with its own tabs. Drag the dividers to resize them. Filetile restores your folders, tabs and split proportions when you return.
+
+- **[Find files](https://doithoo.github.io/Filetile/#demo-smart-folders)** — Save a Spotlight search for PDFs modified this week, or mark a project with a custom color tag.
+- **[Rename a batch](https://doithoo.github.io/Filetile/#demo-rename)** — Preview names like `Trip-001.jpg` before applying them. Undo the whole batch with <kbd>⌘Z</kbd>.
+- **[Prepare images](https://doithoo.github.io/Filetile/#demo-images)** — Crop a cover to a square, resize a copy or convert several images at once.
+- **[Edit an archive](https://doithoo.github.io/Filetile/#demo-archives)** — Drop a missing file onto a ZIP, 7z or TAR archive. Remove a single entry if you change your mind.
+- **[Compare folders](https://doithoo.github.io/Filetile/#demo-sync)** — Review differences between your Mac and an external drive, then pick a copy direction for each file.
+- **[Connect to a server](https://doithoo.github.io/Filetile/#demo-servers)** — Browse mounted SMB, WebDAV and NFS shares alongside local folders.
+- **[Protect files](https://doithoo.github.io/Filetile/#demo-vault)** — Work in an encrypted vault or create a password-protected 7z copy to share.
+
+Press <kbd>⌘K</kbd> to find an action by name. [All 16 demos](https://doithoo.github.io/Filetile/#tour) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
+
+## Common questions
+
+<details>
+<summary>Do I need an account or a network connection?</summary>
+
+No account is required. Local file operations work offline, and recent file history stays on your Mac. Update checks contact GitHub. Cloud folders and network shares use the provider or server you choose.
+
+</details>
+
+<details>
+<summary>Does Filetile need Full Disk Access?</summary>
+
+Not for ordinary folders. Grant access to specific locations when macOS asks. Some protected locations, such as the Trash, may require Full Disk Access. [Check folder permissions](https://doithoo.github.io/Filetile/guide/#permissions)
+
+</details>
+
+<details>
+<summary>Can I change the language or toolbar?</summary>
+
+Choose English, Simplified Chinese or the system language in **Settings → General**, then quit and reopen Filetile. Right-click the toolbar to customize its buttons and labels. [Workspace settings](https://doithoo.github.io/Filetile/guide/#toolbar)
+
+</details>
+
+## Build and contribute
+
+Filetile is built with **SwiftUI and AppKit**. On a Mac with Python 3 and Xcode 26 or later selected as the active developer directory:
 
 ```sh
 git clone https://github.com/Doithoo/Filetile.git
 cd Filetile
 FILETILE_ADHOC_BUILD=1 python3 scripts/build.py
-open ".build/pro/Filetile.app"
+open .build/pro/Filetile.app
 ```
 
-The build script downloads and verifies a pinned Sparkle dependency on its first run. The command above signs a development copy locally; it does not require the maintainer’s certificate. The development app uses the same preferences domain as the installed release. To run the regression suite with temporary fixtures instead, use `python3 scripts/build.py --test`.
+The first build downloads and verifies a pinned version of Sparkle. This command signs the app locally without the maintainer’s certificate. The development build shares preferences with the installed release.
 
-See the [development guide (Chinese)](docs/DEVELOPMENT.md) for SDK selection and Xcode instructions, or the [release guide (English)](docs/UPDATES.md) for signing and distribution. See the [stability assessment and release criteria](docs/STABILITY.md) for performance measurements and remaining validation.
+Run `python3 scripts/build.py --test` for the regression suite. For bugs, include your Filetile and macOS versions, steps to reproduce, and expected and actual results. When opening a pull request against **Doithoo/Filetile**, describe the change and how you tested it.
 
-## Contributing and license
+[Report a bug or request a feature](https://github.com/Doithoo/Filetile/issues) · [Development guide (中文)](docs/DEVELOPMENT.md) · [Stability and benchmarks](docs/STABILITY.md) · [Release process](docs/UPDATES.md)
 
-[Open an issue](https://github.com/Doithoo/Filetile/issues) for a reproducible bug or a feature proposal. For a bug, include the app and macOS versions, steps to reproduce, and what you expected. For a code change, target **Doithoo/Filetile** and describe how you tested it.
+## License and credits
 
-Filetile is independently maintained by **Doithoo**, based on [Filetor](https://github.com/davidpraznik/Filetor) by **David Praznik**, creator of the upstream project and its original icon. Filetile uses its own icon. Filetile is distributed under the [MIT License](LICENSE). Sparkle and optional libwebp retain their own licenses.
+Filetile is an independent project maintained by [Doithoo](https://github.com/Doithoo) under the [MIT License](LICENSE). It builds on [Filetor](https://github.com/davidpraznik/Filetor) by David Praznik, who also designed the original Filetor icon. Filetile uses its own artwork.
 
-Filetile bundles the standalone 7-Zip executable by Igor Pavlov for encrypted copies. [License notices](Filetile/SevenZip.bundle/Contents/Resources/LICENSE.txt) · [Matching upstream source](https://github.com/ip7z/7zip/releases/tag/26.06).
+Sparkle and optional libwebp retain their own licenses. Encrypted copies use the bundled standalone 7-Zip executable by Igor Pavlov. [7-Zip notices](Filetile/SevenZip.bundle/Contents/Resources/LICENSE.txt) · [Corresponding source](https://github.com/ip7z/7zip/releases/tag/26.06)
