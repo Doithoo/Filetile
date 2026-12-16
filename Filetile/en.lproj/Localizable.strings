@@ -1031,3 +1031,6 @@
 "WebP image" = "WebP image";
 "ZIP archive" = "ZIP archive";
 "{0} bytes" = "{0} bytes";
+"Review Filetile…" = "Review Filetile…";
+"Share anonymous usage counts" = "Share anonymous usage counts";
+"Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time." = "Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time.";

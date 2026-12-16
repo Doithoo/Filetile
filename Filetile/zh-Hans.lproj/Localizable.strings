@@ -1031,3 +1031,6 @@
 "WebP image" = "WebP 图像";
 "ZIP archive" = "ZIP 压缩包";
 "{0} bytes" = "{0} 字节";
+"Review Filetile…" = "评价 Filetile…";
+"Share anonymous usage counts" = "分享匿名使用统计";
+"Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time." = "默认关闭。开启后，通过 Cloudflare 统计首次开启、每日使用及第 7、30 天的回访次数。不发送文件名、路径或设备标识。可随时关闭。";

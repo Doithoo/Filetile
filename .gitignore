@@ -34,6 +34,10 @@ folder-access.json
 # Generated builds, dependency caches, reports and release artifacts
 build/
 .build/
+.wrangler/
+wrangler.json
+wrangler.jsonc
+wrangler.toml
 *.dmg
 *.zip
 

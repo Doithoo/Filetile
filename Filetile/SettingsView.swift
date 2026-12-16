@@ -22,6 +22,7 @@ struct SettingsView: View {
     }
     static let pageKey = "settings.lastPage"
     @State private var page: Page
+    @AppStorage(UsageCounts.preference) private var usageCounts = false
     @AppStorage(NewWindowFolder.key) private var initialPath = ""
     @AppStorage("showInfoPanel") private var defaultInfo = false
     @AppStorage("toolbar.showLabels.v1") private var defaultLabels = true
@@ -222,6 +223,13 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Link(L10n.tr("Project on GitHub"), destination: URL(string: "https://github.com/\(UpdateChecker.repo)")!)
                 Link(L10n.tr("Release notes"), destination: URL(string: "https://github.com/\(UpdateChecker.repo)/releases")!)
+                Link(SupportLink.review.title, destination: SupportLink.review.url)
+            }
+            Section {
+                Toggle(L10n.tr("Share anonymous usage counts"), isOn: Binding(
+                    get: { usageCounts }, set: { UsageCounts.shared.setEnabled($0) }))
+                Text(L10n.tr("Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time."))
+                    .font(.callout).foregroundStyle(.secondary)
             }
         }
     }

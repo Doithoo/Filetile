@@ -337,3 +337,13 @@ Choose **Filetile → Check for Updates…** to check now. In **Settings → Upd
 File operations run locally. Update checks contact GitHub. The updater doesn’t upload file contents or send a system profile.
 
 Offline? Open **Help → Filetile Help**. To report a reproducible problem, choose **Help → Report an Issue…** and describe the view, steps, expected result and actual result. The editable draft includes app and macOS versions. Nothing is sent until you submit it.
+
+### Reviews and anonymous counts
+
+Choose **Help → Review Filetile…** to [share your experience](https://doithoo.github.io/Filetile/#feedback). Stars are optional. The link opens an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.
+
+**Settings → About → Share anonymous usage counts** is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.
+
+The website counts page loads by language, broad referrer categories, demo selections and download or feedback clicks. It sends neither the referring URL nor your rating to the counter. Use **Site counts** in the footer to opt out in this browser. Do Not Track and Global Privacy Control also disable counting. The site and app settings are independent.
+
+Cloudflare processes network requests, including IP addresses. Filetile stores only UTC dates, event names and totals in D1 for up to 400 days. Aggregate snapshots may be retained longer for trends. Counts cannot identify individual users or confirm installations.

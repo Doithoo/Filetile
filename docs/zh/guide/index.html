@@ -27,6 +27,7 @@
 <script src="../../appearance.js"></script>
 <link rel="stylesheet" href="../../reading.css">
 <script src="../../navigation.js" defer></script>
+<script src="../../metrics.js" defer></script>
 <script src="../../reading.js" defer></script>
 </head>
 <body id="top" class="guide">
@@ -446,6 +447,11 @@
 <p>选择「Filetile → 检查更新…」立即检查。要自动更新，在「设置 → 更新」开启「自动检查并安装更新」。下载在后台完成，退出应用时安装。查看<a href="../changelog/">更新记录</a>了解每次变化。</p>
 <p>文件操作在本机执行。检查更新会连接 GitHub，更新组件不会上传文件内容或发送系统配置报告。</p>
 <p>离线时可查看「帮助 → Filetile 帮助」。如果遇到可重复的问题，选择「帮助 → 报告问题…」，写清所在视图、操作步骤、预期和实际结果。草稿包含应用和系统版本，确认提交后才会发送。</p>
+<h3 id="评价与匿名统计">评价与匿名统计</h3>
+<p>选择「帮助 → 评价 Filetile…」<a href="https://doithoo.github.io/Filetile/zh/#feedback">分享使用感受</a>。评分可以跳过。链接会打开可编辑的 GitHub 草稿，提交后你的 GitHub 账号与评价会公开显示。请先移除私人信息。是否同意官网引用，另行勾选。</p>
+<p>「设置 → 关于 → 分享匿名使用统计」默认关闭。开启后，应用在进入前台时每个 UTC 日最多发送一次计数，区分首次开启、普通活跃、首次开启后第 7 天或第 30 天回访。为避免重复统计，关闭后仍在本机保留日期，但会停止发送。不发送文件操作、路径或设备标识。</p>
+<p>官网按语言统计页面加载次数、来源大类、演示选择、下载与反馈入口点击。统计服务不接收来源网址或星级。点击页脚「网站统计」可在当前浏览器关闭；若浏览器启用「请勿跟踪」或全局隐私控制，官网也会停用统计。网站和应用的开关相互独立。</p>
+<p>Cloudflare 处理网络请求时会接触 IP 地址。Filetile 在 D1 中只保存 UTC 日期、事件名称和总次数，最多保留 400 天。汇总快照可长期保留以观察趋势。计数无法识别个人或确认安装成功。</p>
 </section>
     </div>
   </main>
@@ -473,7 +479,8 @@
         <a href="../guide/">使用指南</a>
         <a href="../changelog/">更新记录</a>
         <a href="../#faq">常见问题</a>
-        <a href="https://github.com/Doithoo/Filetile/issues">反馈问题</a>
+        <a href="../#feedback">评价与反馈</a>
+        <button id="site-counts" role="switch" aria-checked="false" hidden>网站统计</button>
       </div>
     </div>
     <a class="back-top" href="#top" aria-label="返回顶部" title="返回顶部">

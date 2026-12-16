@@ -3,6 +3,27 @@ import AppKit
 
 extension Regression {
     static func helpTests() async throws {
+        let suite = "counts-" + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var requests: [URLRequest] = []
+        let counts = UsageCounts(defaults: defaults) { requests.append($0) }
+        let now = Date(timeIntervalSince1970: 19000 * 86400)
+        counts.recordActivation(now: now)
+        try check(requests.isEmpty, "usage reporting requires consent")
+        counts.setEnabled(true, now: now)
+        counts.setEnabled(false)
+        counts.recordActivation(now: now.addingTimeInterval(86400))
+        try check(requests.count == 1, "opting out stops reporting")
+        counts.setEnabled(true, now: now)
+        let reopened = UsageCounts(defaults: defaults) { requests.append($0) }
+        for day in [0, 2, 7, 7, 8, 30, 31] {
+            reopened.recordActivation(now: now.addingTimeInterval(Double(day * 86400)))
+        }
+        try check(requests.map { $0.url?.lastPathComponent } == ["first","active","return7","active","return30","active"]
+                  && requests.allSatisfy { $0.httpMethod == "POST" && $0.url?.scheme == "https"
+                      && $0.url?.query == nil && $0.httpBody == nil },
+                  "daily requests contain only fixed events and survive app restarts")
         let state = HelpState()
         state.query = "  EXPAND  "
         try check(state.topics.contains { $0.title == "Expand folders in place" }, "offline help search ignores case and surrounding spaces")
@@ -20,6 +41,11 @@ extension Regression {
             let success = link.open { opened = $0; return true }
             guard let url = opened, let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
                 throw FileOperationSafety.failure("Support action did not open a URL")
+            }
+            if link == .review {
+                try check(success && url.scheme == "https" && url.host == "doithoo.github.io"
+                          && url.path.hasPrefix("/Filetile") && url.fragment == "feedback", "review opens the website form")
+                continue
             }
             try check(success && url.scheme == "https" && url.host == "github.com" && components.path.hasPrefix("/Doithoo/Filetile"),
                       "\(link.title) opens this product's independent HTTPS repository")

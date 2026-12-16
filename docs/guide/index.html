@@ -27,6 +27,7 @@
 <script src="../appearance.js"></script>
 <link rel="stylesheet" href="../reading.css">
 <script src="../navigation.js" defer></script>
+<script src="../metrics.js" defer></script>
 <script src="../reading.js" defer></script>
 </head>
 <body id="top" class="guide">
@@ -446,6 +447,11 @@
 <p>Choose <strong>Filetile → Check for Updates…</strong> to check now. In <strong>Settings → Updates</strong>, enable <strong>Automatically check for and install updates</strong> for background downloads. Installation takes place when you quit. See <a href="../changelog/">what’s new</a> for changes in each version.</p>
 <p>File operations run locally. Update checks contact GitHub. The updater doesn’t upload file contents or send a system profile.</p>
 <p>Offline? Open <strong>Help → Filetile Help</strong>. To report a reproducible problem, choose <strong>Help → Report an Issue…</strong> and describe the view, steps, expected result and actual result. The editable draft includes app and macOS versions. Nothing is sent until you submit it.</p>
+<h3 id="reviews-and-anonymous-counts">Reviews and anonymous counts</h3>
+<p>Choose <strong>Help → Review Filetile…</strong> to <a href="https://doithoo.github.io/Filetile/#feedback">share your experience</a>. Stars are optional. The link opens an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.</p>
+<p><strong>Settings → About → Share anonymous usage counts</strong> is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.</p>
+<p>The website counts page loads by language, broad referrer categories, demo selections and download or feedback clicks. It sends neither the referring URL nor your rating to the counter. Use <strong>Site counts</strong> in the footer to opt out in this browser. Do Not Track and Global Privacy Control also disable counting. The site and app settings are independent.</p>
+<p>Cloudflare processes network requests, including IP addresses. Filetile stores only UTC dates, event names and totals in D1 for up to 400 days. Aggregate snapshots may be retained longer for trends. Counts cannot identify individual users or confirm installations.</p>
 </section>
     </div>
   </main>
@@ -473,7 +479,8 @@
         <a href="../guide/">User guide</a>
         <a href="../changelog/">What’s new</a>
         <a href="../#faq">FAQ</a>
-        <a href="https://github.com/Doithoo/Filetile/issues">Feedback</a>
+        <a href="../#feedback">Reviews &amp; feedback</a>
+        <button id="site-counts" role="switch" aria-checked="false" hidden>Site counts</button>
       </div>
     </div>
     <a class="back-top" href="#top" aria-label="Back to top" title="Back to top">

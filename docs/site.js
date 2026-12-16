@@ -407,3 +407,47 @@ function setupSamples() {
   };
 }
 setupSamples();
+
+// Drafts are editable on GitHub. Neither selecting a star nor opening a
+// draft counts as a review; only the submitted issue is used for ratings.
+{
+  const zh = document.documentElement.lang.startsWith('zh');
+  const card = document.querySelector('.review-card');
+  const stars = card.querySelector('.stars');
+  const labels = zh ? ['可选评分','很不满意','不太满意','一般','满意','非常满意']
+                    : ['Optional rating','Very dissatisfied','Dissatisfied','Neutral','Satisfied','Very satisfied'];
+  let rating = 0;
+  const draft = (link, body) => {
+    const url = new URL(link.href);
+    url.searchParams.set('body', body);
+    link.href = url.href;
+  };
+  const paint = n => [...stars.children].forEach((button, i) => {
+    button.classList.toggle('lit', i < n);
+    button.setAttribute('aria-pressed', rating === i + 1);
+  });
+  function select(n) {
+    rating = n;
+    paint(n);
+    card.querySelector('small').textContent = (n ? n + '/5 · ' : '') + labels[n];
+    const questions = zh
+      ? '最近一次用 Filetile 做了什么？\n\n\n哪一步让你想继续用，或换回访达？\n\n\n- [ ] 同意官网引用以上评价并链接到本条公开反馈。'
+      : 'What did you last use Filetile for?\n\n\nWhat made you keep using it or go back to Finder?\n\n\n- [ ] Filetile may quote this review on its website and link to this public issue.';
+    draft(card.querySelector('#write-review'), (n ? 'Rating: ' + n + '/5\n\n' : '') + questions);
+  }
+  for (let n = 1; n <= 5; n++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.ariaLabel = n + '/5 · ' + labels[n];
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.4 7 .9-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-.9Z"/></svg>';
+    button.onmouseenter = () => paint(n);
+    button.onclick = () => select(rating === n ? 0 : n);
+    stars.append(button);
+  }
+  stars.onmouseleave = () => paint(rating);
+  select(0);
+  card.querySelector('fieldset').hidden = false;
+  const [bug, feature] = card.querySelectorAll('.review-links a');
+  draft(bug, zh ? '发生了什么？\n\n复现步骤：\n\n预期结果：\n\nFiletile 和 macOS 版本：\n\n请先移除截图和描述中的私人信息。' : 'What happened?\n\nSteps to reproduce:\n\nExpected result:\n\nFiletile and macOS versions:\n\nRemove private details from descriptions and screenshots.');
+  draft(feature, zh ? '你想完成什么任务？\n\n现在怎样操作？\n\n希望怎样改进？' : 'What are you trying to do?\n\nHow do you do it today?\n\nWhat would help?');
+}

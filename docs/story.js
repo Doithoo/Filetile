@@ -315,6 +315,7 @@
   }
 
   function select(link) {
+    document.dispatchEvent(new CustomEvent('demoselect', { detail: link.dataset.demo }));
     history.replaceState(null, '', link.hash);
     choose(link);
     syncLocation();

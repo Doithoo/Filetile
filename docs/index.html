@@ -56,6 +56,7 @@
 }
 </script>
 <script src="navigation.js" defer></script>
+<script src="metrics.js" defer></script>
 <link rel="stylesheet" href="story.css">
 <script src="site.js" defer></script>
 <script src="tours.js" defer></script>
@@ -691,6 +692,26 @@
         </div>
       </div>
     </section>
+    <section class="feedback wrap" id="feedback" aria-labelledby="feedback-title">
+      <div>
+        <h2 id="feedback-title">How does Filetile fit your day?</h2>
+        <p>Maybe two panes saved you a dozen trips between folders. Or maybe you went back to Finder. We’d like to hear about either.</p>
+        <a class="text-link" href="https://github.com/Doithoo/Filetile/issues?q=is%3Aissue%20in%3Atitle%20%22%5BReview%5D%22" target="_blank" rel="noopener noreferrer">Browse public reviews ↗</a>
+      </div>
+      <div class="review-card">
+        <fieldset hidden>
+          <legend>Your experience</legend>
+          <div class="stars"></div>
+          <small aria-live="polite">Optional rating</small>
+        </fieldset>
+        <a class="button primary" id="write-review" href="https://github.com/Doithoo/Filetile/issues/new?title=%5BReview%5D%20" target="_blank" rel="noopener noreferrer">Write a review ↗</a>
+        <p>Opens an editable GitHub draft. Your review is public only after you submit it.</p>
+        <div class="review-links">
+          <a href="https://github.com/Doithoo/Filetile/issues/new?title=%5BBug%5D%20" target="_blank" rel="noopener noreferrer">Report a bug ↗</a>
+          <a href="https://github.com/Doithoo/Filetile/issues/new?title=%5BFeature%5D%20" target="_blank" rel="noopener noreferrer">Suggest a feature ↗</a>
+        </div>
+      </div>
+    </section>
     <section class="news wrap" id="news" aria-labelledby="news-title">
       <header>
         <h2 id="news-title">What’s new</h2>
@@ -721,7 +742,7 @@
       </details>
       <details name="faq">
         <summary>Does Filetile send my files or activity to the developer?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
-        <p>No. You can manage local files offline without a Filetile account. Your recent file history stays on your Mac. If you save to a cloud folder or a network share, your provider or server handles the transfer.</p>
+        <p>Files and browsing history stay on your Mac unless you use a cloud folder or a network share. Anonymous app usage counts are off by default in Settings → About. This site counts page views, source categories and clicks without visitor IDs. Turn site counts off in the footer. <a href="guide/#updates">What gets counted?</a></p>
       </details>
       <details name="faq">
         <summary>How do I clear my recent files and servers?<svg aria-hidden="true" class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
@@ -775,7 +796,8 @@
         <a href="guide/">User guide</a>
         <a href="changelog/">What’s new</a>
         <a href="#faq">FAQ</a>
-        <a href="https://github.com/Doithoo/Filetile/issues">Feedback</a>
+        <a href="#feedback">Reviews &amp; feedback</a>
+        <button id="site-counts" role="switch" aria-checked="false" hidden>Site counts</button>
       </div>
     </div>
     <a class="back-top" href="#top" aria-label="Back to top" title="Back to top">

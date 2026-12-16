@@ -236,6 +236,7 @@ def render(zh, slug, entries):
 <script src="{assets}appearance.js"></script>
 <link rel="stylesheet" href="{assets}reading.css">
 <script src="{assets}navigation.js" defer></script>
+<script src="{assets}metrics.js" defer></script>
 <script src="{assets}reading.js" defer></script>
 </head>
 <body id="top" class="{slug}">

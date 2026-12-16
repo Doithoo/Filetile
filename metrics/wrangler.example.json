@@ -1,0 +1,14 @@
+{
+  "name": "filetile-counts",
+  "main": "../../metrics/worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "triggers": { "crons": ["27 2 * * *"] },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "filetile-counts",
+    "database_id": "REPLACE_LOCALLY"
+  }]
+}

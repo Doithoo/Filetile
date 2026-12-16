@@ -31,6 +31,7 @@ final class FiletileApplicationDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
+        UsageCounts.shared.recordActivation()
         FolderAccess.recordDiagnostics()
     }
 

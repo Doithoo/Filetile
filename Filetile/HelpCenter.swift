@@ -3,10 +3,11 @@ import AppKit
 import Observation
 
 enum SupportLink: CaseIterable {
-    case issue, suggestion, releases, project
+    case review, issue, suggestion, releases, project
 
     var title: String {
         switch self {
+        case .review: L10n.tr("Review Filetile…")
         case .issue: L10n.tr("Report an Issue…")
         case .suggestion: L10n.tr("Suggest a Feature…")
         case .releases: L10n.tr("Release Notes")
@@ -23,6 +24,9 @@ enum SupportLink: CaseIterable {
     var url: URL {
         var components = URLComponents(string: "https://github.com/\(UpdateChecker.repo)")!
         switch self {
+        case .review:
+            let language = L10n.language == "zh-Hans" ? "zh/" : ""
+            return URL(string: "https://doithoo.github.io/Filetile/" + language + "#feedback")!
         case .project: break
         case .releases: components.path += "/releases/latest"
         case .issue, .suggestion:
@@ -62,6 +66,7 @@ struct HelpCommands: Commands {
                 .keyboardShortcut("?", modifiers: .command)
             Button(L10n.tr("Keyboard Shortcuts")) { HelpCenter.shared.show(.shortcuts) }
             Divider()
+            Button(SupportLink.review.title) { SupportLink.review.openInBrowser() }
             Button(SupportLink.issue.title) { SupportLink.issue.openInBrowser() }
             Button(SupportLink.suggestion.title) { SupportLink.suggestion.openInBrowser() }
             Divider()
