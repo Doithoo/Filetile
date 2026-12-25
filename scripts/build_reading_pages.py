@@ -98,7 +98,11 @@ def guide(zh, assets, release):
         for filename in (image, dark):
             if not (DOCS / "images" / filename).is_file():
                 raise ValueError(f"Missing guide image {filename} in {source}")
-        width, height = (677, 288) if mode == "stack.webp" else (1680, 945)
+        width, height = {
+            "stack.webp": (677, 288), "airdrop.webp": (600, 324),
+            "gallery.webp": (1160, 680), "search.webp": (526, 268),
+            "toolbar.webp": (880, 660), "appearance.webp": (770, 580),
+        }.get(mode, (1680, 945))
         return (f'<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
                 f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>')
 

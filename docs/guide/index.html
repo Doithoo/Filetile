@@ -43,7 +43,7 @@
       <a href="../#compare">Compare</a></div>
       <div class="utilities">
         <a class="language" lang="zh-CN" href="../zh/guide/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>简体中文</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.37.0/Filetile-arm64.dmg">Download</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">Download</a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Menu"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -64,7 +64,7 @@
 <h3>Workspace</h3>
 <a href="#panes">Panes, tabs and windows</a>
 <a href="#sidebar">Favorites, Recents and cloud drives</a>
-<a href="#browse">Paths and list view</a>
+<a href="#browse">Paths and folder views</a>
 <a href="#preview">Previews and file info</a>
 <h3>Organize files</h3>
 <a href="#files">Copy, move and undo</a>
@@ -112,13 +112,16 @@
 <h2><a href="#install">Install and open Filetile</a></h2>
 <p>Choose <strong>About This Mac</strong> in the Apple menu. You need a Mac with Apple silicon and macOS 26 or later. There’s no Intel build.</p>
 <ol type="1">
-<li><a href="https://github.com/Doithoo/Filetile/releases/download/v0.37.0/Filetile-arm64.dmg">Download the disk image</a> and double-click the DMG.</li>
+<li><a href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">Download the disk image</a> and double-click the DMG.</li>
 <li>Drag Filetile to Applications. Once the copy finishes, eject the disk image. Open Filetile from Applications.</li>
 <li>If macOS can’t verify the developer and you trust the download, go to <strong>System Settings → Privacy &amp; Security</strong>. Find Filetile and click <strong>Open Anyway</strong>, then confirm. This option appears only after you try to open the app.</li>
 </ol>
 <blockquote>
 <p>Filetile uses the maintainer’s signing certificate. It isn’t signed with an Apple Developer ID or notarized by Apple. If macOS says the app is damaged or will damage your computer, stop and read <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a>.</p>
 </blockquote>
+<p><strong>First launch.</strong> Quick Start uses a set of sample photos to show how to split panes, copy without moving originals, use Drop Stack, preview with Space, number photos in a batch and search this Mac. The demos never read or change your files.</p>
+<p>Use the controls below each demo to pause, step through it or replay it. With Reduce Motion enabled, click <strong>Next step</strong> to advance manually. Click a dot to jump to a topic, press Return for the next page, or press Esc or click <strong>Skip</strong> to start working. Replay the tour from <strong>Help → Quick Start…</strong> anytime. Updates won’t repeat it.</p>
+<p><strong>Tips.</strong> A short tip may appear the first time you select, drag or search for files. Click × to dismiss it. Use <strong>Settings → General → Show tips while working</strong> to turn tips off or on. Replaying Quick Start doesn’t reset the tips you’ve seen.</p>
 <p>You can use Filetile alongside Finder. Grant access to individual folders as you need them. If a location stays unavailable, see <a href="#permissions">folder access</a>.</p>
 </section>
 <section id="panes" tabindex="-1">
@@ -127,28 +130,35 @@
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-three.webp"><img src="../images/en-three.webp" width="1680" height="945" alt="One wide pane alongside two stacked panes" loading="lazy"></picture>
 <ul>
 <li><strong>Resize:</strong> Drag a divider, or double-click it to give both sides equal space.</li>
-<li><strong>Rearrange:</strong> Drag the grip at the start of a tab bar. Drop in another pane’s center to swap, or at an edge to move there. Look for the highlighted area before releasing. Press <kbd>Esc</kbd> to cancel.</li>
-<li><strong>Choose where to work:</strong> A short underline marks the active pane’s tab. Click a pane before using the sidebar or Go menu.</li>
+<li><strong>Rearrange:</strong> Drag the icon at the left edge of a pane’s header. Drop in another pane’s center to swap, or at an edge to move there. Look for the highlighted area before releasing. Press <kbd>Esc</kbd> to cancel.</li>
+<li><strong>Choose where to work:</strong> The active pane’s icon uses your accent color. Click a pane before using the sidebar or Go menu.</li>
 </ul>
-<p><strong>Use tabs to hold your place.</strong> Press <kbd>⌘T</kbd> to add a tab. Drag tabs to reorder them. Hover over a tab to reveal its close button. Closing the last tab removes that pane. Closing the last pane closes the window.</p>
+<p><strong>Use tabs to hold your place.</strong> Click <strong>+</strong> at the right end of the header or press <kbd>⌘T</kbd> to add a tab. Drag tabs to reorder them. Hover over a tab to reveal its close button. Closing the last tab removes that pane. Closing the last pane closes the window.</p>
 <p>Press <kbd>⇧⌘T</kbd> to reopen a tab you closed by mistake. Use <kbd>⌘N</kbd> for a separate window. Your workspace restores tabs, folders and split proportions across launches.</p>
 </section>
 <section id="sidebar" tabindex="-1">
 <h2><a href="#sidebar">Favorites, Recents and cloud drives</a></h2>
 <p><strong>Keep a folder handy.</strong> Drag a folder into Favorites, or right-click it and choose <strong>Add to Favorites</strong>. Drag a favorite to reorder it. <strong>Remove from Favorites</strong> removes the shortcut and leaves the folder on disk.</p>
 <p><strong>Find yesterday’s work.</strong> Recents shows up to 50 files and folders opened in Filetile. Right-click a single result and choose <strong>Show in Folder</strong> to locate the original. <strong>Clear History</strong> above the list clears the record without deleting files. Paths inside vaults and Trash stay out of Recents.</p>
-<p><strong>Open cloud folders.</strong> Cloud lists iCloud Drive and local folders supplied by installed providers such as Dropbox, OneDrive and Google Drive. If a location is missing, make sure the provider is set up on this Mac and its folder appears in Finder.</p>
+<p><strong>Send to a nearby device.</strong> Drag files or folders onto <strong>AirDrop</strong> below Recents, then choose a recipient in the system window. With nothing selected, click AirDrop to see nearby devices in Finder.</p>
+<p><strong>Open cloud folders.</strong> Cloud lists iCloud Drive and local folders supplied by providers such as Dropbox, OneDrive and Google Drive. iCloud Drive includes visible app folders alongside your own files. Open an app folder to work with its documents. Go Up takes you back to iCloud Drive.</p>
+<p><strong>Check iCloud sync.</strong> Hover over <strong>iCloud Drive</strong> and click the status icon on the right. Filetile checks the root folder without changing your current folder. A checkmark means the root is up to date, arrows mean a transfer is in progress, and a pause or warning icon indicates a pause or a problem. A question mark means the status is unavailable. The time shown is when Filetile checked the root folder, not when the entire drive last synced. Check Finder for individual files.</p>
+<p><strong>Manage sidebar locations.</strong> Right-click a favorite, device or cloud drive to open it in a new tab or window, copy its path or get info. On a cloud drive, <strong>Remove from Sidebar</strong> hides only the shortcut. Right-click the <strong>Cloud</strong> heading to restore it or refresh the list. If a provider is missing, check that its folder appears in Finder.</p>
 <p>Click a section heading to collapse or expand it. Drag headings such as Favorites, Devices and Tags to change their order. The <a href="#drop-stack">temporary collection area</a> stays at the top when enabled.</p>
 </section>
 <section id="browse" tabindex="-1">
-<h2><a href="#browse">Paths and list view</a></h2>
-<p><strong>Go straight to a path.</strong> Click empty space in the path bar to copy or edit the full path. Spaces, Chinese characters and relative paths work too. Use the arrow keys to select a suggestion, <kbd>Tab</kbd> to complete it and Return to go. Click the ellipsis in a long path to jump to a parent folder.</p>
+<h2><a href="#browse">Paths and folder views</a></h2>
+<p><strong>Choose a view.</strong> Click the view icon with the two small chevrons in the toolbar, or open <strong>View</strong> in the menu bar. Choose <strong>Icon View</strong> (<kbd>⌘1</kbd>), <strong>List View</strong> (<kbd>⌘2</kbd>) or <strong>Gallery View</strong> (<kbd>⌘4</kbd>). The checkmark follows the active pane. Each tab remembers your choice for each folder, so you can use a list and a gallery side by side, even for the same folder.</p>
+<p><strong>Pick a set of photos.</strong> Select a photo and press <kbd>⌘4</kbd>. Click a thumbnail or use <kbd>←</kbd> and <kbd>→</kbd> to compare images. The large preview fits the whole image. When space allows, you’ll see the original pixel dimensions and file size for supported photos. Hold Shift to select a range, or ⌘-click individual thumbnails. Drag the selection into another pane or Drop Stack. Press Space for Quick Look, including supported documents and videos.</p>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-gallery.webp"><img src="../images/en-gallery.webp" width="1160" height="680" alt="Bay.jpg in Gallery with the project list on the left" loading="lazy"></picture>
+<p><a href="https://doithoo.github.io/Filetile/#demo-gallery">Watch the Gallery demo</a></p>
+<p><strong>Go straight to a path.</strong> Click empty space in the pane header to copy or edit the full path. Spaces, Chinese characters and relative paths work too. Use the arrow keys to select a suggestion, <kbd>Tab</kbd> to complete it and Return to go. You can also right-click the current folder name and choose <strong>Edit path</strong>.</p>
 <p><strong>Browse a folder tree.</strong> In List View, click a folder’s triangle or use the left and right arrow keys. Choose <strong>View → Expand All Folders</strong> for the active pane. You can stop expansion in a large tree. To inspect an app’s internal files, right-click it and choose <strong>Show Package Contents</strong>.</p>
-<p><strong>Choose columns for this folder.</strong> Right-click a heading to show Tags or hide other columns. Drag headings to reorder them and edges to resize. Each tab remembers a layout for each folder, even with the same folder open in two panes. Without a saved layout, narrow panes give names priority.</p>
+<p><strong>Choose columns for this folder.</strong> Tags appear next to names by default. Right-click a heading to show Tags or hide other columns. Drag headings to reorder them and edges to resize. Each tab remembers a layout for each folder, even with the same folder open in two panes. Without a saved layout, narrow panes give names priority.</p>
 <p><strong>Go → Back</strong> restores your selection, scroll position, sort order, expanded folders and filters. Each tab keeps up to 64 back steps in memory until you close it. For recently opened files and folders, choose <strong>Recents</strong> in the sidebar.</p>
 <h3 id="browse-without-typing">Browse without typing</h3>
-<p>Click the small arrow beside a folder in the path bar to browse its subfolders. The <strong>Go To</strong> toolbar button also offers Favorites and recent folders. Click an arrow to look inside, or click a name to open that location. Right-click a folder in the file list to open it in a new tab or window.</p>
-<p>Use <strong>View → Expand Selected Folders</strong> for just a few folders, or <strong>Collapse All Folders</strong> to start over. If triangles are missing, switch from icons to List View and clear the search filters. Apps and symbolic links don’t expand like regular folders. In a very large tree, open a subfolder to continue past the display limit.</p>
+<p>Click the current folder name to jump to any parent folder. With multiple tabs, click once to select a tab and again to see its parent folders. Choose <strong>Go → Go to Folder…</strong> or press <kbd>⇧⌘G</kbd> to browse subfolders, Favorites and recent folders. Click an arrow to look inside, or click a name to open that location. Right-click a folder in the file list to open it in a new tab or window.</p>
+<p>Use <strong>View → Expand Selected Folders</strong> for just a few folders, or <strong>Collapse All Folders</strong> to start over. If triangles are missing, switch to List View and clear the search filters. Apps and symbolic links don’t expand like regular folders. In a very large tree, open a subfolder to continue past the display limit.</p>
 </section>
 <section id="preview" tabindex="-1">
 <h2><a href="#preview">Previews and file info</a></h2>
@@ -163,7 +173,7 @@
 </section>
 <section id="files" tabindex="-1">
 <h2><a href="#files">Copy, move and undo</a></h2>
-<p>Right-click an item to copy, cut or choose <strong>Move to…</strong> for a specific destination. To paste or create a file or folder, open the destination folder and right-click empty space. Recents, tags and recursive searches can combine many locations, so you can’t paste directly into those views.</p>
+<p>Right-click an item to copy, cut or choose <strong>Move to…</strong> for a specific destination. If another pane can accept transfers, look under <strong>More Actions</strong> for the folder chooser. To paste or create a file or folder, open the destination folder and right-click empty space. Recents, tags and recursive searches can combine many locations, so you can’t paste directly into those views.</p>
 <h3 id="what-happens-when-you-drag">What happens when you drag?</h3>
 <ul>
 <li>Drag within a volume to <strong>move</strong>. Drag across volumes, such as from your Mac to an external drive, to <strong>copy</strong>. Mixed or unknown source volumes also default to copying.</li>
@@ -172,7 +182,7 @@
 </ul>
 <p><strong>Wrong destination?</strong> Click Undo in the notice at the bottom of the window. Or right-click in that window and check the operation named next to Undo before pressing <kbd>⌘Z</kbd>. Press <kbd>⇧⌘Z</kbd> to redo.</p>
 <h3 id="send-files-straight-to-another-pane">Send files straight to another pane</h3>
-<p>Choose <strong>Copy to…</strong> or <strong>Move to…</strong> to pick a destination. If it’s already open in another pane, select the files and press <kbd>F5</kbd> to copy or <kbd>F6</kbd> to move. With one other eligible pane, the transfer starts directly. With several, choose a destination from the list.</p>
+<p>With one eligible destination, the menu shows its name, for example <strong>Copy to “T9”</strong>. For a different folder, choose <strong>More Actions → Copy to…</strong> or <strong>Move to…</strong>. If it’s already open in another pane, select the files and press <kbd>F5</kbd> to copy or <kbd>F6</kbd> to move. With one other eligible pane, the transfer starts directly. With several, choose a destination from the list.</p>
 <h3 id="handle-a-name-conflict">Handle a name conflict</h3>
 <p>Compare the dates and sizes in the prompt. <strong>Keep Both</strong> gives the incoming item a new name. <strong>Skip</strong> leaves this pair alone. <strong>Replace</strong> substitutes the incoming item for the one at the destination. <strong>Merge</strong> combines two folders and checks their contents for conflicts. Use <strong>Apply to all</strong> only when you want the same choice for later conflicts in this transfer.</p>
 <p>Click the transfer indicator in the toolbar to see progress and the current filename. Click the × next to a cancellable job to stop it. Check what already arrived: stopping a transfer doesn’t undo completed items.</p>
@@ -214,18 +224,21 @@
 </ol>
 <p>Template edits are saved. <strong>Reset template</strong> restores a built-in layout without changing project folders already on disk.</p>
 <h3 id="wrap-up-a-finished-project">Wrap up a finished project</h3>
-<p>Right-click one folder and choose <strong>Archive Project…</strong>. Check the dated ZIP name and choose a destination outside the project. Filetile tests the ZIP before moving the original to Trash.</p>
+<p>Right-click one folder and choose <strong>More Actions → Archive Project…</strong>. Check the dated ZIP name and choose a destination outside the project. Filetile tests the ZIP before moving the original to Trash.</p>
 <blockquote>
 <p>To keep working in the original folder, uncheck <strong>Move the original folder to Trash</strong>. For a simple copy in a different format, use <a href="#archives">Compress To</a> instead.</p>
 </blockquote>
 </section>
 <section id="smart-folders" tabindex="-1">
 <h2><a href="#smart-folders">Search and Smart Folders</a></h2>
-<p>Press <kbd>⌘F</kbd> or click the magnifying glass in the path bar to filter by name, kind, extension, date or size. If you often make the same search, save it in the sidebar.</p>
+<p><strong>Search This Mac.</strong> Click the toolbar magnifying glass or press <kbd>⌘F</kbd> and type part of a file or folder name. Matches come from locations indexed by Spotlight, even outside your open folders. Each match shows its parent path. Click a match or use <kbd>↑</kbd> / <kbd>↓</kbd> and <kbd>Return</kbd> to open it. Click the folder icon beside a match to select the original in the active pane. Press <kbd>Esc</kbd> or click outside to close the search without changing your panes.</p>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-search.webp"><img src="../images/en-search.webp" width="526" height="268" alt="Atlas in the toolbar search results with its parent path" loading="lazy"></picture>
+<p><a href="https://doithoo.github.io/Filetile/#demo-search">Watch the Search This Mac demo</a></p>
+<p><strong>Search one pane.</strong> Click the magnifying glass in the pane header or press <kbd>⇧⌘F</kbd> to filter by name, kind, extension, date or size. You can include subfolders and save the search in the sidebar.</p>
 <h3 id="example-keep-track-of-downloaded-pdfs">Example: keep track of downloaded PDFs</h3>
 <ol type="1">
-<li>In Downloads, click the magnifying glass. Enter <code>pdf</code> as the extension, choose a modification date range and decide whether to include subfolders.</li>
-<li>Choose <strong>Save as Smart Folder…</strong> above the results and name it Downloaded PDFs. You can also start with <strong>New Smart Folder…</strong> in the sidebar.</li>
+<li>In Downloads, click the magnifying glass in the pane header. Enter <code>pdf</code> as the extension, choose a modification date range and decide whether to include subfolders.</li>
+<li>Choose <strong>Save as Smart Folder…</strong> above the results and name it Downloaded PDFs. You can also hover over <strong>Smart Folders</strong> in the sidebar and click <strong>+</strong>.</li>
 <li>Open the saved name in the sidebar. Results follow Spotlight’s index. Right-click a match and choose <strong>Show in Folder</strong> to go to the original.</li>
 </ol>
 <blockquote>
@@ -238,8 +251,8 @@
 <h2><a href="#tags">Tags and custom colors</a></h2>
 <p>Use a Smart Folder when a rule can find the files. Use a tag when you want to choose them yourself. For example, group documents from several projects under Needs Review.</p>
 <ol type="1">
-<li>Click <strong>New Tag…</strong> in the sidebar. Enter Needs Review. Pick a swatch, open the system color picker or enter a six-digit color such as <code>#28A58D</code>.</li>
-<li>Select files or folders, right-click and choose the new name under <strong>Tags</strong>. Click the sidebar tag to see matches. To see tags in List View, right-click the column header and enable Tags.</li>
+<li>Hover over <strong>Tags</strong> in the sidebar and click <strong>+</strong>. Enter Needs Review. Pick a swatch, open the system color picker or enter a six-digit color such as <code>#28A58D</code>.</li>
+<li>Select files or folders, right-click and choose the new name under <strong>Tags</strong>. Click the sidebar tag to see matches. To give tags a separate column in List View, right-click the column header and enable Tags.</li>
 <li>To change a custom color, right-click the tag in the sidebar or All Tags and choose <strong>Tag Color…</strong>. Custom colors affect Filetile only.</li>
 </ol>
 <p><strong>All Tags</strong> also lists the seven standard tags, tags found while browsing, tags hidden in older versions and local tags discovered by Spotlight.</p>
@@ -263,8 +276,8 @@
 <p><strong>Convert a batch.</strong> Select one or more images, right-click <strong>Convert To</strong> and pick a format. Depending on available encoders, choices include PNG, JPEG, HEIC, WebP, AVIF, TIFF, GIF and BMP. Non-images and files already in the target format are skipped.</p>
 <p>Originals stay intact. Animated and multipage images produce a single still, so keep the original if you need the animation.</p>
 <h3 id="prepare-a-smaller-copy-for-the-web">Prepare a smaller copy for the web</h3>
-<p>Right-click one or more images and choose <strong>Optimize…</strong>. Set the longest side to 1920, 1280 or a custom pixel value. Smaller images won’t be enlarged. The quality slider applies to JPEG, HEIC and WebP. You can also convert to sRGB and remove metadata.</p>
-<p>Choose <strong>Next to original</strong> for a separate <code>-web</code> copy. <strong>Replace</strong> moves the originals to Trash and supports <kbd>⌘Z</kbd>. If all you want is to remove metadata, the separate <strong>Strip Metadata</strong> command creates a <code>-clean</code> copy.</p>
+<p>Right-click one or more images and choose <strong>More Actions → Optimize…</strong>. Set the longest side to 1920, 1280 or a custom pixel value. Smaller images won’t be enlarged. The quality slider applies to JPEG, HEIC and WebP. You can also convert to sRGB and remove metadata.</p>
+<p>Choose <strong>Next to original</strong> for a separate <code>-web</code> copy. <strong>Replace</strong> moves the originals to Trash and supports <kbd>⌘Z</kbd>. If all you want is to remove metadata, the separate <strong>More Actions → Strip Metadata</strong> command creates a <code>-clean</code> copy.</p>
 <p><strong>Rotate Left</strong> and <strong>Rotate Right</strong> under <strong>File → Image Tools</strong> change the selected images in place. Duplicate them first if you need the original orientation.</p>
 </section>
 <section id="cleanup" tabindex="-1">
@@ -278,12 +291,19 @@
 </section>
 <section id="sharing" tabindex="-1">
 <h2><a href="#sharing">Share, open and copy paths</a></h2>
+<h3 id="send-photos-to-your-iphone-with-airdrop">Send photos to your iPhone with AirDrop</h3>
+<p>Select the photos in the active pane and click <strong>AirDrop</strong> in Favorites. To send items from several folders together, collect them in Drop Stack, select them there and drag them onto AirDrop. Only the dragged items are shared. Choose your iPhone in the macOS window. Cancelling leaves the originals and Drop Stack untouched.</p>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-airdrop.webp"><img src="../images/en-airdrop.webp" width="600" height="324" alt="Two files selected in Drop Stack above the AirDrop shortcut" loading="lazy"></picture>
+<p><a href="https://doithoo.github.io/Filetile/#demo-airdrop">Watch the AirDrop demo</a></p>
+<p>Choose <strong>Go → AirDrop</strong> to browse nearby devices in Finder. To share from the toolbar, add AirDrop in <strong>Customize Toolbar</strong>. You can also press <kbd>⌘K</kbd> and search for AirDrop.</p>
+<p>Right-click <strong>AirDrop</strong> to choose other files or view nearby devices in Finder without clearing your selection. If a device is missing, check Wi-Fi, Bluetooth and the receiving device’s AirDrop settings. To bring back a hidden shortcut, turn on <strong>Show AirDrop in sidebar</strong> in <strong>Settings → Window &amp; Toolbar</strong>.</p>
+<h3 id="other-ways-to-share-and-open-items">Other ways to share and open items</h3>
 <ul>
 <li><strong>Send a file.</strong> Right-click your selection and open <strong>Share</strong>. Available services depend on the selection and can include AirDrop, Mail and Messages.</li>
-<li><strong>Choose an app.</strong> Use <strong>Open With</strong> to see compatible apps, or <strong>Other…</strong> to choose one manually. Use <strong>Reveal in Finder</strong> to select the same items in Finder.</li>
+<li><strong>Choose an app.</strong> Use <strong>Open With</strong> to see compatible apps, or <strong>Other…</strong> to choose one manually. Use <strong>More Actions → Reveal in Finder</strong> to select the same items in Finder.</li>
 <li><strong>Share a location.</strong> Press <kbd>⌥⌘C</kbd> to copy paths as plain text, one per line. With nothing selected in a regular folder, it copies the folder path.</li>
-<li><strong>Work in Terminal.</strong> Right-click a folder and choose <strong>Open in Terminal</strong>. For a file, this opens its enclosing folder.</li>
-<li><strong>Update a timestamp.</strong> <strong>Touch — Set Modified Date to Now</strong> changes the modification date without editing file contents. Date filters and folder comparisons can change as a result.</li>
+<li><strong>Work in Terminal.</strong> Right-click a folder and choose <strong>More Actions → Open in Terminal</strong>. For a file, this opens its enclosing folder.</li>
+<li><strong>Update a timestamp.</strong> <strong>More Actions → Touch — Set Modified Date to Now</strong> changes the modification date without editing file contents. Date filters and folder comparisons can change as a result.</li>
 </ul>
 </section>
 <section id="sync" tabindex="-1">
@@ -303,9 +323,9 @@
 <h3 id="for-ongoing-work-use-a-vault">For ongoing work, use a vault</h3>
 <p>Choose <strong>File → New Vault…</strong> to create an AES-256 encrypted disk image. Choose a location on your Mac or an external drive and set a maximum size. Use <strong>Open Vault…</strong> to add an existing encrypted sparse bundle.</p>
 <p>Click the vault in the sidebar to unlock it. Drag files in to copy them or move them after verification. Dragging out to a regular folder creates an unencrypted copy. Other apps can access files while the vault is unlocked.</p>
-<p>Click the lock in the path bar to lock the vault across all windows. Filetile also tries to lock it when your screen locks. If files are busy, close them in other apps and lock the vault again. To back it up, copy the entire locked disk image.</p>
+<p>Click the lock in the pane header to lock the vault across all windows. Filetile also tries to lock it when your screen locks. If files are busy, close them in other apps and lock the vault again. To back it up, copy the entire locked disk image.</p>
 <h3 id="to-share-files-create-an-encrypted-copy">To share files, create an encrypted copy</h3>
-<p>Right-click ordinary files or folders and choose <strong>Create Encrypted Copy…</strong>. The 7z archive protects contents and internal filenames with AES-256. The archive’s own name is visible. Originals are kept by default and remain readable even in Trash.</p>
+<p>Right-click ordinary files or folders and choose <strong>More Actions → Create Encrypted Copy…</strong>. The 7z archive protects contents and internal filenames with AES-256. The archive’s own name is visible. Originals are kept by default and remain readable even in Trash.</p>
 <p>Double-click the copy in Filetile and enter the password. Decrypt beside the archive or into another folder. Existing items are kept. Recipients can also use a compatible 7z app. For full Mac metadata, use a vault.</p>
 <blockquote>
 <p>Neither option can recover a lost password. Store it safely and check you can unlock and open the files before deleting any originals.</p>
@@ -313,14 +333,14 @@
 </section>
 <section id="servers" tabindex="-1">
 <h2><a href="#servers">Drives and servers</a></h2>
-<p><strong>External drives.</strong> Open a drive under Devices in the sidebar. Each pane shows available space and total capacity for its volume. After transfers finish, click the eject button and wait for the drive to disappear before unplugging it. If it’s busy, close open files and check transfers and vaults before retrying.</p>
-<p><strong>Shared folders.</strong> Choose <strong>Shared → Connect to Server</strong> in the sidebar. Paste an address such as <code>smb://nas.local/Photos</code>, or choose a type and enter the host and path. Sign in when prompted. Browse mounted shares in the current pane or under Devices.</p>
+<p><strong>External drives.</strong> Open a drive under Devices in the sidebar. Each pane shows available space and total capacity for its volume. After transfers finish, hover over the drive in the sidebar and click the eject button. Wait for the drive to disappear before unplugging it. If it’s busy, close open files and check transfers and vaults before retrying.</p>
+<p><strong>Shared folders.</strong> Hover over <strong>Shared</strong> in the sidebar and click <strong>+</strong>. Paste an address such as <code>smb://nas.local/Photos</code>, or choose a type and enter the host and path. Sign in when prompted. Browse mounted shares in the current pane or under Devices.</p>
 <ul>
 <li>SMB, WebDAV (HTTPS or HTTP) and NFS can mount as volumes. FTP is read-only.</li>
 <li>SFTP opens a registered external client. It won’t appear as a drive in the sidebar.</li>
 </ul>
 <h3 id="reconnect-to-a-share">Reconnect to a share</h3>
-<p>Choose a discovered computer under Shared, or open <strong>Connect to Server</strong> and pick from <strong>Recent servers</strong>. This menu keeps the last five addresses. <strong>Clear History</strong> here clears the server list separately from recently opened files.</p>
+<p>Expand <strong>Shared</strong> in the sidebar to discover computers on the local network, or open <strong>Connect to Server</strong> and pick from <strong>Recent servers</strong>. This menu keeps the last five addresses. <strong>Clear History</strong> here clears the server list separately from recently opened files.</p>
 <p>Windows paths such as <code>\\nas\Photos</code> are recognized as SMB. For WebDAV, include the endpoint path. For NFS, include the exported directory. Leave login details out of the address and sign in when prompted. Use <strong>Connect as guest</strong> only for shares that allow it. AFP appears only on Macs with system support.</p>
 </section>
 <section id="trash" tabindex="-1">
@@ -328,26 +348,41 @@
 <p>Press <kbd>⌘⌫</kbd> to move selected items to Trash. The list selects the next item, or the previous one if you were at the end.</p>
 <p><strong>Recover a file.</strong> Click Trash in the sidebar. Select the item, choose <strong>Move Out…</strong> and pick a recovery folder. For files from an external drive, reconnect that drive first. Still missing items? Check <a href="#permissions">folder access</a>.</p>
 <p><strong>Before emptying Trash</strong>, remember that the list combines your Trash on this Mac and connected local drives. Confirming <strong>Empty Trash…</strong> permanently deletes all of those items and cannot be undone. To recover an item, use Move Out instead.</p>
-<p><strong>Delete Immediately…</strong> bypasses Trash. After confirmation, the selected items can’t be recovered through Move Out or Undo. For routine cleanup use Move to Trash instead.</p>
+<p>In regular folders, the context menu only offers <strong>Move to Trash</strong>. <strong>File → Delete Immediately…</strong> bypasses Trash. After confirmation, the selected items can’t be recovered through Move Out or Undo. For routine cleanup use Move to Trash instead.</p>
 </section>
 <section id="toolbar" tabindex="-1">
 <h2><a href="#toolbar">Settings and toolbar</a></h2>
 <p>Press <kbd>⌘,</kbd> or choose <strong>Filetile → Settings…</strong>. Changes save automatically. Press <kbd>⌘W</kbd> to close just this window. Settings remembers your last category.</p>
+<p><strong>Find a setting:</strong> With Settings open, press <kbd>⌘F</kbd> or click <strong>Search Settings</strong>. Try “thumbnails”, “dark” or “Drop Stack”. Change a control directly in the results. Clear the search or press <kbd>Esc</kbd> in the search field to return to the previous category. This search only covers settings, not files.</p>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-appearance.webp"><img src="../images/en-appearance.webp" width="770" height="580" alt="Appearance settings with the default sizes and live preview" loading="lazy"></picture>
 <ul>
-<li><strong>Starting folder:</strong> Under <strong>Window &amp; Toolbar → New windows → Starting folder</strong>, choose a location. You can also enable two panes. Restoring a workspace or opening a specific folder takes priority. If a drive is offline, new windows temporarily use Home.</li>
-<li><strong>List appearance:</strong> Adjust hidden files, extensions and alternating row backgrounds under Browsing. Press <kbd>⇧⌘.</kbd> to toggle hidden files.</li>
+<li><strong>Starting folder:</strong> Under <strong>General → New windows → Starting folder</strong>, choose a location. You can also enable two panes. Restoring a workspace or opening a specific folder takes priority. If a drive is offline, new windows temporarily use Home.</li>
+<li><strong>List appearance:</strong> Manage hidden files and extensions under Browsing. Toggle <strong>Striped rows</strong> under Appearance. Press <kbd>⇧⌘.</kbd> to toggle hidden files.</li>
 <li><strong>Language:</strong> In General, choose the system language, Simplified Chinese or English. Quit and reopen Filetile to apply it.</li>
-<li><strong>Toolbar:</strong> Right-click empty space to switch between Icon Only and Icon and Text. Choose <strong>Customize Toolbar…</strong> to reorder, add or remove actions. Hover over an icon for its name. In narrow windows, look for hidden actions in the overflow menu.</li>
+<li><strong>Toolbar:</strong> Right-click empty space to switch between <strong>Icon Only</strong> and <strong>Icon and Text</strong>. In Icon Only, related neighbors such as Copy Path and Terminal share a background. Hover for a button’s name. A narrow window moves extra actions to the overflow menu without changing your layout.</li>
+</ul>
+<h3 id="group-toolbar-buttons">Group toolbar buttons</h3>
+<p>Right-click the toolbar and choose <strong>Customize Toolbar…</strong>. The preview shows how your buttons will look. Click an available item to add or remove it.</p>
+<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-toolbar.webp"><img src="../images/en-toolbar.webp" width="880" height="660" alt="Quick Look and AirDrop grouped in the toolbar preview" loading="lazy"></picture>
+<p><a href="https://doithoo.github.io/Filetile/#demo-toolbar">Watch the toolbar grouping demo</a></p>
+<ul>
+<li>Drag one button onto another to share a background. Each group holds up to five actions. Drag within a group to reorder it, or drop in a gap to keep a button separate.</li>
+<li>Click or right-click a button in the editing strip to join a neighboring group, show it separately or ungroup a whole set. Back/Forward, menus, Search, the title and spacers stay separate. The info panel button stays on the right.</li>
+<li><strong>Icon and Text</strong> shows individual buttons. Switch back to <strong>Icon Only</strong> to see your groups. <strong>Restore Automatic Grouping</strong> keeps your order and button choices.</li>
+<li>Use <kbd>⌘Z</kbd> and <kbd>⇧⌘Z</kbd> to undo and redo layout edits. Click <strong>Done</strong> to save, or <strong>Cancel</strong> to discard changes.</li>
 </ul>
 <h3 id="make-the-workspace-your-own">Make the workspace your own</h3>
 <ul>
-<li>Under <strong>General</strong>, turn on <strong>Launch at login</strong> to have Filetile ready when you sign in. Under <strong>Appearance</strong>, choose Light, Dark or Auto, an accent color and a text size.</li>
-<li>In <strong>Browsing</strong>, set list row height and grid icon size separately. Toggle file thumbnails and <strong>Keep folders on top</strong>. App bundles show their size by default. Turn on <strong>Calculate all folder sizes</strong> to measure regular folders too. Large trees can take time to scan.</li>
-<li>In <strong>Window &amp; Toolbar</strong>, show or hide the sidebar, Drop Stack, info panel and the status bar with item count, free space and capacity. To undo toolbar customization, choose <strong>View → Restore Toolbar Defaults</strong>.</li>
+<li>Under <strong>General</strong>, turn on <strong>Launch at login</strong> to have Filetile ready when you sign in. Under <strong>Appearance</strong>, choose Light, Dark or Auto and an accent color.</li>
+<li><strong>Size and spacing:</strong> Drag a slider to preview changes on the right. List text starts at 13 pt and adjusts one point at a time from 12 to 16 pt. List rows start at 26 pt and range from 24 to 32 pt. Icons beside file names resize with the rows.</li>
+<li><strong>Grid icon size</strong> applies only to Icon View (<kbd>⌘1</kbd>) and starts at 64 pt. <strong>Restore Default Sizes</strong> resets all three sliders without changing the theme, accent color or striped rows.</li>
+<li>In <strong>Browsing</strong>, toggle file thumbnails and <strong>Keep folders on top</strong>. App bundles show their size by default. Turn on <strong>Calculate all folder sizes</strong> to measure regular folders too. Large trees can take time to scan.</li>
+<li>In <strong>Window &amp; Toolbar</strong>, show or hide the sidebar, Drop Stack, AirDrop, info panel and the status bar with item count, free space and capacity. Use the <strong>View</strong> menu to toggle the sidebar. The toolbar offers a way back when it is hidden.</li>
 </ul>
+<p>Right-click the toolbar, choose <strong>Customize Toolbar… → Restore Defaults</strong>, then click <strong>Done</strong> to save. <strong>Cancel</strong> or a click outside the editor discards changes. The default toolbar includes Back/Forward, New Folder, View, Search and the Info Panel. A separate button appears when an update is available.</p>
 <h3 id="find-an-action-by-name">Find an action by name</h3>
 <p>Press <kbd>⌘K</kbd> and type part of an action, such as <code>optimize</code>. Available commands come first. If an action is dimmed, check what’s selected: for example, select photos before looking up Optimize Images. Use the arrow keys and Return to run a command or <kbd>Esc</kbd> to close.</p>
-<p>To look for <strong>files</strong> instead, type in the toolbar’s <strong>Filter selected pane</strong> field. Toggle the folder icon to include subfolders, or press <kbd>⌘F</kbd> for <a href="#smart-folders">more filters</a>.</p>
+<p>To find <strong>files</strong>, press <kbd>⌘F</kbd> to search this Mac or <kbd>⇧⌘F</kbd> to <a href="#smart-folders">filter the active pane</a>.</p>
 </section>
 <section id="shortcuts" tabindex="-1">
 <h2><a href="#shortcuts">Keyboard shortcuts</a></h2>
@@ -377,8 +412,12 @@
 <td><kbd>⌘[</kbd> / <kbd>⌘]</kbd> / <kbd>⌘↑</kbd></td>
 </tr>
 <tr>
-<td>Go to folder / search</td>
-<td><kbd>⇧⌘G</kbd> / <kbd>⌘F</kbd></td>
+<td>Go to folder</td>
+<td><kbd>⇧⌘G</kbd></td>
+</tr>
+<tr>
+<td>Search This Mac / Search by Criteria in a pane</td>
+<td><kbd>⌘F</kbd> / <kbd>⇧⌘F</kbd></td>
 </tr>
 <tr>
 <td>Copy path / reload</td>
@@ -391,6 +430,10 @@
 <tr>
 <td>Copy / paste / move to</td>
 <td><kbd>⌘C</kbd> / <kbd>⌘V</kbd> / <kbd>⌃⌘M</kbd></td>
+</tr>
+<tr>
+<td>Icons / list / gallery</td>
+<td><kbd>⌘1</kbd> / <kbd>⌘2</kbd> / <kbd>⌘4</kbd></td>
 </tr>
 <tr>
 <td>Preview / info panel</td>
@@ -436,7 +479,7 @@
 <p><strong>Can’t open Downloads or Desktop?</strong> macOS manages access by location. In <strong>System Settings → Privacy &amp; Security → Files &amp; Folders</strong>, check Filetile’s access to the location you need.</p>
 <p><strong>Already granted access, but Trash won’t open?</strong></p>
 <ol type="1">
-<li>In <strong>Filetile → Settings → Folder Access</strong>, click <strong>Reveal Current App</strong>. Check that you’re running the copy in Applications.</li>
+<li>In <strong>Filetile → Settings → Privacy &amp; Access</strong>, click <strong>Reveal Current App</strong>. Check that you’re running the copy in Applications.</li>
 <li>Only if the protected location requires it, add and enable that copy under <strong>System Settings → Privacy &amp; Security → Full Disk Access</strong>.</li>
 <li>Quit with <kbd>⌘Q</kbd> and reopen Filetile. Closing a window doesn’t quit the app.</li>
 </ol>
@@ -444,12 +487,12 @@
 </section>
 <section id="updates" tabindex="-1">
 <h2><a href="#updates">Updates and help</a></h2>
-<p>Choose <strong>Filetile → Check for Updates…</strong> to check now. In <strong>Settings → Updates</strong>, enable <strong>Automatically check for and install updates</strong> for background downloads. Installation takes place when you quit. See <a href="../changelog/">what’s new</a> for changes in each version.</p>
+<p>Choose <strong>Filetile → Check for Updates…</strong> to check now. In <strong>Settings → About &amp; Updates</strong>, enable <strong>Automatically check for and install updates</strong> for background downloads. Installation takes place when you quit. See <a href="../changelog/">what’s new</a> for changes in each version.</p>
 <p>File operations run locally. Update checks contact GitHub. The updater doesn’t upload file contents or send a system profile.</p>
 <p>Offline? Open <strong>Help → Filetile Help</strong>. To report a reproducible problem, choose <strong>Help → Report an Issue…</strong> and describe the view, steps, expected result and actual result. The editable draft includes app and macOS versions. Nothing is sent until you submit it.</p>
 <h3 id="reviews-and-anonymous-counts">Reviews and anonymous counts</h3>
 <p>Choose <strong>Help → Review Filetile…</strong> to <a href="https://doithoo.github.io/Filetile/#feedback">share your experience</a>. Stars are optional. The link opens an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.</p>
-<p><strong>Settings → About → Share anonymous usage counts</strong> is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.</p>
+<p><strong>Settings → Privacy &amp; Access → Share anonymous usage counts</strong> is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.</p>
 <p>The website counts page loads by language, broad referrer categories, demo selections and download or feedback clicks. It sends neither the referring URL nor your rating to the counter. Use <strong>Site counts</strong> in the footer to opt out in this browser. Do Not Track and Global Privacy Control also disable counting. The site and app settings are independent.</p>
 <p>Cloudflare processes network requests, including IP addresses. Filetile stores only UTC dates, event names and totals in D1 for up to 400 days. Aggregate snapshots may be retained longer for trends. Counts cannot identify individual users or confirm installations.</p>
 </section>
@@ -499,16 +542,16 @@
   <section id="install-help" aria-labelledby="install-title" tabindex="-1" hidden>
     <button class="dismiss" aria-label="Close">×</button>
     <h2 id="install-title">Thanks for downloading Filetile</h2>
-    <span class="build-info">v0.37.0 · 7.68 MB</span>
+    <span class="build-info">v0.38.0 · 7.58 MB</span>
     <ol>
       <li>Open <span>Filetile-arm64.dmg</span> on your Mac.</li>
       <li>Drag Filetile to Applications.</li>
       <li>Launch Filetile from Applications.</li>
     </ol>
     <p>Filetile isn’t notarized by Apple. If macOS can’t verify the developer on first launch, choose System Settings → Privacy & Security → Open Anyway only if you trust the download.</p>
-    <details><summary>SHA-256</summary><code id="digest">30ea713a60db308c210e8bc32d483801aba81fb699ea293356ff9acfdcd2080f</code></details>
+    <details><summary>SHA-256</summary><code id="digest">de83270c4d5e5b597a250267554940371e4c61673e75ddca2f553af9f5ecfbe5</code></details>
     <div><a href="../guide/#install">Install guide</a>
-      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.37.0/Filetile-arm64.dmg">Retry download</a>
+      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">Retry download</a>
       <button data-copy aria-live="polite">Copy Mac link</button></div>
   </section>
 </body>

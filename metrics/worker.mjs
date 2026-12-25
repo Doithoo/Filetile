@@ -1,6 +1,6 @@
 // Aggregate counters only. No identifiers, request bodies, raw URLs or access logs.
 const origin = 'https://doithoo.github.io';
-const demos = 'drop-stack panes browse files preview smart-folders tags cleanup rename images archives projects sync servers encrypt vault'.split(' ');
+const demos = 'drop-stack panes browse search files preview gallery smart-folders tags cleanup rename images archives projects toolbar sync airdrop servers encrypt vault'.split(' ');
 const sources = ['direct', 'github', 'search', 'social', 'ai', 'other', 'internal'];
 const web = new Set([
   ...['home','guide','changelog'].flatMap(page => ['en','zh'].map(lang => page + '-' + lang)),

@@ -26,11 +26,13 @@
 
 Your project brief and cover photo live in different folders. Here’s how to copy them into one delivery folder without moving the originals.
 
-1. **Open both folders.** If you have one pane, right-click empty space and choose **Split Vertically**. Expand the project folder on the left. Select a photo on the right and press <kbd>Space</kbd> to preview it.
+1. **Open both folders.** If you have one pane, right-click empty space and choose **Split Vertically**. Expand the project folder on the left. On the right, select a photo and press <kbd>⌘4</kbd> to browse the folder in Gallery. Use <kbd>←</kbd> and <kbd>→</kbd> to pick a cover.
 2. **Collect your picks.** Drag `Brief.pdf` and `Alpine.jpg` into **Drop Stack** at the top of the sidebar. It remembers their locations without moving either file.
 3. **Copy them together.** Open the destination, select both entries in the stack and hold <kbd>⌥</kbd> as you drag them out. Check for **Copy** before releasing. Clearing the stack only clears the list.
 
-[Watch the 15-second demo](https://doithoo.github.io/Filetile/#demo-drop-stack) · [How dragging works across drives](https://doithoo.github.io/Filetile/guide/#files)
+Sending them to an iPhone instead? Drag the two entries onto **AirDrop** below Recents, then choose the recipient in the macOS window.
+
+[Watch Drop Stack](https://doithoo.github.io/Filetile/#demo-drop-stack) · [Send with AirDrop](https://doithoo.github.io/Filetile/#demo-airdrop) · [How dragging works across drives](https://doithoo.github.io/Filetile/guide/#files)
 
 ## Install on your Mac
 
@@ -41,13 +43,15 @@ Your project brief and cover photo live in different folders. Here’s how to co
 > [!NOTE]
 > Filetile is signed by the maintainer but isn’t notarized by Apple. If macOS can’t verify the developer on first launch, choose **System Settings → Privacy & Security → Open Anyway** only if you trust the download. [First launch and troubleshooting](https://doithoo.github.io/Filetile/guide/#install)
 
-Choose **Filetile → Check for Updates…** or turn on automatic updates in **Settings → Updates**. Sparkle verifies the signature and installs the update when you quit.
+Choose **Filetile → Check for Updates…** or turn on automatic updates in **Settings → About & Updates**. Sparkle verifies the signature and installs the update when you quit.
 
 ## Explore Filetile
 
 Split a window into up to [**16 panes**](https://doithoo.github.io/Filetile/#demo-panes), each with its own tabs. Drag the dividers to resize them. Filetile restores your folders, tabs and split proportions when you return.
 
-- **[Find files](https://doithoo.github.io/Filetile/#demo-smart-folders)** — Save a Spotlight search for PDFs modified this week, or mark a project with a custom color tag.
+- **[Search this Mac](https://doithoo.github.io/Filetile/#demo-search)** — Use <kbd>⌘F</kbd> to find a name or <kbd>⇧⌘F</kbd> to filter one pane. Save recurring searches as [Smart Folders](https://doithoo.github.io/Filetile/#demo-smart-folders).
+- **[Pick photos in Gallery](https://doithoo.github.io/Filetile/#demo-gallery)** — Compare previews with the arrow keys. Command-click thumbnails to select a set.
+- **[Browse iCloud Drive](https://doithoo.github.io/Filetile/guide/#sidebar)** — Open app folders and hover over the drive to check its root folder’s sync status.
 - **[Rename a batch](https://doithoo.github.io/Filetile/#demo-rename)** — Preview names like `Trip-001.jpg` before applying them. Undo the whole batch with <kbd>⌘Z</kbd>.
 - **[Prepare images](https://doithoo.github.io/Filetile/#demo-images)** — Crop a cover to a square, resize a copy or convert several images at once.
 - **[Edit an archive](https://doithoo.github.io/Filetile/#demo-archives)** — Drop a missing file onto a ZIP, 7z or TAR archive. Remove a single entry if you change your mind.
@@ -55,7 +59,9 @@ Split a window into up to [**16 panes**](https://doithoo.github.io/Filetile/#dem
 - **[Connect to a server](https://doithoo.github.io/Filetile/#demo-servers)** — Browse mounted SMB, WebDAV and NFS shares alongside local folders.
 - **[Protect files](https://doithoo.github.io/Filetile/#demo-vault)** — Work in an encrypted vault or create a password-protected 7z copy to share.
 
-Press <kbd>⌘K</kbd> to find an action by name. [All 16 demos](https://doithoo.github.io/Filetile/#tour) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
+Replay **Help → Quick Start** or press <kbd>⌘K</kbd> to find an action by name.
+
+[All 20 demos](https://doithoo.github.io/Filetile/#tour) · [Group toolbar buttons](https://doithoo.github.io/Filetile/#demo-toolbar) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
 
 ## Common questions
 
@@ -76,7 +82,7 @@ Not for ordinary folders. Grant access to specific locations when macOS asks. So
 <details>
 <summary>Can I change the language or toolbar?</summary>
 
-Choose English, Simplified Chinese or the system language in **Settings → General**, then quit and reopen Filetile. Right-click the toolbar to customize its buttons and labels. [Workspace settings](https://doithoo.github.io/Filetile/guide/#toolbar)
+Choose English, Simplified Chinese or the system language in **Settings → General**, then quit and reopen Filetile. Right-click the toolbar to group or separate buttons and choose whether to show labels. [Workspace settings](https://doithoo.github.io/Filetile/guide/#toolbar)
 
 </details>
 

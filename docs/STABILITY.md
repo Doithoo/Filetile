@@ -32,6 +32,14 @@ python3 scripts/build.py --test --navigation-scene --global-search-live
 
 窗口测试需要已登录的图形桌面。临时目录无法代替真实外接盘、断线的网络共享或完整的 Spotlight 索引；发布前请单独验证这些环境。Window checks require a desktop session. Verify removable media, interrupted network shares and live indexing separately.
 
+## 0.38.0 正式发布 / Release verification
+
+构建 91 通过 1,296 项检查：主回归 1,098 项、首次启动 3 项、英文窗口 95 项、中文专项 38 项、中文窗口 62 项。磁盘映像为 7,579,679 字节，自动更新 ZIP 为 7,272,309 字节。下节性能数据来自开发期间的对照构建，并非最终安装包大小。
+
+Build 91 passed 1,296 checks. The published DMG, ZIP and signed appcast
+match the local release artifacts. AirDrop tests cover selection and handoff
+to the sharing service, not a transfer between two physical devices.
+
 ## 0.38.0 开发期间的工作区优化对照 / Local performance comparison
 
 同一台 Apple M1（16 GB），同一份基准脚本，对照修改前的工作区（Swift `-O`）和优化工作区（`-Osize`，链接时移除未用代码）。使用本机临时目录，4,937 个空白 TXT 文件和 63 个文件夹。每次预热一轮，表内为接下来五次的中位数。不同格式、外接盘、网络盘和冷缓存的结果会不同。

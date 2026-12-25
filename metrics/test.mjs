@@ -27,4 +27,10 @@ await worker.scheduled(null,env);
 assert.deepEqual(Object.fromEntries(db.prepare('SELECT event, SUM(n) AS n FROM counts GROUP BY event').all()
   .map(r=>[r.event,r.n])), {active:4, first:1, return7:1, return30:1, download:2,
                            'demo-drop-stack':1, 'from-direct':1, 'home-zh':1});
-console.log('Worker request, aggregation and retention checks passed.');
+for (const page of ['index.html', 'zh/index.html']) {
+  const html = readFileSync(new URL('../docs/' + page, import.meta.url), 'utf8');
+  const topics = [...html.matchAll(/data-demo="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(topics.includes('airdrop') && topics.includes('gallery'));
+  for (const topic of topics) assert.equal((await send('demo-' + topic, site)).status, 204, topic);
+}
+console.log('Worker request, aggregation, bilingual demo and retention checks passed.');

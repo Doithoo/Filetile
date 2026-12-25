@@ -44,12 +44,16 @@ Edit `docs/GUIDE.md` and `docs/GUIDE.zh-CN.md` together. Keep the same stable
 Link feature titles on both home pages to the matching guide chapters.
 When refreshing workspace images, keep the sidebar, Drop Stack and status
 bar visible in all layouts, languages and color schemes. Use demo files
-only, and update the stack detail crops and social previews together.
+only. Update the stack detail crops, README images, guide illustrations
+and social previews together. Check the guide image dimensions in
+`scripts/build_reading_pages.py` when changing a crop.
 
 Each homepage demo lasts 15 seconds and uses one lossless WebP per language
 and appearance. Use sample files and addresses. Keep the picker, `#demo-…`
 anchors, feature links and localized step templates in both home pages in
-sync. Link each walkthrough to the corresponding guide chapter.
+sync. Link each walkthrough to the corresponding guide chapter. Test all
+20 topics in both languages and appearances. Keep new topic names in
+`metrics/worker.mjs` in sync and run `node metrics/test.mjs` before publishing.
 
 For the demos under `docs/images/demos/`, stack 1160 × 680 frames vertically
 and center smaller sheets on transparent backgrounds. Name strips
@@ -80,6 +84,10 @@ release, caching its byte count and SHA-256 in `scripts/site-download.json`.
 Commit that file, both homepages and the four generated pages together.
 All download buttons are pinned to the displayed release so the hash matches.
 GitHub Pages serves them directly, without a runtime API call or a separate publishing service.
+Feature only the latest installer on the homepages and in both READMEs.
+Keep previous release assets intact for rollbacks, existing links and
+historical download counts. Check the stable DMG and appcast links after
+GitHub updates its latest-release redirect.
 
 ## Signing and settings
 
@@ -91,7 +99,7 @@ This is an Apple Silicon distribution. From 0.6.2 the application is signed with
 
 The private key is in the maintainer’s login Keychain under **Filetor Pro Local Code Signing**. Keep this identity for future builds; back it up privately using Keychain Access before moving Macs. Do not regenerate the certificate for each version, export private keys into the repository, add broad trusted roots, or weaken the designated requirement to a bundle identifier alone. Changing signing identities requires a deliberate migration and may require new privacy consent. This certificate is intended for the current personal distribution; Developer ID and notarization remain a separate future migration.
 
-After upgrading from 0.6.1 or earlier, remove the stale Filetile entry from Full Disk Access and add the exact installed app shown by **Reveal Current App**, then quit and reopen it. A checked switch can refer to an obsolete signature. The app does not write or reset TCC grants. From the running GUI process it records a small local report at `~/Library/Application Support/Filetile/Diagnostics/folder-access.json`: version, application path, process ID, access probe results and error codes only. No Trash filenames or contents are saved. This distinguishes real permission errors from a terminal process with different grants.
+After upgrading from 0.6.1 or earlier, remove the stale Filetile entry from Full Disk Access and add the exact installed app shown by **Reveal Current App**, then quit and reopen it. A checked switch can refer to an obsolete signature. The app does not write or reset TCC grants. When you open the combined Trash, the running GUI process records a small local report at `~/Library/Application Support/Filetile/Diagnostics/folder-access.json`: version, application path, process ID, access probe results and error codes only. No Trash filenames or contents are saved. This distinguishes real permission errors from a terminal process with different grants.
 
 ## Verification
 

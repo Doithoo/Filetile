@@ -212,11 +212,13 @@ Markdown 用原生富文本呈现常见标题、列表、引用、代码块、�
 - 已检查展开列表截图。完整应用的跨进程 UI 自动化未运行（当前没有辅助功能自动化权限）；功能测试使用应用自身的 AppKit 控件进行。没有进行网络盘、长时间运行或内存压力基准测试。
 
 
-## Archive actions (0.9.1)
+## Archive actions
 
 `ArchiveMenuAction` is the common menu model used by the AppKit list and SwiftUI icon context menus. Both expose the same archive formats and supported extraction. `OpenWithApplications` uses Launch Services associations, filters stale installations, deduplicates canonical application paths, intersects handlers across multi-selection and prioritizes the default handler. No archive application names are hard-coded and no application preferences or default associations are changed. The manual Other picker is always available. Product-specific Keka Services integration was removed in 0.9.1.
 
-`ArchiveOperations` uses macOS system tools without bundled archive engines. It distinguishes compressed TAR archives from raw GZIP/BZIP2 streams. ZIP, 7z, TAR.GZ, TAR.XZ and TAR creation and supported extraction run in a private staging directory under the captured destination and publish only on success using a non-overwriting move. Compound archive suffixes are removed from result directory names. Cancellation stops the active subprocess and removes the unfinished staging directory; completed batch results are retained. Standard input is closed so password prompts cannot stall the operation. System bsdtar's traversal and symlink protections remain enabled. Raw XZ, encrypted and multipart archives remain external-tool operations.
+`ArchiveOperations` uses macOS system tools for ordinary archives. It distinguishes compressed TAR archives from raw GZIP/BZIP2 streams. ZIP, 7z, TAR.GZ, TAR.XZ and TAR creation and supported extraction run in a private staging directory under the captured destination and publish only on success using a non-overwriting move. Compound archive suffixes are removed from result directory names. Cancellation stops the active subprocess and removes the unfinished staging directory; completed batch results are retained. Standard input is closed so password prompts cannot stall the operation. System bsdtar's traversal and symlink protections remain enabled.
+
+`EncryptedCopy` uses the bundled 7-Zip helper for password-protected 7z copies. For other encrypted formats, raw XZ and multipart archives, use Open With. See the [archive guide](GUIDE.md#archives) for the current creation, extraction and editing options.
 
 `startArchiveOperation` captures the originating pane/location and uses `TransferScheduler` across windows. The existing tasks UI shows indeterminate activity instead of a guessed byte percentage. The updater's existing active-operation guard also covers these jobs.
 

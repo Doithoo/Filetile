@@ -431,8 +431,8 @@ setupSamples();
     paint(n);
     card.querySelector('small').textContent = (n ? n + '/5 · ' : '') + labels[n];
     const questions = zh
-      ? '最近一次用 Filetile 做了什么？\n\n\n哪一步让你想继续用，或换回访达？\n\n\n- [ ] 同意官网引用以上评价并链接到本条公开反馈。'
-      : 'What did you last use Filetile for?\n\n\nWhat made you keep using it or go back to Finder?\n\n\n- [ ] Filetile may quote this review on its website and link to this public issue.';
+      ? '最近一次用 Filetile 做了什么？\n\n\n哪一步让你想继续用，或换回访达？\n\n\n你最常用哪种视图？还希望增加什么视图，方便完成什么任务？（选填）\n\n\n- [ ] 同意官网引用以上评价并链接到本条公开反馈。'
+      : 'What did you last use Filetile for?\n\n\nWhat made you keep using it or go back to Finder?\n\n\nWhich view do you use most? What other view would help you, and with what task? (Optional)\n\n\n- [ ] Filetile may quote this review on its website and link to this public issue.';
     draft(card.querySelector('#write-review'), (n ? 'Rating: ' + n + '/5\n\n' : '') + questions);
   }
   for (let n = 1; n <= 5; n++) {
