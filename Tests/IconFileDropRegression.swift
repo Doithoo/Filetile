@@ -4,6 +4,7 @@ import SwiftUI
 final class FileDragTestSource: NSView, NSDraggingSource {
     var file: URL!
     var started = false
+    var result: NSDragOperation?
     override func mouseDown(with event: NSEvent) {}
     override func mouseDragged(with event: NSEvent) {
         guard !started else { return }
@@ -14,6 +15,9 @@ final class FileDragTestSource: NSView, NSDraggingSource {
     }
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
         [.move, .copy]
+    }
+    func draggingSession(_ session: NSDraggingSession, endedAt point: NSPoint, operation: NSDragOperation) {
+        result = operation
     }
 }
 
@@ -32,7 +36,7 @@ extension Regression {
         defer { warp(previous) }
         // A busy run loop can deliver two fixed timers together. Drive the
         // pointer until AppKit has actually negotiated the drop before release.
-        var entered = false, attempts = 0
+        var entered = false, attempts = 0, approaching = true
         let motion = Timer(timeInterval: 0.08, repeats: true) { timer in
             MainActor.assumeIsolated {
                 attempts += 1
@@ -44,7 +48,10 @@ extension Regression {
                 }
                 entered = ready
                 guard source.started else { return }
-                let point = NSPoint(x: target.x + (attempts.isMultiple(of: 2) ? 1 : 0), y: target.y)
+                // Approach along the target row instead of jumping straight
+                // into a nested drop destination as the session starts.
+                let point = NSPoint(x: approaching ? origin.x : target.x + (attempts.isMultiple(of: 2) ? 1 : 0), y: target.y)
+                approaching = false
                 warp(window.convertPoint(toScreen: point))
                 NSApp.postEvent(event(.leftMouseDragged, point), atStart: true)
             }
@@ -56,7 +63,7 @@ extension Regression {
         // session starts with a current mouse event, not a stale activation event.
         NSApp.postEvent(event(.leftMouseDown, origin), atStart: false)
         NSApp.postEvent(event(.leftMouseDragged, NSPoint(x: origin.x + 10, y: origin.y)), atStart: false)
-        try await until("native drag session finishes") { source.started && !motion.isValid }
+        try await until("native drag session finishes") { source.result != nil && !motion.isValid }
         try check(entered, "native drag reached its intended destination")
     }
 

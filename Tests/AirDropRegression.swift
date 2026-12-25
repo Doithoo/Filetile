@@ -76,6 +76,7 @@ extension Regression {
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 332, height: 620),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        window.animationBehavior = .none
         let host = NSHostingView(rootView: SidebarView(app: app).background(Color(nsColor: .windowBackgroundColor)))
         let source = FileDragTestSource(frame: NSRect(x: 242, y: 380, width: 50, height: 50))
         source.file = album
@@ -84,16 +85,19 @@ extension Regression {
         content.addSubview(host)
         content.addSubview(source)
         window.contentView = content
+        window.center()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         defer { window.orderOut(nil); window.contentView = nil; window.close() }
         func button() -> ToolbarHelpView? { try? toolbarItem("sidebar-airdrop", in: window, byID: true) }
         func target(_ view: NSView) -> AirDropDestination.Destination? {
             if let destination = view as? AirDropDestination.Destination { return destination }
-            return view.subviews.lazy.compactMap(target).first
+            for child in view.subviews {
+                if let destination = target(child) { return destination }
+            }
+            return nil
         }
-        try await until("AirDrop available without network discovery") { button() != nil && !pane.loading }
-        try await Task.sleep(for: .milliseconds(250))
+        try await until("AirDrop available without network discovery") { window.isKeyWindow && button() != nil && !pane.loading }
         pane.selection = []
         try clickToolbarItem("sidebar-airdrop", in: window, byID: true)
         try await until("empty AirDrop opens nearby devices") { launches == 1 }
@@ -119,10 +123,25 @@ extension Regression {
             snapshotLocalization(window, name: "airdrop-target-\(L10n.language)")
         }
         drop.draggingExited(drag)
-        let point = drop.convert(NSPoint(x: drop.bounds.midX, y: drop.bounds.midY), to: nil)
-        try await dragFile(source, in: window, to: point) { drop.destination?.targeted == true }
+        // As in the icon grid, Stage Manager can still be moving a key window.
+        // Wait for the live row to receive screen events before starting a drag.
+        func dropPoint() -> NSPoint? {
+            guard let row = target(host) else { return nil }
+            // SwiftUI can report the entire scroll viewport as the visible rect.
+            let area = row.bounds.intersection(row.visibleRect)
+            guard !area.isEmpty else { return nil }
+            return row.convert(NSPoint(x: area.midX, y: area.midY), to: nil)
+        }
+        try await until("AirDrop target visible on screen") {
+            guard window.isKeyWindow, let point = dropPoint() else { return false }
+            return NSWindow.windowNumber(at: window.convertPoint(toScreen: point),
+                                         belowWindowWithWindowNumber: 0) == window.windowNumber
+        }
+        try await Task.sleep(for: .milliseconds(350))
+        guard let point = dropPoint() else { throw FileOperationSafety.failure("AirDrop row disappeared") }
+        try await dragFile(source, in: window, to: point) { target(host)?.destination?.targeted == true }
         try await until("second share after cancelling") { picker.requests.count == 2 }
-        try check(picker.requests.last == [album] && app.alert == nil && pane.selection == [notes]
+        try check(source.result == .copy && picker.requests.last == [album] && app.alert == nil && pane.selection == [notes]
                   && app.favorites.urls == favorites && contents(photo) == "fixture" && !app.transfers.hasActive,
                   "drop uses only the drag payload, preserves originals and selection, and never adds a favorite")
         picker.delegate?.sharingService?(picker, didFailToShareItems: [], error: CocoaError(.userCancelled))
