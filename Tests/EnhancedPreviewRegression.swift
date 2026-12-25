@@ -155,6 +155,11 @@ extension Regression {
         try check(preview.panel.performKeyEquivalent(with: findKey), "Command-F routes to the preview find bar")
         try await until("native find bar opens") { preview.textPreview?.scroll.isFindBarVisible == true }
         try check(preview.textPreview?.scroll.isFindBarVisible == true, "text preview exposes the native find interface")
+        try await until("preview search takes focus") { (preview.panel.firstResponder as? NSTextView)?.isEditable == true }
+        try await clickFieldArea(in: preview.panel, at: NSPoint(x: 10, y: preview.panel.contentLayoutRect.maxY - 12))
+        try check((preview.panel.firstResponder as? NSTextView)?.isEditable != true
+                  && preview.textPreview?.scroll.isFindBarVisible == true,
+                  "Clicking blank preview chrome releases editing without hiding the find bar")
         preview.nextItem()
         try await until("Markdown loads") { !preview.loading }
         try check(preview.textPreview?.textView.string.hasPrefix("Filetile") == true, "Markdown opens in reading mode")

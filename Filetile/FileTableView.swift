@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// AppKit file list: native full-height alternating rows, right-aligned Size column and header.
+/// AppKit file list with inset alternating rows and native grouped selections.
 struct FileTableView: NSViewRepresentable {
     let pane: PaneModel
     let app: AppModel
@@ -10,16 +10,14 @@ struct FileTableView: NSViewRepresentable {
     let sortOrder: [KeyPathComparator<FileItem>]
     let scale: CGFloat
     let striped: Bool
-    let compact: Bool
     var columnLocation: String? = nil
     var columnLayout: ListColumnLayout = .initial
     var tagColorRevision = 0
     var showFolder = false
-    var rowSize: CGFloat? = nil
+    var rowSize: CGFloat = DisplayPreferences.defaultRow
     var showExtensions = true
     var previews = false
-    private var effectiveRowHeight: CGFloat { rowSize ?? (compact ? 20 : 25) }
-    private var iconSide: CGFloat { DisplayPreferences.iconSize(rowHeight: effectiveRowHeight) * scale }
+    private var iconSide: CGFloat { DisplayPreferences.iconSize(rowHeight: rowSize) }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -27,7 +25,7 @@ struct FileTableView: NSViewRepresentable {
         let c = context.coordinator
         let table = QLTableView()
         table.qlSource = c
-        table.style = .plain
+        table.style = .inset
         table.allowsMultipleSelection = true
         table.allowsColumnReordering = true
         table.columnAutoresizingStyle = .noColumnAutoresizing
@@ -52,7 +50,7 @@ struct FileTableView: NSViewRepresentable {
             col.headerCell.alignment = right ? .right : .left
             table.addTableColumn(col)
         }
-        add("name", "Name", 320, min: 140)
+        add("name", "Name", 320, min: 120)
         add("folder", "Folder", 200, min: 80)
         add("tags", "Tags", 150, min: 60)
         add("modified", "Date Modified", 150, min: 100)
@@ -86,6 +84,9 @@ struct FileTableView: NSViewRepresentable {
         scroll.hasHorizontalScroller = true
         scroll.autohidesScrollers = true
         scroll.drawsBackground = true
+        table.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(table, selector: #selector(QLTableView.updateRowEdges),
+                                               name: NSView.frameDidChangeNotification, object: table)
         // Columns can be widened freely (the list scrolls sideways); Name fills any leftover width.
         scroll.contentView.postsFrameChangedNotifications = true
         scroll.contentView.postsBoundsChangedNotifications = true
@@ -102,8 +103,9 @@ struct FileTableView: NSViewRepresentable {
         c.parent = self
         guard let table = c.table else { return }
 
-        let settings: [CGFloat] = [scale, effectiveRowHeight, showExtensions ? 1 : 0, previews ? 1 : 0, pane.treeActive ? 1 : 0]
-        let settingsChanged = settings != c.lastSettings
+        let settings: [CGFloat] = [scale, rowSize, showExtensions ? 1 : 0, previews ? 1 : 0, pane.treeActive ? 1 : 0]
+        let settingsChanged = settings != c.lastSettings || c.lastInlineTags != columnLayout.showsInlineTags
+        c.lastInlineTags = columnLayout.showsInlineTags
         let itemsChanged = items != c.items
         let treeState = pane.expanded.symmetricDifference(pane.loadingFolders)
         let treeChanged = treeState != c.lastTreeState || pane.loadingFolders != c.lastLoadingFolders
@@ -120,7 +122,7 @@ struct FileTableView: NSViewRepresentable {
         if table.usesAlternatingRowBackgroundColors != striped {
             table.usesAlternatingRowBackgroundColors = striped
         }
-        table.rowHeight = effectiveRowHeight * scale
+        if table.rowHeight != rowSize { table.rowHeight = rowSize }
 
         c.syncing = true
         if let first = sortOrder.first {
@@ -144,30 +146,32 @@ struct FileTableView: NSViewRepresentable {
                 table.reloadData()
             }
         }
-        if colorsChanged, let column = table.tableColumn(withIdentifier: .init("tags")), !column.isHidden {
+        if colorsChanged && c.renaming {
+            c.needsReload = true
+        } else if colorsChanged, let column = table.tableColumn(withIdentifier: .init(c.lastInlineTags ? "name" : "tags")), !column.isHidden {
             let rows = table.rows(in: table.visibleRect)
             if rows.length > 0 {
                 table.reloadData(forRowIndexes: IndexSet(integersIn: rows.location..<NSMaxRange(rows)),
                                  columnIndexes: IndexSet(integer: table.column(withIdentifier: column.identifier)))
             }
         }
-        // Rename happens in the row. Only the pane that holds the item starts it (the active one when both do).
-        if let target = app.renameTarget, !c.renaming, items.contains(where: { $0.url == target }),
-           pane === app.active || !app.active.items.contains(where: { $0.url == target }) {
+        if let target = app.renameTarget, !app.renameUsesSheet, app.renamePaneID == pane.id,
+           !c.renaming, c.rowByURL[target] != nil {
             DispatchQueue.main.async { c.beginInlineRename(target) }
         }
         let rows = IndexSet(selection.compactMap { c.rowByURL[$0] })
         if table.selectedRowIndexes != rows { table.selectRowIndexes(rows, byExtendingSelection: false) }
         c.restoreViewportIfNeeded()
         c.syncing = false
-        c.styleHeaders()
+        if settingsChanged || itemsChanged { table.updateRowEdges() }
+        if settingsChanged { c.styleHeaders() }
     }
 
     // MARK: Coordinator
 
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate, NSTextFieldDelegate {
         var parent: FileTableView
-        weak var table: NSTableView?
+        weak var table: QLTableView?
         var items: [FileItem] = []
         var rowByURL: [URL: Int] = [:]
         var lastSettings: [CGFloat] = []
@@ -177,10 +181,11 @@ struct FileTableView: NSViewRepresentable {
 
         private var lastScrollRevision: Int?
         @objc func rememberViewport() {
+            table?.updateRowEdges()
             guard let table, !syncing, !parent.pane.loading, !items.isEmpty,
                   lastScrollRevision == parent.pane.scrollRevision else { return }
             let y = table.visibleRect.minY
-            let row = table.row(at: NSPoint(x: 1, y: y))
+            let row = table.row(at: NSPoint(x: table.visibleRect.midX, y: max(y, table.rect(ofRow: 0).minY)))
             guard items.indices.contains(row) else { return }
             parent.pane.viewport = .init(first: items[row].url, offset: y - table.rect(ofRow: row).minY, y: y)
         }
@@ -199,6 +204,7 @@ struct FileTableView: NSViewRepresentable {
             }
         }
 
+        var lastInlineTags = false
         private var lastClipWidth: CGFloat = 0
 
         var defaultWidths: [String: Double] = [:]
@@ -257,7 +263,10 @@ struct FileTableView: NSViewRepresentable {
 
         /// Notification entry point: only a change of the visible width re-fits Name. A scroller appearing changes the
         /// clip height only, and re-fitting then would snap a widened Name back.
-        @objc func fillWidth() { fitName(force: false) }
+        @objc func fillWidth() {
+            fitName(force: false)
+            table?.updateRowEdges()
+        }
 
         func fitName(force: Bool) {
             guard let table, let clip = table.enclosingScrollView?.contentView,
@@ -277,9 +286,12 @@ struct FileTableView: NSViewRepresentable {
                     applyingLayout = previous
                 }
             }
-            let others = table.tableColumns.filter { $0 !== name && !$0.isHidden }.reduce(CGFloat(0)) { $0 + $1.width }
-            let spacing = table.intercellSpacing.width * CGFloat(table.numberOfColumns)
-            name.width = max(name.minWidth, clip.bounds.width - others - spacing)
+            // Inset tables add gutters and first/last cell padding outside column.width.
+            // Measure those even in an empty folder: overflowing by a pixel squares off every row.
+            guard let last = table.tableColumns.lastIndex(where: { !$0.isHidden }) else { return }
+            let occupied = table.rect(ofColumn: last).maxX + table.rect(ofColumn: 0).minX
+            let width = max(name.minWidth, floor(name.width + clip.bounds.width - occupied))
+            if name.width != width { name.width = width }
         }
         var headerMenu: NSMenu?
 
@@ -327,18 +339,20 @@ struct FileTableView: NSViewRepresentable {
 
         var renaming = false
         var needsReload = false
-        private var renameOriginal = ""
+        private var editingURL: URL?
         private var renameShown = ""
 
         func beginInlineRename(_ url: URL) {
-            guard !renaming, let table,
-                  let row = items.firstIndex(where: { $0.url == url }),
+            guard !renaming, let table, parent.app.renameTarget == url,
+                  parent.app.renamePaneID == parent.pane.id, !parent.app.renameUsesSheet,
+                  parent.pane === parent.app.active, parent.pane.mode == .list,
+                  let row = rowByURL[url],
                   let col = table.tableColumns.firstIndex(where: { $0.identifier.rawValue == "name" }) else { return }
             table.scrollRowToVisible(row)
             guard let cell = table.view(atColumn: col, row: row, makeIfNecessary: true) as? NSTableCellView,
                   let field = cell.textField else { return }
             renaming = true
-            renameOriginal = items[row].name
+            editingURL = url
             renameShown = items[row].displayName(showExtension: parent.showExtensions)
             field.isEditable = true
             field.isSelectable = true
@@ -351,14 +365,16 @@ struct FileTableView: NSViewRepresentable {
             field.delegate = self
             field.stringValue = parent.app.renameText
             table.window?.makeFirstResponder(field)
-            if parent.app.renameHidesExtension {
-                field.currentEditor()?.selectedRange = NSRange(location: 0, length: (field.stringValue as NSString).length)
-            } else if let editor = field.currentEditor() {
-                let name = renameOriginal as NSString
-                let ext = name.pathExtension
-                let keepAll = items[row].isDirectory || ext.isEmpty || name.length == ext.count + 1
-                editor.selectedRange = NSRange(location: 0, length: keepAll ? name.length : name.length - ext.count - 1)
-            }
+            field.currentEditor()?.selectedRange = NSRange(location: 0, length: parent.app.renameStem.utf16.count)
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            guard renaming, !textView.hasMarkedText(), selector == #selector(NSResponder.cancelOperation(_:)),
+                  let editingURL, parent.app.renameTarget == editingURL, parent.app.renamePaneID == parent.pane.id else { return false }
+            // Clear the request before resigning: AppKit can report this as ordinary focus loss.
+            parent.app.renameTarget = nil
+            control.window?.makeFirstResponder(table)
+            return true
         }
 
         func controlTextDidEndEditing(_ obj: Notification) {
@@ -371,13 +387,18 @@ struct FileTableView: NSViewRepresentable {
             field.isBezeled = false
             field.drawsBackground = false
             field.stringValue = renameShown
-            table?.window?.makeFirstResponder(table)
-            if cancelled {
-                parent.app.renameTarget = nil
-            } else {
-                parent.app.renameText = newName
-                parent.app.commitRename()
+            if cancelled || (obj.userInfo?["NSTextMovement"] as? Int) == NSTextMovement.return.rawValue {
+                table?.window?.makeFirstResponder(table)
             }
+            if let editingURL, parent.app.renameTarget == editingURL, parent.app.renamePaneID == parent.pane.id {
+                if cancelled {
+                    parent.app.renameTarget = nil
+                } else {
+                    parent.app.renameText = newName
+                    parent.app.commitRename()
+                }
+            }
+            editingURL = nil
             if needsReload {
                 needsReload = false
                 DispatchQueue.main.async { [weak self] in self?.table?.reloadData() }
@@ -393,7 +414,7 @@ struct FileTableView: NSViewRepresentable {
 
         /// Lets files be dragged out of the list (Drop Stack, Finder, other apps).
         func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
-            guard row < items.count else { return nil }
+            guard row < items.count, !parent.pane.containsAppRoot, !CloudPaths.current.isAppRoot(items[row].url) else { return nil }
             return items[row].url as NSURL
         }
 
@@ -401,7 +422,7 @@ struct FileTableView: NSViewRepresentable {
             guard let col = tableColumn, row < items.count else { return nil }
             let item = items[row]
             let s = parent.scale
-            let font = NSFont.systemFont(ofSize: 13 * s)
+            let font = NSFont.systemFont(ofSize: UIScale.listFont(s))
             let id = col.identifier
 
             if id.rawValue == "tags" {
@@ -420,13 +441,22 @@ struct FileTableView: NSViewRepresentable {
                 return cell
             }
 
-            let cell = NSTableCellView()
-            let text = NSTextField(labelWithString: "")
+            // Metadata columns have fixed layouts. Reuse their labels and
+            // constraints; names and tag badges have row-specific subviews.
+            let reused = id.rawValue == "name" ? nil : tableView.makeView(withIdentifier: id, owner: self) as? NSTableCellView
+            let cell = reused ?? NSTableCellView()
+            let text = cell.textField ?? NSTextField(labelWithString: "")
             text.font = font
-            text.lineBreakMode = .byTruncatingTail
-            text.translatesAutoresizingMaskIntoConstraints = false
-            cell.addSubview(text)
-            cell.textField = text
+            if cell.textField == nil {
+                text.lineBreakMode = .byTruncatingTail
+                text.translatesAutoresizingMaskIntoConstraints = false
+                cell.addSubview(text)
+                cell.textField = text
+                if id.rawValue != "name" {
+                    cell.identifier = id
+                    pin(text, in: cell)
+                }
+            }
 
             switch id.rawValue {
             case "name":
@@ -439,10 +469,10 @@ struct FileTableView: NSViewRepresentable {
                 text.lineBreakMode = .byTruncatingMiddle
                 text.toolTip = item.name
                 text.setAccessibilityLabel(text.stringValue)
-                // In the plain list, folders open in place: a small arrow in front of the icon, one step in per level.
-                var iconLeading: CGFloat = 8
+                // AppKit already insets the first cell. Indent only the disclosure and its children.
+                var iconLeading: CGFloat = 0
                 if parent.pane.treeActive {
-                    let x0 = 4 + CGFloat(parent.pane.level(of: item.url)) * 18 * s
+                    let x0 = CGFloat(parent.pane.level(of: item.url)) * 18 * s
                     iconLeading = x0 + 16 * s + 2
                     if item.expandable {
                         let open = parent.pane.expanded.contains(item.url)
@@ -483,13 +513,31 @@ struct FileTableView: NSViewRepresentable {
                         }
                     }
                 }
+                var trailing = cell.trailingAnchor
+                if parent.columnLayout.showsInlineTags, !item.tags.isEmpty {
+                    let badges = TagBadgesView(names: item.tags, scale: s)
+                    badges.translatesAutoresizingMaskIntoConstraints = false
+                    cell.addSubview(badges)
+                    let width = badges.badges.allSatisfy { $0.isDot } && item.tags.count == 1 ? 10 : 76
+                    let preferred = badges.widthAnchor.constraint(equalToConstant: CGFloat(width) * s)
+                    preferred.priority = .defaultHigh
+                    NSLayoutConstraint.activate([
+                        badges.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -6),
+                        badges.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                        badges.heightAnchor.constraint(equalTo: cell.heightAnchor),
+                        badges.widthAnchor.constraint(lessThanOrEqualTo: cell.widthAnchor, multiplier: 0.32),
+                        preferred,
+                    ])
+                    trailing = badges.leadingAnchor
+                    cell.toolTip = badges.toolTip
+                }
                 NSLayoutConstraint.activate([
                     icon.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: iconLeading),
                     icon.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                     icon.widthAnchor.constraint(equalToConstant: parent.iconSide),
                     icon.heightAnchor.constraint(equalToConstant: parent.iconSide),
                     text.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 6),
-                    text.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -4),
+                    text.trailingAnchor.constraint(equalTo: trailing, constant: -4),
                     text.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                 ])
             case "size":
@@ -500,22 +548,18 @@ struct FileTableView: NSViewRepresentable {
                 }
                 text.textColor = .secondaryLabelColor
                 text.alignment = .right
-                pin(text, in: cell)
             case "folder":
                 text.stringValue = item.folder
                 text.textColor = .secondaryLabelColor
                 text.lineBreakMode = .byTruncatingHead
-                pin(text, in: cell)
             case "modified", "created", "lastOpened", "added":
                 let d = id.rawValue == "modified" ? item.modified : id.rawValue == "created" ? item.created
                     : id.rawValue == "added" ? item.added : item.lastOpened
                 text.stringValue = FilePresentation.date(d)
                 text.textColor = .secondaryLabelColor
-                pin(text, in: cell)
             default:
                 text.stringValue = item.kind
                 text.textColor = .secondaryLabelColor
-                pin(text, in: cell)
             }
             return cell
         }
@@ -529,6 +573,7 @@ struct FileTableView: NSViewRepresentable {
         }
 
         func tableViewSelectionDidChange(_ notification: Notification) {
+            table?.updateRowEdges()
             guard !syncing, let table else { return }
             let urls = Set(table.selectedRowIndexes.compactMap { items.indices.contains($0) ? items[$0].url : nil })
             parent.pane.selection = urls
@@ -770,6 +815,20 @@ struct FileTableView: NSViewRepresentable {
 /// Table that handles the space bar as Quick Look, like Finder.
 final class QLTableView: NSTableView {
     weak var qlSource: FileTableView.Coordinator?
+    private let edges = OverflowRowEdges()
+
+    @objc func updateRowEdges() {
+        guard let clip = enclosingScrollView?.contentView, bounds.width > clip.bounds.width,
+              clip.bounds.width > 0 else {
+            if edges.superview != nil { edges.removeFromSuperview() }
+            return
+        }
+        if edges.superview !== clip { clip.addSubview(edges) }
+        edges.frame = clip.bounds
+        edges.bounds = clip.bounds
+        edges.needsDisplay = true
+    }
+
     override func draggingExited(_ sender: NSDraggingInfo?) {
         super.draggingExited(sender)
         qlSource?.endDrop()
@@ -818,6 +877,42 @@ final class QLTableView: NSTableView {
             return
         }
         super.keyDown(with: event)
+    }
+}
+
+/// AppKit squares off inset rows when the document scrolls sideways. Keep the
+/// native selection and stripe colors, trimming just the visible ends below the header.
+private final class OverflowRowEdges: NSView {
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let table = (superview as? NSClipView)?.documentView as? NSTableView else { return }
+        let first = table.numberOfRows > 0 ? table.rect(ofRow: 0) : .zero
+        let origin = first.isEmpty ? 5 : first.minY
+        let height = first.isEmpty ? table.rowHeight : first.height
+        let inset = table.rect(ofColumn: 0).minX
+        guard height > 0, bounds.width > inset * 2 else { return }
+
+        let selected = table.selectedRowIndexes
+        let end = Int(ceil((bounds.maxY - origin) / height))
+        var row = max(0, Int(floor((bounds.minY - origin) / height)) - 1)
+        let margins = NSBezierPath()
+        margins.windingRule = .evenOdd
+        while row < end {
+            let start = row
+            row += 1
+            if selected.contains(start) {
+                // Round the outside of a continuous selection, including runs crossing the viewport.
+                while row <= end && selected.contains(row) { row += 1 }
+            }
+            let band = NSRect(x: bounds.minX, y: origin + CGFloat(start) * height,
+                              width: bounds.width, height: CGFloat(row - start) * height)
+            margins.appendRect(band)
+            margins.append(NSBezierPath(roundedRect: band.insetBy(dx: inset, dy: 0), xRadius: 8, yRadius: 8))
+        }
+        table.backgroundColor.setFill()
+        margins.fill()
     }
 }
 

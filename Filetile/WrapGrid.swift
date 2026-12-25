@@ -43,3 +43,49 @@ struct WrapGrid: Layout {
         return result
     }
 }
+
+/// Buttons side by side at their own width; a button that does not fit moves to the next row.
+struct ChipFlow: Layout {
+    var spacing: CGFloat
+
+    private func rows(_ subviews: Subviews, width: CGFloat) -> [[Int]] {
+        var rows: [[Int]] = [[]]
+        var x: CGFloat = 0
+        for i in subviews.indices {
+            let w = subviews[i].sizeThatFits(.unspecified).width
+            if x > 0, x + w > width { rows.append([]); x = 0 }
+            rows[rows.count - 1].append(i)
+            x += w + spacing
+        }
+        return rows
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let rs = rows(subviews, width: width)
+        var height: CGFloat = 0
+        var maxW: CGFloat = 0
+        for r in rs {
+            let hs = r.map { subviews[$0].sizeThatFits(.unspecified).height }
+            height += (hs.max() ?? 0)
+            maxW = max(maxW, r.map { subviews[$0].sizeThatFits(.unspecified).width }.reduce(0, +) + spacing * CGFloat(max(r.count - 1, 0)))
+        }
+        height += spacing * CGFloat(max(rs.count - 1, 0))
+        return CGSize(width: proposal.width ?? maxW, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for r in rows(subviews, width: bounds.width) {
+            var x = bounds.minX
+            var rowHeight: CGFloat = 0
+            for i in r {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(size))
+                x += size.width + spacing
+                rowHeight = max(rowHeight, size.height)
+            }
+            y += rowHeight + spacing
+        }
+    }
+}

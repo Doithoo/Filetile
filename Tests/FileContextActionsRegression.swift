@@ -69,6 +69,27 @@ extension Regression {
         let resultsMenu = FileItemMenu(pane: resultsPane, app: app, clipboard: clipboard).menu(for: FileItem(url: marker))
         try check(resultsMenu.item(withTitle: FileMenuCommand.paste.title)?.isEnabled == false,
                   "icon results do not offer Paste into a clicked file's real parent")
+        let emptyResults = FileItemMenu(pane: resultsPane, app: app, clipboard: clipboard).menu(for: nil)
+        try check([FileMenuCommand.folder, .file, .project, .paste].allSatisfy { emptyResults.item(withTitle: $0.title) == nil }
+                  && emptyResults.item(withTitle: FileMenuCommand.refresh.title) != nil,
+                  "Recents hides only commands needing a creation destination")
+        let fileMenu = FileItemMenu(pane: left, app: app, clipboard: clipboard)
+        let direct = fileMenu.menu(for: FileItem(url: original))
+        guard let namedMove = direct.item(withTitle: "Move to “Destination”") else {
+            throw FileOperationSafety.failure("The direct move command must name the destination")
+        }
+        try check(direct.item(withTitle: "Delete Immediately…") == nil && direct.item(withTitle: "Move to Trash") != nil &&
+                  direct.item(withTitle: "More Actions")?.submenu?.item(withTitle: "Create Encrypted Copy…") != nil,
+                  "ordinary files keep reversible deletion and secondary actions out of the way")
+        right.showTag("Test destination")
+        NSApp.sendAction(namedMove.action!, to: namedMove.target, from: namedMove)
+        try check(app.alert != nil && !app.transfers.hasActive && FileTools.exists(original),
+                  "a named destination cannot silently change while the menu is open")
+        app.alert = nil
+        let noTarget = fileMenu.menu(for: FileItem(url: original))
+        try check(noTarget.item(withTitle: "Move to…") != nil && noTarget.item(withTitle: namedMove.title) == nil,
+                  "an ineligible pane leaves the regular folder chooser at the top level")
+        right.clearTag()
         try check(!app.canUndoFileOperation, "file undo is unavailable without history")
 
         clipboard.write([original], cut: true)
@@ -218,7 +239,9 @@ extension Regression {
         try await until("tag deletion completes") { app.backgroundWrites == 0 }
 
         func presentation(_ menu: NSMenu, _ command: FileMenuCommand, key: String, modifiers: NSEvent.ModifierFlags = []) -> Bool {
-            guard let item = menu.item(withTitle: command.title), item.image != nil, item.keyEquivalent == key else { return false }
+            let more = menu.item(withTitle: FileMenuCommand.more.title)?.submenu
+            guard let item = menu.item(withTitle: command.title) ?? more?.item(withTitle: command.title),
+                  item.image != nil, item.keyEquivalent == key else { return false }
             return key.isEmpty || item.keyEquivalentModifierMask == modifiers
         }
         let iconMenu = FileItemMenu(pane: right, app: app).menu(for: FileItem(url: newest))
@@ -272,7 +295,7 @@ extension Regression {
         }
         coordinator.populateContextMenu(menu, row: regularRow)
         try check(menu.item(withTitle: "Show Package Contents") == nil, "ordinary file context menus do not offer package browsing")
-        guard let moveItem = menu.item(withTitle: "Move to…") else { throw FileOperationSafety.failure("Missing Move to menu item") }
+        guard let moveItem = menu.item(withTitle: "More Actions")?.submenu?.item(withTitle: "Move to…") else { throw FileOperationSafety.failure("Missing Move to menu item") }
         var chooserVerified = false
         var ticks = 0
         let timer = Timer(timeInterval: 0.1, repeats: true) { timer in

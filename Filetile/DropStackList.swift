@@ -44,7 +44,8 @@ struct DropStackList: NSViewRepresentable {
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.drawsBackground = false
-        scroll.hasVerticalScroller = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.hasHorizontalScroller = false
         c.table = table
         return scroll
@@ -81,7 +82,9 @@ struct DropStackList: NSViewRepresentable {
         func numberOfRows(in tableView: NSTableView) -> Int { urls.count }
 
         func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
-            urls.indices.contains(row) ? urls[row] as NSURL : nil
+            guard urls.indices.contains(row) else { return nil }
+            GettingStarted.shared.learned(.stack)
+            return urls[row] as NSURL
         }
 
         func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {

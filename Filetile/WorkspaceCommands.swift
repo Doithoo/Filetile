@@ -40,6 +40,15 @@ struct WorkspaceCommands: Commands {
             Button(L10n.tr("Go to Folder…")) { focusedWorkspace?.activateGoToFolder() }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
                 .disabled(focusedWorkspace == nil)
+            Button(L10n.tr("AirDrop")) { focusedWorkspace?.airDrop.showNearbyDevices() }
+                .disabled(focusedWorkspace == nil)
+            Divider()
+            Button(L10n.tr("Search This Mac")) { focusedWorkspace?.activateGlobalSearch() }
+                .keyboardShortcut("f", modifiers: .command)
+                .disabled(focusedWorkspace == nil)
+            Button(L10n.tr("Search by Criteria…")) { focusedWorkspace?.activateSearch() }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+                .disabled(focusedWorkspace == nil)
         }
         CommandGroup(replacing: .appInfo) {
             Button(L10n.tr("About \(ProductInfo.name)")) {
@@ -62,14 +71,26 @@ struct WorkspaceCommands: Commands {
                 NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
             }
         }
+        CommandGroup(before: .toolbar) {
+            Button(PaneViewMode.icons.title) { focusedWorkspace?.active.mode = .icons }
+                .keyboardShortcut(KeyEquivalent(PaneViewMode.icons.key))
+                .disabled(focusedWorkspace?.active.isAllTags != false)
+            Button(PaneViewMode.list.title) { focusedWorkspace?.active.mode = .list }
+                .keyboardShortcut(KeyEquivalent(PaneViewMode.list.key))
+                .disabled(focusedWorkspace?.active.isAllTags != false)
+            Button(PaneViewMode.gallery.title) { focusedWorkspace?.active.mode = .gallery }
+                .keyboardShortcut(KeyEquivalent(PaneViewMode.gallery.key))
+                .disabled(focusedWorkspace?.active.isAllTags != false)
+            Divider()
+        }
         if let app = focusedWorkspace {
             CommandGroup(replacing: .undoRedo) {
-                Button(app.undoTitle ?? L10n.tr("Undo")) { app.undo() }
+                Button(app.showCustomize ? L10n.tr("Undo") : app.undoTitle ?? L10n.tr("Undo")) { app.undo() }
                     .keyboardShortcut(FileMenuCommand.undo.shortcut)
-                    .disabled(app.historyBusy)
-                Button(app.redoTitle ?? L10n.tr("Redo")) { app.redo() }
+                    .disabled(!app.showCustomize && app.historyBusy)
+                Button(app.showCustomize ? L10n.tr("Redo") : app.redoTitle ?? L10n.tr("Redo")) { app.redo() }
                     .keyboardShortcut("z", modifiers: [.command, .shift])
-                    .disabled(app.historyBusy)
+                    .disabled(!app.showCustomize && app.historyBusy)
             }
             CommandGroup(after: .windowList) {
                 Button(L10n.tr("Next Tab")) { app.activeGroup.cycle(1) }
@@ -83,6 +104,9 @@ struct WorkspaceCommands: Commands {
                 }
                 if app.focusedPaneID != nil {
                     Button(L10n.tr("Show All Panes")) { app.dual = true }
+                }
+                Button(app.sidebarVisibility == .detailOnly ? L10n.tr("Show Sidebar") : L10n.tr("Hide Sidebar")) {
+                    app.sidebarVisibility = app.sidebarVisibility == .detailOnly ? .all : .detailOnly
                 }
                 Button(app.showInfo ? L10n.tr("Hide Info Panel") : L10n.tr("Show Info Panel")) { app.showInfo.toggle() }
                     .keyboardShortcut("i", modifiers: [.command, .option])
@@ -98,10 +122,7 @@ struct WorkspaceCommands: Commands {
                 }.disabled(!app.active.expandingAll && !app.active.canExpandAll)
                 Button(L10n.tr("Collapse All Folders")) { app.active.collapseAll() }
                     .disabled(!app.active.canCollapseAll)
-                Button(L10n.tr("Search")) { app.activateSearch() }
-                    .keyboardShortcut("f", modifiers: .command)
                 Button(L10n.tr("Customize Toolbar…")) { app.showCustomize = true }
-                Button(L10n.tr("Restore Toolbar Defaults")) { app.toolbarModel.restoreDefaults() }
             }
             CommandGroup(after: .newItem) {
                 Button(L10n.tr("New Folder")) { app.newFolder() }
@@ -121,48 +142,48 @@ struct WorkspaceCommands: Commands {
                     .disabled(app.active.selection.isEmpty)
                 Button(L10n.tr("Rename…")) { app.beginRename(app.active.selection) }
                     .keyboardShortcut(FileMenuCommand.rename.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 Divider()
                 Button(L10n.tr("Duplicate")) { app.duplicate(app.active.selection) }
                     .keyboardShortcut(FileMenuCommand.duplicate.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 Button(L10n.tr("Copy to…")) { app.chooseFolderAndTransfer(app.active.selection, move: false) }
                     .disabled(app.active.selection.isEmpty)
                 Button(L10n.tr("Move to…")) { app.chooseFolderAndTransfer(app.active.selection, move: true) }
                     .keyboardShortcut(FileMenuCommand.moveTo.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 Button(L10n.tr("Move to Trash")) { app.trash(app.active.selection, from: app.active) }
                     .keyboardShortcut(FileMenuCommand.trash.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canMoveSelectionToTrash)
                 Button(L10n.tr("Delete Immediately…")) { app.deleteImmediately(app.active.selection) }
                     .keyboardShortcut(FileMenuCommand.deleteNow.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 Divider()
                 Button(L10n.tr("Copy to Other Pane")) { app.transfer(app.active.selection, move: false) }
                     .keyboardShortcut(FileMenuCommand.copyPane.shortcut)
-                    .disabled(app.active.selection.isEmpty || !app.dual)
+                    .disabled(!app.canTransferSelection)
                 Button(L10n.tr("Move to Other Pane")) { app.transfer(app.active.selection, move: true) }
                     .keyboardShortcut(FileMenuCommand.movePane.shortcut)
-                    .disabled(app.active.selection.isEmpty || !app.dual)
+                    .disabled(!app.canTransferSelection || app.active.containsAppRoot)
                 Divider()
                 Button(L10n.tr("Get Info")) { app.getInfo(app.active.selection) }
                     .keyboardShortcut(FileMenuCommand.info.shortcut)
                     .disabled(app.active.selection.isEmpty)
                 CompressionFormatMenu { app.compress(app.active.selection, as: $0) }
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 Button(L10n.tr("Create Encrypted Copy…")) { app.encryptionDialog(app.active.selection, in: app.active) }
                     .keyboardShortcut(FileMenuCommand.encrypt.shortcut)
-                    .disabled(app.active.selection.isEmpty)
+                    .disabled(!app.active.canEditSelection)
                 ExtractionMenu { app.decompress(app.active.selection, choice: $0) }
-                    .disabled(app.active.selection.isEmpty || !app.active.selection.allSatisfy(FileTools.isArchive))
+                    .disabled(!app.active.canExtractSelection)
                 Divider()
                 ImageToolsMenu(app: app)
                 Divider()
                 Menu(L10n.tr("Tools")) {
-                    Button(L10n.tr("Find Duplicates…")) { app.findDuplicates() }
-                    Button(L10n.tr("Large Files…")) { app.findLargeFiles() }
-                    Button(L10n.tr("Compare Folders…")) { app.compareFolders() }
-                    Button(L10n.tr("Synchronize…")) { app.synchronize() }
+                    Button(L10n.tr("Find Duplicates…")) { app.findDuplicates() }.disabled(app.active.toolDirectory == nil)
+                    Button(L10n.tr("Large Files…")) { app.findLargeFiles() }.disabled(app.active.toolDirectory == nil)
+                    Button(L10n.tr("Compare Folders…")) { app.compareFolders() }.disabled(!app.canCompareFolders)
+                    Button(L10n.tr("Synchronize…")) { app.synchronize() }.disabled(!app.canCompareFolders)
                 }
             }
             CommandGroup(replacing: .saveItem) {
@@ -189,7 +210,7 @@ struct ImageToolsMenu: View {
             Button(L10n.tr("Optimize…")) { app.optimizeImages(app.active.selection) }
             Button(L10n.tr("Strip Metadata")) { app.stripMetadata(app.active.selection) }
         }
-        .disabled(!app.active.selection.contains(where: FileTools.isImage))
+        .disabled(!app.active.hasImageSelection)
     }
 }
 

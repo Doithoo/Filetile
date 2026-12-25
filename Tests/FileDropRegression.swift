@@ -12,7 +12,7 @@ extension Regression {
         pane.navigate(to: dir)
         try await until("drop folder loads") { !pane.loading }
         let model = FileTableView(pane: pane, app: app, items: pane.sortedItems, selection: [],
-                                  sortOrder: pane.sortOrder, scale: 1, striped: false, compact: false)
+                                  sortOrder: pane.sortOrder, scale: 1, striped: false)
         let coordinator = model.makeCoordinator(), table = QLTableView()
         table.qlSource = coordinator
         coordinator.items = pane.sortedItems

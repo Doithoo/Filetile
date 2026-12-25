@@ -2,6 +2,7 @@ import Foundation
 
 /// Bounded recursive enumeration for the inline list. Packages and links remain leaves.
 nonisolated enum FolderExpansion {
+    struct LimitReached: Error {}
     struct Limits: Sendable {
         var folders = 2_000
         var items = 20_000
@@ -33,18 +34,12 @@ nonisolated enum FolderExpansion {
             index += 1
             guard depth <= limits.depth else { result.limited = true; continue }
             do {
-                let urls = try FileManager.default.contentsOfDirectory(at: url,
-                    includingPropertiesForKeys: FileItem.keys,
-                    options: hidden ? [] : [.skipsHiddenFiles])
-                // Never display a partial directory as though it were complete.
-                guard urls.count <= limits.items - count else { result.limited = true; continue }
-                let children = try urls.map { child in
-                    try Task.checkCancellation()
-                    return FileItem(url: child)
-                }
+                let children = try PaneModel.readDirectory(url, hidden: hidden, limit: limits.items - count)
                 count += children.count
                 result.children[url] = children
                 queue += enqueue(children, depth: depth + 1)
+            } catch is LimitReached {
+                result.limited = true
             } catch is CancellationError {
                 throw CancellationError()
             } catch {

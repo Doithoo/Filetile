@@ -53,7 +53,8 @@ struct AddressBarEditor: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "folder").foregroundStyle(.secondary)
-            AddressTextField(text: model.text, scale: scale, edit: edit, submit: submit,
+            CompletionTextField(identifier: "breadcrumb-address", label: L10n.tr("Folder path"),
+                             text: model.text, scale: scale, edit: edit, submit: submit,
                              cancel: close, move: move, complete: complete, endEditing: {
                 if !action.opening { close() }
             })
@@ -65,9 +66,11 @@ struct AddressBarEditor: View {
         .frame(height: 30 * scale)
         .background(.background, in: RoundedRectangle(cornerRadius: 6))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.accentColor, lineWidth: 1))
+        .fieldAccessory()
         .overlay(alignment: .topLeading) {
-            suggestions.offset(y: 34 * scale)
+            suggestions.fieldAccessory().offset(y: 34 * scale)
         }
+        .endsEditingOnOutsideClick()
         .padding(.horizontal, 10 * scale)
         .onAppear { model.update(showHidden: pane.showHidden) }
         .onChange(of: pane.showHidden) { _, _ in selected = nil; model.update(showHidden: pane.showHidden) }
@@ -116,99 +119,5 @@ struct AddressBarEditor: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.primary.opacity(0.12)))
         .shadow(color: .black.opacity(0.16), radius: 8, y: 4)
-    }
-}
-
-/// AppKit keeps standard selection/copy/paste and lets the input method handle
-/// marked text before Return, Tab, Escape or arrows become navigation commands.
-struct AddressTextField: NSViewRepresentable {
-    let text: String
-    let scale: CGFloat
-    let edit: (String) -> Void
-    let submit: () -> Void
-    let cancel: () -> Void
-    let move: (Int) -> Void
-    let complete: () -> Void
-    let endEditing: () -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    func makeNSView(context: Context) -> NSTextField {
-        let field = AddressInput()
-        field.identifier = NSUserInterfaceItemIdentifier("breadcrumb-address")
-        field.setAccessibilityLabel(L10n.tr("Folder path"))
-        field.isBordered = false; field.drawsBackground = false
-        field.focusRingType = .none
-        field.lineBreakMode = .byClipping
-        field.cell?.isScrollable = true
-        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        field.delegate = context.coordinator
-        return field
-    }
-
-    func updateNSView(_ field: NSTextField, context: Context) {
-        context.coordinator.parent = self
-        field.font = .systemFont(ofSize: 13 * scale)
-        // Never replace the field editor's marked Chinese/Japanese composition.
-        guard (field.currentEditor() as? NSTextView)?.hasMarkedText() != true else { return }
-        if field.stringValue != text {
-            field.stringValue = text
-            field.currentEditor()?.selectedRange = NSRange(location: (text as NSString).length, length: 0)
-        }
-    }
-
-    static func dismantleNSView(_ field: NSTextField, coordinator: Coordinator) {
-        coordinator.active = false
-        field.delegate = nil
-    }
-
-    final class Coordinator: NSObject, NSTextFieldDelegate {
-        var parent: AddressTextField
-        var active = true
-        init(_ parent: AddressTextField) { self.parent = parent }
-        func controlTextDidChange(_ notification: Notification) {
-            guard let field = notification.object as? NSTextField,
-                  (field.currentEditor() as? NSTextView)?.hasMarkedText() != true else { return }
-            parent.edit(field.stringValue)
-        }
-        func controlTextDidEndEditing(_ notification: Notification) {
-            guard let field = notification.object as? NSTextField else { return }
-            // AppKit may end and restart editing while installing its field editor.
-            // Also let a suggestion's mouse-up finish before dismissing on blur.
-            DispatchQueue.main.async { [weak self, weak field] in
-                guard let self, self.active, let field, field.window != nil,
-                      field.currentEditor() == nil else { return }
-                self.parent.endEditing()
-            }
-        }
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard !textView.hasMarkedText() else { return false }
-            switch selector {
-            case #selector(NSResponder.insertNewline(_:)): parent.submit()
-            case #selector(NSResponder.cancelOperation(_:)): parent.cancel()
-            case #selector(NSResponder.moveDown(_:)): parent.move(1)
-            case #selector(NSResponder.moveUp(_:)): parent.move(-1)
-            case #selector(NSResponder.insertTab(_:)): parent.complete()
-            default: return false
-            }
-            return true
-        }
-    }
-}
-
-private final class AddressInput: NSTextField {
-    private var initiallyFocused = false
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard window != nil, !initiallyFocused else { return }
-        // SwiftUI can create the representable several run-loop turns before
-        // attaching it. Request focus only after AppKit installs it in a window.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.window != nil, !self.initiallyFocused else { return }
-            self.initiallyFocused = true
-            self.selectText(nil)
-        }
     }
 }

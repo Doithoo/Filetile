@@ -71,6 +71,7 @@ struct ConnectSheet: View {
             }
         }
         .padding(24).frame(width: 480)
+        .endsEditingOnOutsideClick()
         .onAppear {
             let clean = recents.joined(separator: "\n")
             if recentRaw != clean { recentRaw = clean }

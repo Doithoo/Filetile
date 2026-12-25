@@ -31,14 +31,23 @@ nonisolated enum FolderPreviewReader {
                           userInfo: [NSLocalizedDescriptionKey: L10n.tr("Could not read this folder. Check access permissions and disk availability.")])
         }
         var items: [FileItem] = []
+        let parent = url.standardizedFileURL
+        let cloud = CloudPaths.current.isDrive(parent)
         var truncated = false
         while let child = enumerator.nextObject() as? URL {
             guard !cancelled() else { throw CancellationError() }
             if items.count >= limit { truncated = true; break }
-            items.append(FileItem(url: child))
+            let name = cloud && child.hasDirectoryPath ? CloudPaths.current.standardName(child) : nil
+            items.append(FileItem(url: child, listingParent: parent, presentedName: name))
         }
         if let failure { throw failure }
         guard !cancelled() else { throw CancellationError() }
+        if cloud && !truncated {
+            let folders = CloudPaths.current.publicFolders()
+            let available = limit - items.count
+            items.append(contentsOf: folders.prefix(available))
+            truncated = folders.count > available
+        }
         items.sort {
             if $0.expandable != $1.expandable { return $0.expandable }
             return $0.name.localizedStandardCompare($1.name) == .orderedAscending

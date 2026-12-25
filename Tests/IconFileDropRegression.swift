@@ -1,10 +1,13 @@
 import AppKit
 import SwiftUI
 
-private final class FileDragTestSource: NSView, NSDraggingSource {
+final class FileDragTestSource: NSView, NSDraggingSource {
     var file: URL!
+    var started = false
     override func mouseDown(with event: NSEvent) {}
     override func mouseDragged(with event: NSEvent) {
+        guard !started else { return }
+        started = true
         let item = NSDraggingItem(pasteboardWriter: file as NSURL)
         item.setDraggingFrame(bounds, contents: NSImage(systemSymbolName: "doc", accessibilityDescription: nil)!)
         beginDraggingSession(with: [item], event: event, source: self)
@@ -15,6 +18,48 @@ private final class FileDragTestSource: NSView, NSDraggingSource {
 }
 
 extension Regression {
+    static func dragFile(_ source: FileDragTestSource, in window: NSWindow, to target: NSPoint,
+                         isTargeted: @escaping @MainActor () -> Bool) async throws {
+        let origin = source.convert(NSPoint(x: source.bounds.midX, y: source.bounds.midY), to: nil)
+        func event(_ type: NSEvent.EventType, _ point: NSPoint) -> NSEvent {
+            NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                               windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!
+        }
+        func warp(_ screen: NSPoint) {
+            CGWarpMouseCursorPosition(CGPoint(x: screen.x, y: NSScreen.screens[0].frame.maxY - screen.y))
+        }
+        let previous = NSEvent.mouseLocation
+        defer { warp(previous) }
+        // A busy run loop can deliver two fixed timers together. Drive the
+        // pointer until AppKit has actually negotiated the drop before release.
+        var entered = false, attempts = 0
+        let motion = Timer(timeInterval: 0.08, repeats: true) { timer in
+            MainActor.assumeIsolated {
+                attempts += 1
+                let ready = isTargeted()
+                if attempts >= 30 || ready && entered {
+                    timer.invalidate()
+                    NSApp.postEvent(event(.leftMouseUp, target), atStart: true)
+                    return
+                }
+                entered = ready
+                guard source.started else { return }
+                let point = NSPoint(x: target.x + (attempts.isMultiple(of: 2) ? 1 : 0), y: target.y)
+                warp(window.convertPoint(toScreen: point))
+                NSApp.postEvent(event(.leftMouseDragged, point), atStart: true)
+            }
+        }
+        RunLoop.main.add(motion, forMode: .common)
+        defer { motion.invalidate() }
+        warp(window.convertPoint(toScreen: origin))
+        // Route the initiating events through NSApplication too, so the drag
+        // session starts with a current mouse event, not a stale activation event.
+        NSApp.postEvent(event(.leftMouseDown, origin), atStart: false)
+        NSApp.postEvent(event(.leftMouseDragged, NSPoint(x: origin.x + 10, y: origin.y)), atStart: false)
+        try await until("native drag session finishes") { source.started && !motion.isValid }
+        try check(entered, "native drag reached its intended destination")
+    }
+
     static func iconFileDropTest(_ root: URL) async throws {
         let dir = try folder(root, "icon-target").resolvingSymlinksInPath()
         let images = try folder(dir, "Images")
@@ -54,31 +99,9 @@ extension Regression {
             return NSWindow.windowNumber(at: window.convertPoint(toScreen: point),
                                          belowWindowWithWindowNumber: 0) == window.windowNumber
         }
-        let origin = source.convert(NSPoint(x: source.bounds.midX, y: source.bounds.midY), to: nil)
-        let target = folderCenter()!
-        func event(_ type: NSEvent.EventType, _ point: NSPoint) -> NSEvent {
-            NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                               windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!
-        }
-        func warp(_ screen: NSPoint) {
-            CGWarpMouseCursorPosition(CGPoint(x: screen.x, y: NSScreen.screens[0].frame.maxY - screen.y))
-        }
-        let previous = NSEvent.mouseLocation
-        defer { warp(previous) }
-        let enter = Timer(timeInterval: 0.2, repeats: false) { _ in
-            MainActor.assumeIsolated {
-                warp(window.convertPoint(toScreen: target))
-                NSApp.postEvent(event(.leftMouseDragged, target), atStart: true)
-            }
-        }
-        let drop = Timer(timeInterval: 0.6, repeats: false) { _ in
-            MainActor.assumeIsolated { NSApp.postEvent(event(.leftMouseUp, target), atStart: true) }
-        }
-        RunLoop.main.add(enter, forMode: .common); RunLoop.main.add(drop, forMode: .common)
-        defer { enter.invalidate(); drop.invalidate() }
-        warp(window.convertPoint(toScreen: origin))
-        window.sendEvent(event(.leftMouseDown, origin))
-        window.sendEvent(event(.leftMouseDragged, NSPoint(x: origin.x + 10, y: origin.y)))
+        // The window can be key before the activation transition has settled.
+        try await Task.sleep(for: .milliseconds(350))
+        try await dragFile(source, in: window, to: folderCenter()!) { pane.dropHint != nil }
         try await until("native drop finishes") {
             contents(images.appending(path: "drag.txt")) == "grid" && !app.transfers.hasActive
         }

@@ -10,6 +10,7 @@ struct EncryptedCopyRequest: Identifiable {
 
 extension AppModel {
     func encryptionDialog(_ urls: Set<URL>, in pane: PaneModel, decrypt: Bool = false, destination: URL? = nil) {
+        guard canModifyRoots(urls) else { return }
         let files = FileOperationSafety.topLevel(Array(urls)).sorted { $0.path < $1.path }
         guard let first = files.first else { return }
         activate(pane)
@@ -110,6 +111,7 @@ struct EncryptedCopySheet: View {
             Text(L10n.tr("Plaintext remains in Trash. The 7z copy stores file contents, not all Mac metadata such as tags."))
         }
         .padding(24).frame(width: 460)
+        .endsEditingOnOutsideClick()
     }
 
     private var jobTitle: String { request.decrypt ? L10n.tr("Decrypt") : L10n.tr("Create Encrypted Copy") }

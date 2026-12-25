@@ -114,6 +114,7 @@ struct EditTagColorSheet: View {
                 }.keyboardShortcut(.defaultAction).disabled(!hex.isEmpty && TagRGB(hex: hex) == nil)
             }
         }.padding(20).frame(width: 360)
+        .endsEditingOnOutsideClick()
     }
 }
 
@@ -156,6 +157,7 @@ struct NewSidebarTagSheet: View {
             }
         }
         .padding(20).frame(width: 360)
+        .endsEditingOnOutsideClick()
         .onAppear { focused = true }
     }
 }

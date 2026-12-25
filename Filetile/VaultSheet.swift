@@ -63,9 +63,11 @@ struct VaultSidebar: View {
                                 .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                         if attached {
-                            Button { app.lockVault(entry) } label: { Image(systemName: "lock.fill") }
-                                .buttonStyle(.borderless).help(L10n.tr("Lock Vault"))
-                                .accessibilityLabel(L10n.tr("Lock Vault"))
+                            Button { app.lockVault(entry) } label: {
+                                Image(systemName: "lock.fill").frame(width: 22, height: 22).contentShape(Rectangle())
+                            }
+                            .buttonStyle(AccessoryButtonStyle()).help(L10n.tr("Lock Vault"))
+                            .accessibilityLabel(L10n.tr("Lock Vault"))
                         }
                     }.contextMenu {
                         Button(L10n.tr("Remove from Sidebar")) { library.forget(entry) }.disabled(!library.verified || attached)

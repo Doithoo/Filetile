@@ -23,10 +23,12 @@ struct BatchRenameSheet: View {
             HStack {
                 Text(L10n.tr("Rename \(urls.count) Items")).font(.title2)
                 Spacer()
-                Button { showingHelp.toggle() } label: { Image(systemName: "questionmark.circle") }
-                    .buttonStyle(.borderless).accessibilityLabel(L10n.tr("Template help"))
-                    .help(L10n.tr("Template help"))
-                    .popover(isPresented: $showingHelp) { help }
+                Button { showingHelp.toggle() } label: {
+                    Image(systemName: "questionmark.circle").frame(width: 22, height: 22).contentShape(Rectangle())
+                }
+                .buttonStyle(AccessoryButtonStyle()).accessibilityLabel(L10n.tr("Template help"))
+                .help(L10n.tr("Template help"))
+                .popover(isPresented: $showingHelp) { help }
             }
             VStack(alignment: .leading, spacing: 7) {
                 field(L10n.tr("Name")) {
@@ -100,6 +102,7 @@ struct BatchRenameSheet: View {
         .font(.system(size: 13 * UIScale.value(textSize)))
         .padding(20)
         .frame(minWidth: 590, idealWidth: 650, maxWidth: 840)
+        .endsEditingOnOutsideClick()
         .task {
             session = await Task.detached(priority: .userInitiated) { [urls] in RenameSession(urls) }.value
         }
@@ -163,8 +166,9 @@ private struct RenameTemplateField: View {
                 token("[D]", L10n.tr("Day"))
                 Divider()
                 token("[P]", L10n.tr("Parent folder"))
-            } label: { Image(systemName: "plus.circle") }
+            } label: { Image(systemName: "plus.circle").foregroundStyle(.secondary) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .fieldAccessory()
                 .accessibilityLabel(L10n.tr("Insert marker: \(title)")).help(L10n.tr("Insert marker: \(title)"))
         }
     }

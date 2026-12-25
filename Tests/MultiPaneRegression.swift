@@ -10,7 +10,7 @@ extension Regression {
         let pane = PaneModel(url: a), second = PaneModel(url: b)
         defer { pane.stop(); second.stop() }
         pane.showHidden = true
-        pane.viewMode = 1
+        pane.mode = .icons
         pane.sortOrder = [KeyPathComparator(\FileItem.size, order: .reverse)]
         let legacy = WorkspaceSnapshot(panes: [[PaneSnapshot(pane)], [PaneSnapshot(second)]], selected: [0, 0], active: 1, dual: false)
         let app = AppModel()
@@ -32,7 +32,7 @@ extension Regression {
         let third = app.activeGroup
         try check(app.groups.count == 3 && app.layout.leaves == [source.id, third.id, targetB.id],
                   "splitting a nonactive pane inserts beside that pane, preserving existing group identities")
-        try check(third.current.currentURL == a && third.current.viewMode == 1 && third.current.showHidden
+        try check(third.current.currentURL == a && third.current.mode == .icons && third.current.showHidden
                   && third.current.sortOrder.first?.order == .reverse && third.current !== source.current,
                   "new pane copies location and view preferences into an independent tab")
         third.current.navigate(to: c)
@@ -128,7 +128,7 @@ extension Regression {
         try check(app.groups.count == 16 && !app.canSplitPane && app.layout.valid(for: app.groups.map(\.id)),
                   "pane count is bounded at sixteen without corrupting the layout")
         app.restoreWorkspace(only)
-        app.active.viewMode = 0
+        app.active.mode = .list
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 1100, height: 700), styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.title = "Filetile — Multi-pane Regression"
@@ -184,6 +184,11 @@ extension Regression {
             let start = divider.convert(probe, to: nil)
             let hit = host.hitTest(host.convert(start, from: nil))
             try check(hit === divider, "divider itself receives pointer events instead of an overlapping hosting view")
+            let edges = [-2.5, 2.5].map { offset in
+                NSPoint(x: start.x + (horizontal ? 0 : offset), y: start.y + (horizontal ? offset : 0))
+            }
+            try check(edges.allSatisfy { host.hitTest(host.convert($0, from: nil)) === divider },
+                      "both sides of the hairline remain draggable")
             // Begin outside the divider even if the user's pointer happened to
             // be resting there. AppKit emits mouseEntered only on a crossing.
             let outside = NSPoint(x: start.x + 35, y: start.y + 35)
@@ -317,7 +322,7 @@ extension Regression {
             defer { reopened.stop() }
             let reopenedWindow = NSWindow(contentRect: window.frame, styleMask: [.titled, .closable], backing: .buffered, defer: false)
             reopenedWindow.isReleasedWhenClosed = false
-            reopened.active.viewMode = 0
+            reopened.active.mode = .list
             let reopenedHost = NSHostingView(rootView: DualPaneView(app: reopened))
             reopenedWindow.contentView = reopenedHost
             reopenedWindow.makeKeyAndOrderFront(nil)

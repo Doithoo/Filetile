@@ -54,6 +54,11 @@ final class TransferManager {
             if batch != nil { onCompleted?(move, [], batch) }
             completion?([]); return
         }
+        if move && items.contains(where: { CloudPaths.current.isAppRoot($0.src) }) {
+            onError?(L10n.tr("Open the app folder and select its contents instead."))
+            if batch != nil { onCompleted?(move, [], batch) }
+            completion?([]); return
+        }
         if boundary != .same && VaultLibrary.shared.busy {
             onError?(L10n.tr("Another vault operation is running."))
             if batch != nil { onCompleted?(move, [], batch) }

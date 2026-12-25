@@ -5,8 +5,8 @@ import SwiftUI
     init() {
         _ = L10n.launchSelection
         _ = L10n.language
+        GettingStarted.shared.prepareLaunch()
         DisplayPreferences.migrate()
-        ToolbarModel.migrateNavigationButton()
         // Filetile has its own tabs; the system tab bar would draw over the toolbar.
         NSWindow.allowsAutomaticWindowTabbing = false
     }
@@ -27,12 +27,10 @@ final class FiletileApplicationDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         SettingsMenuIcon.shared.update()
         UpdateChecker.shared.start()
-        FolderAccess.recordDiagnostics()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         UsageCounts.shared.recordActivation()
-        FolderAccess.recordDiagnostics()
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

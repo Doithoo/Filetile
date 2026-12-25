@@ -75,8 +75,7 @@ extension AppModel {
     }
 
     func showLargeFile(_ file: LargeFile) {
-        active.navigate(to: file.url.deletingLastPathComponent())
-        active.selection = [file.url]
+        active.navigateSelecting(file.url)
     }
 }
 
@@ -217,19 +216,16 @@ private struct RowIconButton: View {
     let danger: Bool
     let scale: CGFloat
     let action: () -> Void
-    @State private var hover = false
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: size * scale))
-                .foregroundStyle(hover ? (danger ? Color.red : Color.filetile) : Color.secondary)
                 .frame(width: 28 * scale, height: 26 * scale)
-                .background(RoundedRectangle(cornerRadius: 6).fill(hover ? Color.primary.opacity(0.08) : Color.clear))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(AccessoryButtonStyle(destructive: danger))
         .help(help)
-        .onHover { hover = $0 }
+        .accessibilityLabel(help)
     }
 }

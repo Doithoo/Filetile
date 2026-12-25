@@ -4,6 +4,7 @@ import AppKit
 /// One native hit target owns the pointer, hover feedback and drag. A background
 /// cursor-only view can lose cursor updates to the hosting view above it.
 struct PaneDivider: NSViewRepresentable {
+    @Environment(\.colorSchemeContrast) private var contrast
     let axis: PaneSplitAxis
     let fraction: Double
     let available: CGFloat
@@ -15,6 +16,9 @@ struct PaneDivider: NSViewRepresentable {
 
     func updateNSView(_ view: PaneDividerView, context: Context) {
         let axisChanged = view.axis != axis
+        let increasedContrast = contrast == .increased
+        let contrastChanged = view.increasedContrast != increasedContrast
+        view.increasedContrast = increasedContrast
         view.axis = axis
         view.fraction = fraction
         view.available = available
@@ -22,12 +26,14 @@ struct PaneDivider: NSViewRepresentable {
         view.onFinish = onFinish
         view.onBalance = onBalance
         view.setAccessibilityLabel(axis == .vertical ? L10n.tr("Resize Left and Right Panes") : L10n.tr("Resize Top and Bottom Panes"))
+        if axisChanged || contrastChanged { view.needsDisplay = true }
         if axisChanged { view.window?.invalidateCursorRects(for: view) }
     }
 }
 
 final class PaneDividerView: NSView {
     var axis: PaneSplitAxis = .vertical
+    var increasedContrast = false
     var fraction: Double = 0.5
     var available: CGFloat = 1
     var onResize: (Double) -> Void = { _ in }
@@ -115,15 +121,19 @@ final class PaneDividerView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        let highlighted = isHovering || isDragging
-        (highlighted ? NSColor.controlAccentColor.withAlphaComponent(0.16) : NSColor.labelColor.withAlphaComponent(0.06)).setFill()
-        bounds.fill()
-        if highlighted {
-            NSColor.controlAccentColor.withAlphaComponent(0.65).setFill()
-            let grip = axis == .vertical
-                ? NSRect(x: bounds.midX - 1, y: bounds.midY - 12, width: 2, height: 24)
-                : NSRect(x: bounds.midX - 12, y: bounds.midY - 1, width: 24, height: 2)
-            NSBezierPath(roundedRect: grip, xRadius: 1, yRadius: 1).fill()
-        }
+        // Leave the full tracking area available without painting a gutter.
+        let vertical = axis == .vertical
+        let pixel = 1 / (window?.backingScaleFactor ?? 1)
+        let thickness = increasedContrast ? 1 : pixel
+        let center = vertical ? bounds.midX : bounds.midY
+        let start = ((center - thickness / 2) / pixel).rounded() * pixel
+        let line = vertical
+            ? NSRect(x: start, y: bounds.minY, width: thickness, height: bounds.height)
+            : NSRect(x: bounds.minX, y: start, width: bounds.width, height: thickness)
+        let opacity: CGFloat = increasedContrast
+            ? (isDragging ? 0.85 : isHovering ? 0.7 : 0.55)
+            : (isDragging ? 0.36 : isHovering ? 0.22 : 0.13)
+        NSColor.labelColor.withAlphaComponent(opacity).setFill()
+        line.fill()
     }
 }

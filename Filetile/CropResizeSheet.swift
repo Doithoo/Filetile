@@ -115,6 +115,7 @@ struct CropResizeSheet: View {
         }
         .padding(16)
         .frame(width: min(860, screen.width-64), height: min(650, screen.height-100))
+        .endsEditingOnOutsideClick()
         .disabled(saving)
         .interactiveDismissDisabled(saving)
         .task(id: url) {

@@ -12,7 +12,7 @@ struct TrashSelection {
     private let savedSearch: UUID?
     private let sort: [KeyPathComparator<FileItem>]
     private let recursive: Bool
-    private let viewMode: Int
+    private let viewMode: PaneViewMode
 
     init?(_ pane: PaneModel, targets: Set<URL>) {
         guard targets == pane.selection, !targets.isEmpty else { return nil }
@@ -28,13 +28,13 @@ struct TrashSelection {
         savedSearch = pane.savedSearchID
         sort = pane.sortOrder
         recursive = pane.searchSubfolders
-        viewMode = pane.viewMode
+        viewMode = pane.mode
     }
 
     func apply(to pane: PaneModel, moved: Set<URL>) {
         guard !moved.isEmpty, pane.currentURL == directory, pane.filter == filter,
               pane.criteria == criteria, pane.tagFilter == tag, pane.savedSearchID == savedSearch,
-              pane.sortOrder == sort, pane.searchSubfolders == recursive, pane.viewMode == viewMode,
+              pane.sortOrder == sort, pane.searchSubfolders == recursive, pane.mode == viewMode,
               pane.selection.isSubset(of: targets) else { return }
 
         let visible = Set(pane.sortedItems.map(\.url))

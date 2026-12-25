@@ -12,12 +12,17 @@ struct InfoPanel: View {
 
     var body: some View {
         let pane = app.active
-        let urls = pane.selection.sorted { $0.path < $1.path }
+        let urls = pane.selection
+        let targets: Set<URL> = urls.isEmpty ? (pane.toolDirectory.map { [$0] } ?? []) : urls
         ScrollView {
             VStack(alignment: .leading, spacing: 14 * s) {
-                if !pane.currentURL.isFileURL && urls.isEmpty { Label(pane.title, systemImage: pane.isRecents ? "clock" : "tag") }
+                if targets.isEmpty {
+                    let symbol = pane.isRecents ? "clock" : pane.savedSearchID != nil ? "folder.badge.gearshape"
+                        : pane.searchActive ? "magnifyingglass" : pane.tagFilter != nil || pane.isAllTags ? "tag" : "trash"
+                    Label(pane.title, systemImage: symbol)
+                }
                 else if urls.count > 1 {
-                    multiple(urls)
+                    multiple(urls.count)
                 } else {
                     single(urls.first ?? pane.currentURL, isFolderView: urls.isEmpty)
                 }
@@ -30,6 +35,7 @@ struct InfoPanel: View {
         .task(id: urls) {
             thumbnail = nil
             if urls.count == 1, let url = urls.first {
+                do { try await Task.sleep(for: .milliseconds(60)) } catch { return }
                 let request = QLThumbnailGenerator.Request(
                     fileAt: url,
                     size: CGSize(width: 240 * s, height: 220 * s),
@@ -45,11 +51,12 @@ struct InfoPanel: View {
                 }
             }
         }
-        .task(id: urls + [pane.currentURL]) {
+        .task(id: targets) {
             totalSize = nil
-            guard pane.currentURL.isFileURL || !urls.isEmpty else { return }
-            let list = urls.isEmpty ? [pane.currentURL] : urls
-            if let size = await Self.selectionSize(list), !Task.isCancelled { totalSize = size }
+            guard !targets.isEmpty else { return }
+            // Avoid starting a recursive walk for every transient selection.
+            do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            if let size = await Self.selectionSize(Array(targets)), !Task.isCancelled { totalSize = size }
         }
     }
 
@@ -79,14 +86,14 @@ struct InfoPanel: View {
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
                 } else {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                    Image(nsImage: FileIcon.image(for: url))
                         .resizable()
                         .frame(width: 84 * s, height: 84 * s)
                 }
                 Spacer()
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(url.lastPathComponent.isEmpty ? "/" : url.lastPathComponent)
+                Text(CloudLocation.title(for: url))
                     .font(.system(size: 15 * s, weight: .semibold))
                     .textSelection(.enabled)
                 if isFolderView {
@@ -105,9 +112,9 @@ struct InfoPanel: View {
         .font(.system(size: 12.5 * s))
     }
 
-    private func multiple(_ urls: [URL]) -> some View {
+    private func multiple(_ count: Int) -> some View {
         VStack(alignment: .leading, spacing: 14 * s) {
-            Text(L10n.tr("\(urls.count) items selected"))
+            Text(L10n.tr("\(count) items selected"))
                 .font(.system(size: 15 * s, weight: .semibold))
             Divider()
             row(L10n.tr("Total size"), sizeText)

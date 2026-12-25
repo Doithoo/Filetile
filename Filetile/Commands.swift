@@ -166,7 +166,7 @@ extension AppModel {
         panel.treatsFilePackagesAsDirectories = false
         panel.prompt = move ? L10n.tr("Move") : L10n.tr("Copy")
         panel.message = move ? L10n.tr("Choose the folder to move the selection to") : L10n.tr("Choose the folder to copy the selection to")
-        panel.directoryURL = active.currentURL
+        panel.directoryURL = active.toolDirectory ?? urls.first?.deletingLastPathComponent()
         guard panel.runModal() == .OK, let dir = panel.url else { return }
         transferFiles(Array(urls), into: dir, move: move)
     }
@@ -261,11 +261,11 @@ struct ReportPanel: View {
                                         Text(row.text).lineLimit(1).truncationMode(.middle)
                                         Spacer(minLength: 8)
                                         if let url = row.url {
-                                            Button(L10n.tr("Show")) { app.active.navigate(to: url.deletingLastPathComponent()); close() }
-                                                .buttonStyle(.plain).foregroundStyle(Color.filetile)
+                                            Button(L10n.tr("Show")) { app.active.navigateSelecting(url); close() }
+                                                .controlSize(.small)
                                             if row.trashable {
-                                                Button(L10n.tr("Trash")) { app.trashFromReport(row) }.disabled(section.trashPending)
-                                                    .buttonStyle(.plain).foregroundStyle(Color.filetile)
+                                                Button(L10n.tr("Trash"), role: .destructive) { app.trashFromReport(row) }
+                                                    .controlSize(.small).disabled(section.trashPending)
                                             }
                                         }
                                     }
@@ -751,6 +751,7 @@ struct OptimizeSheet: View {
         .font(.system(size: 13 * s))
         .padding(28)
         .frame(width: 460 * s)
+        .endsEditingOnOutsideClick()
     }
 }
 
@@ -834,6 +835,10 @@ enum ProjectTemplates {
 
 extension AppModel {
     func createProject(name: String, folders: [String]) {
+        if projectDialog, active.id != projectPaneID || active.creationDirectory != projectLocation {
+            alert = L10n.tr("The destination changed. Choose a destination again.")
+            return
+        }
         guard let destination = active.creationDirectory else { return }
         guard FileOperationSafety.validName(name), folders.allSatisfy({ path in
             !path.hasPrefix("/") && path.split(separator: "/", omittingEmptySubsequences: false).allSatisfy { FileOperationSafety.validName(String($0)) }
@@ -851,6 +856,7 @@ extension AppModel {
             }
             let steps = Self.createdSteps(root)
             pushUndo(L10n.tr("New Project Folder"), paths: [root], undo: steps.undo, redo: steps.redo)
+            if pane.hasSearchFilters { pane.clearSearch() }
             refresh()
             pane.selection = [root]
         } catch {
@@ -873,7 +879,7 @@ struct ProjectFolderSheet: View {
     private var s: CGFloat { UIScale.value(textSize) }
     private var idx: Int { min(max(selected, 0), templates.count - 1) }
     private var plan: [String] { ProjectTemplates.plan(templates[idx].folders) }
-    private var location: URL { app.active.currentURL }
+    let location: URL
 
     private var problem: String? {
         let n = name.trimmingCharacters(in: .whitespaces)
@@ -986,7 +992,7 @@ struct ProjectFolderSheet: View {
                     Button(L10n.tr("+ Add folder")) {
                         templates[idx].folders.append(ProjectFolder(name: "New Folder"))
                     }
-                    .buttonStyle(.plain).foregroundStyle(Color.filetile)
+                    .controlSize(.small)
                     .padding(.leading, 38 * s).padding(.bottom, 12 * s)
                 }
                 .frame(height: 250 * s)
@@ -1029,6 +1035,7 @@ struct ProjectFolderSheet: View {
         .font(.system(size: 13 * s))
         .padding(28)
         .frame(width: 520 * s)
+        .endsEditingOnOutsideClick()
         .onChange(of: templates) { _, new in ProjectTemplates.save(new) }
     }
 }

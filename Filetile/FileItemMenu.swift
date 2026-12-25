@@ -1,6 +1,6 @@
 import AppKit
 
-/// Both list and icon panes use the same native menu and capture the same
+/// All file views use the same native menu and capture the same
 /// concrete selection. The menu items retain their actions, not the view.
 struct FileItemMenu {
     let pane: PaneModel
@@ -28,30 +28,27 @@ struct FileItemMenu {
         app.activate(pane)
         let canCreate = pane.creationDirectory != nil
         if chosen.isEmpty {
-            let folder = item(.folder) { app.newFolder(in: pane) }
-            folder.isEnabled = canCreate
-            menu.addItem(folder)
-            let file = heading(.file)
-            let types = NSMenu()
-            for kind in NewFileKind.allCases {
-                types.addItem(item(kind.title) { app.newFile(kind, in: pane) })
+            if canCreate {
+                menu.addItem(item(.folder) { app.newFolder(in: pane) })
+                let file = heading(.file)
+                let types = NSMenu()
+                for kind in NewFileKind.allCases {
+                    types.addItem(item(kind.title) { app.newFile(kind, in: pane) })
+                }
+                file.submenu = types
+                menu.addItem(file)
+                menu.addItem(item(.project) { app.projectDialog = true })
+                menu.addItem(.separator())
+                let paste = item(.paste) { clipboard.paste(in: pane, app: app) }
+                paste.isEnabled = clipboard.canPaste
+                menu.addItem(paste)
             }
-            file.submenu = types
-            file.isEnabled = canCreate
-            menu.addItem(file)
-            let project = item(.project) { app.activate(pane); app.projectDialog = true }
-            project.isEnabled = canCreate
-            menu.addItem(project)
-            menu.addItem(.separator())
-            let paste = item(.paste) { clipboard.paste(in: pane, app: app) }
-            paste.isEnabled = canCreate && clipboard.canPaste
-            menu.addItem(paste)
             menu.addItem(undoFileItem(app))
             menu.addItem(.separator())
             let select = item(.selectAll) { pane.selection = Set(pane.sortedItems.map(\.url)) }
             select.isEnabled = !pane.sortedItems.isEmpty
             menu.addItem(select)
-            menu.addItem(item(.refresh) { pane.reloadKeepingSelection() })
+            menu.addItem(item(.refresh) { pane.refreshListing() })
             menu.addItem(.separator())
             for axis in PaneSplitAxis.allCases {
                 let split = item(axis.menuCommand) { app.splitPane(pane, axis: axis) }
@@ -68,6 +65,14 @@ struct FileItemMenu {
             menu.addItem(.separator())
         }
         menu.addItem(item(.open) { app.openItems(urls, in: pane) })
+        if urls.contains(where: CloudPaths.current.isAppRoot) {
+            menu.addItem(.separator())
+            menu.addItem(item(.copyPath) { app.copyPath(urls) })
+            menu.addItem(item(.info) { app.getInfo(urls) })
+            menu.addItem(item(.finder) { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) })
+            if urls.count == 1 { menu.addItem(item(.favorite) { app.favorites.insert(Array(urls), before: nil) }) }
+            return
+        }
         if urls.count == 1, let url = urls.first, chosen.first?.canShowPackageContents == true {
             menu.addItem(item(.package) {
                 app.activate(pane)
@@ -102,16 +107,30 @@ struct FileItemMenu {
         menu.addItem(undoFileItem(app))
         menu.addItem(.separator())
         menu.addItem(item(.rename) { app.beginRename(urls) })
-        menu.addItem(item(.duplicate) { app.duplicate(urls) })
-        menu.addItem(item(.copyTo) { app.chooseFolderAndTransfer(urls, move: false) })
-        menu.addItem(item(.moveTo) {
-            app.activate(pane)
-            app.chooseFolderAndTransfer(urls, move: true)
-        })
-        if app.dual {
-            menu.addItem(item(.copyPane) { app.transfer(urls, move: false) })
-            menu.addItem(item(.movePane) { app.transfer(urls, move: true) })
+        let more = NSMenu()
+        more.autoenablesItems = false
+        let destinations = app.otherPaneDestinations(from: pane, forTransfer: true)
+        if !destinations.isEmpty {
+            for move in [false, true] {
+                let command: FileMenuCommand = move ? .movePane : .copyPane
+                let target = destinations.count == 1 ? destinations.first?.directory : nil
+                let title = target.map { url in
+                    let name = CloudLocation.title(for: url)
+                    return move ? L10n.tr("Move to “\(name)”") : L10n.tr("Copy to “\(name)”")
+                }
+                let transfer = item(command, title: title) {
+                    app.transfer(urls, move: move, matching: destinations)
+                }
+                transfer.toolTip = target?.path
+                menu.addItem(transfer)
+            }
         }
+        // Use these same two slots for a folder chooser when no other pane
+        // can accept a transfer. Keep it available in More otherwise.
+        let chooser = destinations.isEmpty ? menu : more
+        chooser.addItem(item(.copyTo) { app.chooseFolderAndTransfer(urls, move: false) })
+        chooser.addItem(item(.moveTo) { app.chooseFolderAndTransfer(urls, move: true) })
+        more.addItem(item(.duplicate) { app.duplicate(urls) })
         menu.addItem(.separator())
         menu.addItem(tagsItem(urls, chosen: chosen))
         menu.addItem(.separator())
@@ -142,10 +161,10 @@ struct FileItemMenu {
                 entry.submenu = destinations
             }
             entry.toolTip = action.help
-            menu.addItem(entry)
+            (action == .encrypt ? more : menu).addItem(entry)
         }
         if urls.count == 1, let only = urls.first, chosen.first?.expandable == true {
-            menu.addItem(item(.archiveProject) { app.archiveFolder = only })
+            more.addItem(item(.archiveProject) { app.archiveFolder = only })
         }
         if chosen.allSatisfy({ !$0.isDirectory && FileTools.isImage($0.url) }) {
             menu.addItem(.separator())
@@ -162,18 +181,23 @@ struct FileItemMenu {
             if let url = ImageCrop.target(urls) {
                 menu.addItem(item(.crop) { app.cropURL = url })
             }
-            menu.addItem(item(.optimize) { app.optimizeImages(urls) })
-            menu.addItem(item(.strip) { app.stripMetadata(urls) })
+            more.addItem(.separator())
+            more.addItem(item(.optimize) { app.optimizeImages(urls) })
+            more.addItem(item(.strip) { app.stripMetadata(urls) })
         }
         menu.addItem(.separator())
         menu.addItem(item(.copyPath) { app.copyPath(urls) })
-        menu.addItem(item(.touch) { app.touch(urls) })
+        more.addItem(.separator())
+        more.addItem(item(.touch) { app.touch(urls) })
         menu.addItem(item(.info) { app.getInfo(urls) })
         let shareItems = urls.sorted { $0.path < $1.path }
         let shareMenu = NSMenu()
         for name in [NSSharingService.Name.sendViaAirDrop, .composeEmail, .composeMessage] {
             guard let service = NSSharingService(named: name), service.canPerform(withItems: shareItems) else { continue }
-            let mi = item(service.menuItemTitle) { service.perform(withItems: shareItems) }
+            let mi = item(name == .sendViaAirDrop ? L10n.tr("AirDrop") : service.menuItemTitle) {
+                if name == .sendViaAirDrop { app.airDrop.send(shareItems) }
+                else { service.perform(withItems: shareItems) }
+            }
             let img = service.image.copy() as? NSImage
             img?.size = NSSize(width: 16, height: 16)
             mi.image = img
@@ -184,8 +208,8 @@ struct FileItemMenu {
             shareItem.submenu = shareMenu
             menu.addItem(shareItem)
         }
-        menu.addItem(item(.finder) { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) })
-        menu.addItem(item(.terminal) { app.openTerminal(for: urls) })
+        more.addItem(item(.finder) { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) })
+        more.addItem(item(.terminal) { app.openTerminal(for: urls) })
         let folders = chosen.filter(\.isDirectory).map(\.url)
         if !folders.isEmpty {
             menu.addItem(.separator())
@@ -199,13 +223,17 @@ struct FileItemMenu {
                 pane.navigateSelecting(url)
             })
         }
+        let additional = heading(.more)
+        additional.submenu = more
+        menu.addItem(additional)
         menu.addItem(.separator())
-        if !urls.allSatisfy({ TrashLocation.contains($0) }) {
-            menu.addItem(item(.trash) {
-                app.trash(urls, from: pane)
-            })
+        if urls.allSatisfy({ TrashLocation.contains($0) }) {
+            menu.addItem(item(.deleteNow) { app.deleteImmediately(urls) })
+        } else {
+            let trash = item(.trash) { app.trash(urls, from: pane) }
+            trash.isEnabled = !urls.contains(where: TrashLocation.contains)
+            menu.addItem(trash)
         }
-        menu.addItem(item(.deleteNow) { app.deleteImmediately(Set(urls)) })
     }
 
     private func tagsItem(_ urls: Set<URL>, chosen: [FileItem]) -> NSMenuItem {

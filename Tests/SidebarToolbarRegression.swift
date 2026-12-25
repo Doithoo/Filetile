@@ -2,7 +2,49 @@ import SwiftUI
 import AppKit
 
 extension Regression {
+    static func hoverSidebarRow(_ button: NSView, in window: NSWindow, overButton: Bool = false) async throws {
+        window.acceptsMouseMovedEvents = true
+        let row = button.convert(button.bounds, to: nil)
+        let point = NSPoint(x: overButton ? row.midX : 42, y: row.midY)
+        let screen = window.convertPoint(toScreen: point)
+        CGWarpMouseCursorPosition(CGPoint(x: screen.x, y: NSScreen.screens[0].frame.maxY - screen.y))
+        window.sendEvent(NSEvent.mouseEvent(with: .mouseMoved, location: point, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 0, pressure: 0)!)
+        try await Task.sleep(for: .milliseconds(180))
+    }
+
     static func sidebarToolbarTests(_ root: URL) async throws {
+        try toolbarGroupingTests()
+        try await toolbarEditorTests()
+        let custom = ["info", "hidden", "terminal", "copyPath", "move", "trash", "customize", "view", "search"]
+            .map { ToolbarEntry(kind: $0) }
+        let compact = ToolbarMetrics(scale: 1, showsLabels: false)
+        let wide = ToolbarLayout(entries: custom, metrics: compact, available: 800, expanded: false)
+        try check(wide.visible.map { $0.entries.map(\.kind) } == [
+            ["info", "hidden"], ["terminal", "copyPath"], ["move", "trash"], ["customize"], ["view"], ["search"]
+        ], "custom order, including reversed pairs, keeps settings, view and search separate")
+        let separated = ["hidden", "space", "info", "terminal", "flex", "copyPath"].map { ToolbarEntry(kind: $0) }
+        let tight = ToolbarLayout(entries: separated, metrics: compact, available: 212, expanded: false)
+        try check(tight.hidden.isEmpty && tight.visible.allSatisfy { $0.entries.count == 1 }
+                  && !tight.visible.contains { $0.first.kind == "space" },
+                  "even a collapsed spacer prevents unrelated regrouping")
+        let partial = ToolbarLayout(entries: custom, metrics: compact, available: 385, expanded: false)
+        try check(partial.visible.flatMap(\.entries) == Array(custom.prefix(5) + custom.suffix(2))
+                  && partial.hidden == Array(custom[5...6]),
+                  "overflow keeps a lone action usable and returns hidden actions in saved order")
+        let narrowSearch = ToolbarLayout(entries: custom, metrics: compact, available: 200, expanded: true)
+        try check(narrowSearch.visible.flatMap(\.entries) == [custom.last!] && narrowSearch.hidden == custom.dropLast()
+                  && (140...146).contains(narrowSearch.searchWidth),
+                  "on small panes the search field leaves space for the overflow button and panel")
+        for scale in UIScale.factors {
+            let metrics = ToolbarMetrics(scale: scale, showsLabels: false)
+            let search = ToolbarLayout(entries: custom, metrics: metrics, available: 500 * scale, expanded: true)
+            try check(search.visible.last?.first.kind == "search" && search.searchWidth >= 180 * scale
+                      && search.visible.flatMap(\.entries).count + search.hidden.count == custom.count
+                      && Set(search.visible.flatMap(\.entries) + search.hidden) == Set(custom),
+                      "expanded search leaves every custom command reachable at scale \(scale)")
+        }
         UserDefaults.standard.set("Favorites,Devices,Cloud,Shared,Searches,Tags", forKey: "sidebarOrder")
         UserDefaults.standard.set("Devices,Cloud,Shared,Searches,Tags", forKey: "sidebarCollapsed")
         let folder = try folder(root, "Sidebar toolbar")
@@ -10,8 +52,11 @@ extension Regression {
         let item = try file(trash, "Recovered document.txt")
         let app = AppModel()
         defer { app.stop() }
+        // This host always shows its 210 pt sidebar. A prior navigation test
+        // may have hidden it, which would reserve an extra restore button.
+        app.sidebarVisibility = .all
         app.groups.forEach { $0.current.navigate(to: folder) }
-        app.toolbarModel.entries = ["backfwd", "goTo", "hidden", "info", "trash", "view", "search"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["backfwd", "hidden", "info", "trash", "view", "search"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = false
         let toolbar = app.toolbarModel.entries
         let favorites = app.favorites.urls
@@ -67,35 +112,72 @@ extension Regression {
         }
         try await Task.sleep(for: .milliseconds(500))
         func toolbarCenters() -> [String: CGFloat] {
-            let tips = ["Back", "Go to Folder", "Show Hidden Files", "Get Info", "Move to Trash",
-                        "List View", "Icon View", "More Toolbar Actions", "Show Info Panel", "Hide Info Panel"]
+            let tips = ["Back", "Show Hidden Files", "Get Info", "Move to Trash",
+                        "View — ", "Search This Mac", "More Toolbar Actions", "Show Info Panel", "Hide Info Panel"]
             return Dictionary(uniqueKeysWithValues: tips.compactMap { label in
                 guard let view = help(label) else { return nil }
                 return (label, view.convert(view.bounds, to: host).midX)
             })
         }
-        for width: CGFloat in [1200, 780] {
+        for width: CGFloat in [1200, 640, 620] {
             window.setContentSize(NSSize(width: width, height: 700))
-            try await Task.sleep(for: .milliseconds(120))
+            try await Task.sleep(for: .milliseconds(250))
             let before = toolbarCenters()
             app.toolbarModel.showLabels = true
-            try await Task.sleep(for: .milliseconds(120))
+            try await Task.sleep(for: .milliseconds(250))
             let after = toolbarCenters()
-            try check(before.count >= 4 && before.keys == after.keys
-                      && before.allSatisfy { abs($0.value - after[$0.key]!) < 1 }
-                      && (before["More Toolbar Actions"] != nil) == (width == 780),
-                      "toolbar controls retain their horizontal positions and overflow when captions toggle at width " + String(Int(width)))
+            let panel = app.showInfo ? "Hide Info Panel" : "Show Info Panel"
+            try check(before["Search This Mac"] != nil && after["Search This Mac"] != nil
+                      && ["Back", panel].allSatisfy { abs((before[$0] ?? -1) - (after[$0] ?? -2)) < 1 }
+                      && (before["More Toolbar Actions"] != nil) == (width == 620)
+                      && (after["More Toolbar Actions"] != nil) == (width != 1200),
+                      "caption changes keep the navigation and inspector anchored and use compact space at width \(width)")
+            if width == 1200 {
+                guard let hidden = before["Show Hidden Files"], let info = before["Get Info"],
+                      let trash = before["Move to Trash"], let labeledHidden = after["Show Hidden Files"],
+                      let labeledInfo = after["Get Info"] else {
+                    throw FileOperationSafety.failure("Missing toolbar action in a wide window")
+                }
+                try check(info - hidden >= 32 && info - hidden < trash - info && info - hidden < labeledInfo - labeledHidden,
+                          "only related icons move closer, with individual hit targets and room for captions")
+            }
             app.toolbarModel.showLabels = false
-            try await Task.sleep(for: .milliseconds(120))
+            try await Task.sleep(for: .milliseconds(250))
+            let restored = toolbarCenters()
+            try check(before.keys == restored.keys && before.allSatisfy { abs($0.value - restored[$0.key]!) < 1 }
+                      && app.toolbarModel.entries == toolbar, "icon-only layout restores exact positions and saved identities")
         }
         window.setContentSize(NSSize(width: 1200, height: 700))
         try await Task.sleep(for: .milliseconds(120))
         try check(help("Get Info — Select") != nil && help("Move to Trash — Select") != nil,
                   "disabled icon-only toolbar actions expose native tooltips with selection guidance")
-        try check(["List View", "Icon View"].allSatisfy { help($0) != nil } && help("Column View") == nil,
-                  "toolbar offers only list and icon view controls with native hover descriptions")
+        try check(help("View — List View") != nil && help("Column View") == nil &&
+                  PaneViewMode.allCases.allSatisfy { NSImage(systemSymbolName: $0.symbol, accessibilityDescription: nil) != nil },
+                  "one view menu shows the active mode and every mode has a native symbol")
         try check(helpViews(host).allSatisfy { $0.hitTest(.zero) == nil },
                   "native tooltip views never intercept toolbar or sidebar clicks")
+        try check(help("New Smart Folder…") != nil && help("New Tag…") != nil && help("Connect to Server") != nil,
+                  "collapsed sidebar groups keep their add commands reachable")
+        if let add = help("New Smart Folder…") {
+            let original = NSEvent.mouseLocation
+            defer { CGWarpMouseCursorPosition(CGPoint(x: original.x, y: NSScreen.screens[0].frame.maxY - original.y)) }
+            let before = add.convert(add.bounds, to: host)
+            try await hoverSidebarRow(add, in: window)
+            try await hoverSidebarRow(add, in: window, overButton: true)
+            click(add)
+            try await until("hovered sidebar action opens its editor") { app.savedSearchDialog != nil }
+            try check(before == add.convert(add.bounds, to: host) &&
+                      UserDefaults.standard.string(forKey: "sidebarCollapsed")?.contains("Searches") == true,
+                      "moving from a collapsed heading to its add button keeps the layout and disclosure stable")
+            app.savedSearchDialog = nil
+        }
+        app.sidebarVisibility = .detailOnly
+        try await until("restore button appears when a custom toolbar omits Sidebar") { help("Show Sidebar") != nil }
+        click(help("Show Sidebar")!)
+        try await until("restore button leaves a visible sidebar uncluttered") {
+            app.sidebarVisibility == .all && help("Show Sidebar") == nil && help("Hide Sidebar") == nil
+        }
+        try check(app.toolbarModel.entries == toolbar, "restoring a hidden sidebar does not insert a saved toolbar item")
         guard let row = help("Open Trash from") else { throw FileOperationSafety.failure("Missing sidebar Trash button") }
         click(row)
         try await until("sidebar Trash opens") { right.currentURL == trash && !right.loading }
@@ -116,14 +198,40 @@ extension Regression {
         click(hidden)
         try await until("dynamic hidden tooltip") { help("Hide Hidden Files") != nil }
         try check(right.showHidden, "a tooltip-bearing toggle remains clickable and describes its next action")
-        guard let icons = help("Icon View") else { throw FileOperationSafety.failure("Missing Icon View") }
-        click(icons)
-        try await until("tooltip view switch") { right.viewMode == 1 }
-        try check(right.viewMode == 1, "view-mode hover help does not block switching views")
-        guard let list = help("List View") else { throw FileOperationSafety.failure("Missing List View") }
-        click(list)
-        try await until("return to list view") { right.viewMode == 0 }
-        try check(right.treeActive && left.viewMode == 0, "returning to list restores folder expansion in only the active pane")
+        @MainActor final class MenuProbe {
+            var tracked: NSMenu?
+        }
+        func choose(_ mode: PaneViewMode) async throws {
+            try await Task.sleep(for: .milliseconds(400))
+            let previous = right.mode
+            let button = try toolbarItem("View — " + previous.title, in: window)
+            let probe = MenuProbe()
+            let observation = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification,
+                object: nil, queue: .main) { notification in
+                MainActor.assumeIsolated {
+                    guard let menu = notification.object as? NSMenu else { return }
+                    probe.tracked = menu
+                    let cancel = Timer(timeInterval: 0.16, target: menu,
+                        selector: #selector(NSMenu.cancelTrackingWithoutAnimation), userInfo: nil, repeats: false)
+                    RunLoop.main.add(cancel, forMode: .eventTracking)
+                }
+            }
+            defer { NotificationCenter.default.removeObserver(observation) }
+            click(button)
+            try await until("view menu opens on click from " + previous.title) { probe.tracked != nil }
+            guard let menu = probe.tracked, let option = menu.item(withTitle: mode.title) else {
+                throw FileOperationSafety.failure("Missing view option: " + (probe.tracked?.items.map(\.title).joined(separator: ", ") ?? ""))
+            }
+            try check(menu.item(withTitle: previous.title)?.state == .on && menu.items.filter { $0.state == .on }.count == 1
+                      && option.keyEquivalent == String(mode.key), "view menu marks the previous choice and shows the shortcut for " + mode.title)
+            menu.performActionForItem(at: menu.index(of: option))
+            try await until("switch via toolbar to " + mode.title) { right.mode == mode && help("View — " + mode.title) != nil }
+            try check(left.mode == .list, "changing the toolbar view leaves the sibling pane alone")
+        }
+        try await choose(.icons)
+        try await choose(.gallery)
+        try await choose(.list)
+        try check(right.treeActive, "returning to list restores folder expansion")
         try check(TrashLocation.isRoot(TrashLocation.home)
                   && TrashLocation.contains(TrashLocation.home.appending(path: "Nested/file.txt"))
                   && !TrashLocation.contains(TrashLocation.home.deletingLastPathComponent().appending(path: ".Trash-other")),

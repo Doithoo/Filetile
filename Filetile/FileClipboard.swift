@@ -34,6 +34,7 @@ final class FileClipboard {
     var canPaste: Bool { !urls.isEmpty && movingGeneration != pasteboard.changeCount }
 
     func write(_ selection: Set<URL>, cut: Bool = false) {
+        if cut && selection.contains(where: CloudPaths.current.isAppRoot) { return }
         let files = FileOperationSafety.topLevel(Array(selection).filter(\.isFileURL))
         guard !files.isEmpty else { return }
         pasteboard.clearContents()

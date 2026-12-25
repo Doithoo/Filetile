@@ -48,7 +48,7 @@ final class PaneGroup: Identifiable {
     var current: PaneModel { tabs[min(selected, tabs.count - 1)] }
 
     func newTab() {
-        tabs.append(current.savedSearchID == nil ? PaneModel(url: current.currentURL) : PaneSnapshot(current).makePane())
+        tabs.append(current.tagFilter == nil ? PaneModel(url: current.currentURL) : PaneSnapshot(current).makePane())
         selected = tabs.count - 1
     }
 
@@ -109,27 +109,37 @@ final class AppModel {
     let toolbarModel = ToolbarModel()
     var sidebarVisibility: NavigationSplitViewVisibility =
         (UserDefaults.standard.object(forKey: "showSidebar") as? Bool ?? true) ? .all : .detailOnly
-    var showCustomize = false
+    private(set) var toolbarDraft: ToolbarModel?
+    var showCustomize: Bool {
+        get { toolbarDraft != nil }
+        set {
+            if newValue != showCustomize {
+                toolbarDraft = newValue ? ToolbarModel(draftOf: toolbarModel) : nil
+            }
+        }
+    }
     var showShortcuts = false
-    var focusSearch = 0
-    /// True while the toolbar Search field is on screen.
-    var searchFieldVisible = false
-    /// Fallback filter bar under the breadcrumbs (used when the toolbar has no Search field).
-    var showFilterBar = false
-    var filterBarFocus = 0
+    let globalSearch = GlobalSearch()
+
+    func activateGlobalSearch() {
+        showPalette = false
+        showGoToFolder = false
+        showSearchPopup = false
+        globalSearch.present(in: active)
+    }
 
     func activateSearch() {
+        globalSearch.dismiss()
         showPalette = false
         showGoToFolder = false
         showSearchPopup = true
     }
     var showSearchPopup = false
     var showGoToFolder = false
-    var goToFolderFocusPath = false
-    func activateGoToFolder(focusPath: Bool = true) {
+    func activateGoToFolder() {
+        globalSearch.dismiss()
         showPalette = false
         showSearchPopup = false
-        goToFolderFocusPath = focusPath
         showGoToFolder = true
     }
     var showPalette = false
@@ -138,6 +148,7 @@ final class AppModel {
     var vaultPrompt: VaultPrompt?
     let favorites = FavoritesStore()
     let network = NetworkBrowser()
+    @ObservationIgnored lazy var airDrop = AirDropController(owner: self)
     /// Files being renamed together in the batch rename dialog.
     var managedArchive: URL?
     var newTagTargets: Set<URL>?
@@ -207,7 +218,15 @@ final class AppModel {
     var optimizeURLs: [URL]?
     var cropURL: URL?
     /// New Project Folder dialog.
-    var projectDialog = false
+    private(set) var projectLocation: URL?
+    private(set) var projectPaneID: UUID?
+    var projectDialog: Bool {
+        get { projectLocation != nil }
+        set {
+            projectLocation = newValue ? active.creationDirectory : nil
+            projectPaneID = projectLocation == nil ? nil : active.id
+        }
+    }
     /// Saved search being created or edited; nil when the dialog is closed.
     var savedSearchDialog: SavedSearch?
     /// Folder being archived; nil when the dialog is closed.
@@ -222,12 +241,14 @@ final class AppModel {
     var largeFiles: LargeFiles? {
         didSet { if oldValue?.id != largeFiles?.id { largeFileWorker?.cancel(); largeFileWorker = nil } }
     }
-    var showFolderAccess = false
     var sync: SyncSession? {
         didSet { if oldValue !== sync { oldValue?.worker?.cancel() } }
     }
     var renameTarget: URL?
     var renameText = ""
+    private(set) var renamePaneID: UUID?
+    private(set) var renameUsesSheet = false
+    private(set) var renameStem = ""
     struct Notice: Identifiable {
         let id = UUID()
         let text: String
@@ -256,6 +277,7 @@ final class AppModel {
 
     /// ⌘Z. In a text field it undoes the typing; otherwise it takes back the last file operation.
     func undo() {
+        if let toolbarDraft { toolbarDraft.undo(); return }
         if textFieldHasFocus {
             NSApp.sendAction(Selector(("undo:")), to: nil, from: nil)
             return
@@ -282,6 +304,7 @@ final class AppModel {
 
     /// ⇧⌘Z.
     func redo() {
+        if let toolbarDraft { toolbarDraft.redo(); return }
         if textFieldHasFocus {
             NSApp.sendAction(Selector(("redo:")), to: nil, from: nil)
             return
@@ -331,6 +354,7 @@ final class AppModel {
     // MARK: Session restore
 
     func stop() {
+        globalSearch.dismiss()
         SettingsCenter.shared.detach(self)
         report = nil
         largeFiles = nil
@@ -339,6 +363,7 @@ final class AppModel {
         SystemQuickLook.shared.close(owner: self)
         saveSession()
         transfers.cancelAll()
+        airDrop.stop()
         network.stop()
         openWindow = nil
         groups.forEach { $0.tabs.forEach { $0.stop() } }
@@ -396,10 +421,8 @@ final class AppModel {
 
     func copyPath(_ selection: Set<URL>? = nil) {
         let sel = selection ?? active.selection
-        guard !sel.isEmpty || active.currentURL.isFileURL else { return }
-        let paths = sel.isEmpty
-            ? [active.currentURL.path]
-            : sel.map(\.path).sorted()
+        let paths = sel.isEmpty ? active.toolDirectory.map { [$0.path] } ?? [] : sel.map(\.path).sorted()
+        guard !paths.isEmpty else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(paths.joined(separator: "\n"), forType: .string)
     }
@@ -407,7 +430,7 @@ final class AppModel {
     // MARK: More actions
 
     func requireFolder() -> Bool {
-        if active.currentURL.isFileURL { return true }
+        if active.toolDirectory != nil { return true }
         alert = L10n.tr("Open a folder to use this action.")
         return false
     }
@@ -422,6 +445,7 @@ final class AppModel {
             let url = try FileCreation.create(kind, in: directory)
             let steps = Self.createdSteps(url)
             pushUndo(L10n.tr("New File"), paths: [url], undo: steps.undo, redo: steps.redo)
+            if pane.hasSearchFilters { pane.clearSearch() }
             pane.load()
             pane.selection = [url]
             beginRename([url])
@@ -429,19 +453,22 @@ final class AppModel {
     }
 
     func duplicate(_ urls: Set<URL>) {
+        guard canModifyRoots(urls) else { return }
         let items = FileOperationSafety.topLevel(Array(urls)).map { (src: $0, dstDir: $0.deletingLastPathComponent()) }
         transfers.start(items: items, move: false)
     }
 
     func quickLook(_ urls: Set<URL>, toggle: Bool = false) {
         guard !urls.isEmpty, let window = NSApp.mainWindow ?? NSApp.keyWindow else { return }
+        GettingStarted.shared.learned(.preview)
         let ordered = orderedPreviewURLs(for: urls)
         if toggle { SystemQuickLook.shared.toggle(ordered, owner: self, window: window) }
         else { SystemQuickLook.shared.show(ordered, owner: self, window: window) }
     }
 
     func orderedPreviewURLs(for selected: Set<URL>) -> [URL] {
-        let visible = active.sortedItems.map(\.url).filter { selected.contains($0) }
+        guard selected.count > 1 else { return Array(selected) }
+        let visible = active.sortedItems.compactMap { selected.contains($0.url) ? $0.url : nil }
         // Preserve requested files that are not in the current visible listing.
         return visible + selected.subtracting(visible).sorted { $0.path < $1.path }
     }
@@ -449,25 +476,33 @@ final class AppModel {
     func refreshQuickLook() { SystemQuickLook.shared.update(orderedPreviewURLs(for: active.selection), owner: self) }
 
     func touch(_ urls: Set<URL>) {
-        for url in FileOperationSafety.topLevel(Array(urls)) {
-            try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+        guard canModifyRoots(urls) else { return }
+        guard !urls.isEmpty else { return }
+        backgroundWrites += 1
+        Task {
+            defer { backgroundWrites -= 1 }
+            let failures = await Task.detached(priority: .userInitiated) {
+                var failures: [String] = []
+                let date = Date()
+                for url in FileOperationSafety.topLevel(Array(urls)) {
+                    do { try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path) }
+                    catch { failures.append("\(url.lastPathComponent): \(error.localizedDescription)") }
+                }
+                return failures
+            }.value
+            refresh()
+            if !failures.isEmpty { alert = failures.joined(separator: "\n") }
         }
-        refresh()
     }
 
     func openTerminal(for selection: Set<URL> = []) {
         let folder = selection.min(by: { $0.path < $1.path }).map {
             FileItem(url: $0).isDirectory ? $0 : $0.deletingLastPathComponent()
-        } ?? active.currentURL
-        guard folder.isFileURL else { return }
+        } ?? active.toolDirectory
+        guard let folder, folder.isFileURL else { return }
         NSWorkspace.shared.open([folder],
                                 withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
                                 configuration: NSWorkspace.OpenConfiguration())
-    }
-
-    func airDrop(_ urls: Set<URL>) {
-        guard !urls.isEmpty else { return }
-        NSSharingService(named: .sendViaAirDrop)?.perform(withItems: Array(urls))
     }
 
     /// Opens Finder's Get Info window for the selection through the system "Show Info in Finder" service.
@@ -540,6 +575,7 @@ final class AppModel {
 
     func splitPane(_ pane: PaneModel, axis: PaneSplitAxis) {
         guard canSplitPane, let source = visibleGroups.first(where: { $0.current === pane }) else { return }
+        GettingStarted.shared.learned(.split)
         if focusedPaneID != nil, groups.count == 2, let other = groups.first(where: { $0 !== source }) {
             // Older single-pane windows saved a hidden sibling. Reuse it in
             // the requested direction without discarding any of its tabs.
@@ -584,11 +620,34 @@ final class AppModel {
 
     func closeTab() { closeTab(in: activeGroup, at: activeGroup.selected) }
 
-    func chooseOtherPane(from pane: PaneModel, title: String, perform: @escaping (PaneDestination) -> Void) {
-        guard let source = visibleGroups.first(where: { $0.current === pane }) else { return }
-        let candidates = visibleGroups.enumerated().filter { $0.element !== source && $0.element.current.currentURL.isFileURL }.map { index, group in
-            PaneDestination(id: group.id, title: L10n.tr("Pane \(index + 1) — \(group.current.title)"), directory: group.current.currentURL)
+    var hasOtherFolder: Bool {
+        let pane = active
+        return visibleGroups.contains { $0.current !== pane && $0.current.toolDirectory != nil }
+    }
+    var canCompareFolders: Bool { active.toolDirectory != nil && hasOtherFolder }
+    var canTransferSelection: Bool { !active.selection.isEmpty && hasOtherFolder }
+
+    func otherPaneDestinations(from pane: PaneModel, forTransfer: Bool = false) -> [PaneDestination] {
+        let visible = visibleGroups
+        guard visible.contains(where: { $0.current === pane }) else { return [] }
+        return visible.enumerated().compactMap { index, group in
+            let other = group.current
+            guard other !== pane, let directory = other.toolDirectory else { return nil }
+            // A tag, recursive search or Trash may have a backing URL, but is
+            // not a folder into which a file should silently be transferred.
+            if forTransfer {
+                guard let folder = other.creationDirectory,
+                      FileManager.default.isWritableFile(atPath: folder.path) else { return nil }
+            }
+            return PaneDestination(id: group.id, title: L10n.tr("Pane \(index + 1) — \(other.title)"), directory: directory)
         }
+    }
+
+    func chooseOtherPane(from pane: PaneModel, title: String, perform: @escaping (PaneDestination) -> Void) {
+        chooseDestination(otherPaneDestinations(from: pane), title: title, perform: perform)
+    }
+
+    private func chooseDestination(_ candidates: [PaneDestination], title: String, perform: @escaping (PaneDestination) -> Void) {
         guard !candidates.isEmpty else { alert = L10n.tr("Split the pane or show all panes first."); return }
         if candidates.count == 1 { perform(candidates[0]) }
         else { pendingPaneChoice = PaneChoice(title: title, destinations: candidates, perform: perform) }
@@ -652,6 +711,7 @@ final class AppModel {
             try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: false)
             let steps = Self.createdSteps(folderURL)
             pushUndo(L10n.tr("New Folder"), paths: [folderURL], undo: steps.undo, redo: steps.redo)
+            if pane.hasSearchFilters { pane.clearSearch() }
             refresh()
             pane.selection = [folderURL]
             beginRename([folderURL])
@@ -667,10 +727,19 @@ final class AppModel {
 
     @ObservationIgnored var playTrashSound: (FileOperationSound) -> Void = { $0.play() }
 
+    /// Projected app folders are entry points, not ordinary children owned by CloudDocs.
+    func canModifyRoots(_ urls: Set<URL>) -> Bool {
+        guard !urls.contains(where: CloudPaths.current.isAppRoot) else {
+            alert = L10n.tr("Open the app folder and select its contents instead.")
+            return false
+        }
+        return true
+    }
+
     func trash(_ urls: Set<URL>, from pane: PaneModel? = nil, allowPermanentFallback: Bool = true, completion: ((Set<URL>) -> Void)? = nil) {
         // Off the main thread: on a network disk trashItem can take a while before it fails, which showed the spinning wheel.
         // The toolbar progress ring only shows up when it takes longer than a moment, so quick trashing causes no flicker.
-        guard !urls.isEmpty else { completion?([]); return }
+        guard !urls.isEmpty, canModifyRoots(urls) else { completion?([]); return }
         let selection = pane.flatMap { TrashSelection($0, targets: urls) }
         let job = TransferJob(title: L10n.tr("Moving to Trash"))
         backgroundWrites += 1
@@ -726,7 +795,7 @@ final class AppModel {
 
     /// Asks first, then deletes without the Trash. This cannot be undone.
     func deleteImmediately(_ urls: Set<URL>) {
-        guard !urls.isEmpty else { return }
+        guard !urls.isEmpty, canModifyRoots(urls) else { return }
         if urls.contains(where: TrashLocation.contains) {
             requestTrashDeletion(selection: urls)
             return
@@ -762,7 +831,9 @@ final class AppModel {
     }
 
     func beginRename(_ urls: Set<URL>) {
+        guard canModifyRoots(urls) else { return }
         if urls.count > 1 {
+            GettingStarted.shared.learned(.rename)
             batchRename = urls.sorted {
                 let order = $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent)
                 return order == .orderedSame ? $0.path < $1.path : order == .orderedAscending
@@ -774,6 +845,9 @@ final class AppModel {
         let showExtension = UserDefaults.standard.object(forKey: "showExtensions") as? Bool ?? true
         renameText = item.displayName(showExtension: showExtension)
         renameHidesExtension = renameText != item.name
+        renameStem = renameHidesExtension || item.isDirectory ? renameText : (renameText as NSString).deletingPathExtension
+        renamePaneID = active.id
+        renameUsesSheet = active.mode != .list
         renameTarget = url
     }
 
@@ -806,21 +880,31 @@ final class AppModel {
     }
 
     func commitRename() {
+        do { try submitRename() }
+        catch { renameTarget = nil; alert = error.localizedDescription }
+    }
+
+    /// A sheet can keep the draft open for correction. A table cell has already ended editing.
+    func submitRename() throws {
         guard let url = renameTarget else { return }
-        renameTarget = nil
         let edited = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = FileNamePresentation.preservingExtension(edited, original: url.lastPathComponent, hidden: renameHidesExtension)
-        renameHidesExtension = false
-        guard !name.isEmpty, name != url.lastPathComponent else { return }
-        guard !name.contains("/") else { alert = L10n.tr("A name cannot contain \"/\"."); return }
-        let dest = url.deletingLastPathComponent().appending(path: name)
+        guard !name.isEmpty, name != url.lastPathComponent else { renameTarget = nil; return }
+        guard FileOperationSafety.validName(name) else {
+            throw FileOperationSafety.failure(L10n.tr("Enter valid file names without slashes."))
+        }
+        let dest = url.deletingLastPathComponent().appendingPathComponent(name, isDirectory: url.hasDirectoryPath)
         if FileOperationSafety.exists(dest) && !FileOperationSafety.sameItem(url, dest) {
-            alert = L10n.tr("\"\(name)\" already exists.")
-            return
+            throw FileOperationSafety.failure(L10n.tr("\"\(name)\" already exists."))
         }
         let moves = [(from: url, to: dest)]
-        do { try RenameTransaction.run(moves); rememberRename(moves) }
-        catch { alert = L10n.tr("Rename failed: \(error.localizedDescription)") }
+        do { try RenameTransaction.run(moves) }
+        catch { throw FileOperationSafety.failure(L10n.tr("Rename failed: \(error.localizedDescription)")) }
+        rememberRename(moves)
+        renameTarget = nil
+        if let pane = groups.map(\.current).first(where: { $0.id == renamePaneID }), pane.selection == [url] {
+            pane.selection = [dest]
+        }
         refresh()
     }
 
@@ -858,6 +942,7 @@ final class AppModel {
             }
             app.notice = nil
             app.dropStack.removeAll { tree.relative($0) != nil }
+            app.globalSearch.dismiss()
             for tab in app.groups.flatMap(\.tabs) { tab.leaveVault(root) }
             // Opaque undo closures can refer to a now-detached destination.
             if let vault {
@@ -892,9 +977,18 @@ final class AppModel {
         transfers.start(items: items, move: move, offerMove: offerMove)
     }
 
-    func transfer(_ urls: Set<URL>, move: Bool) {
+    func transfer(_ urls: Set<URL>, move: Bool, matching displayed: [PaneDestination]? = nil) {
         guard !urls.isEmpty else { return }
-        chooseOtherPane(from: active, title: move ? L10n.tr("Move to Pane") : L10n.tr("Copy to Pane")) { [weak self] target in
+        let destinations = otherPaneDestinations(from: active, forTransfer: true)
+        if let displayed, destinations != displayed {
+            alert = L10n.tr("The destination changed. Choose a destination again.")
+            return
+        }
+        guard !destinations.isEmpty else {
+            alert = L10n.tr("Open a writable folder in another pane first.")
+            return
+        }
+        chooseDestination(destinations, title: move ? L10n.tr("Move to Pane") : L10n.tr("Copy to Pane")) { [weak self] target in
             self?.transferFiles(Array(urls), into: target.directory, move: move)
         }
     }

@@ -101,7 +101,7 @@ final class FileThumbnailView: NSImageView {
         self.side = side
         self.previews = previews
         imageScaling = .scaleProportionallyUpOrDown
-        image = NSWorkspace.shared.icon(forFile: item.url.path)
+        image = FileIcon.image(for: item.url)
         if window != nil { start() }
     }
 
@@ -126,6 +126,27 @@ struct FileIcon: NSViewRepresentable {
     let item: FileItem
     let side: CGFloat
     let previews: Bool
+
+    /// File Provider gives the Documents child a generic folder icon. Keep
+    /// the folder silhouette and badge it with the locally installed app.
+    static func image(for url: URL) -> NSImage {
+        let workspace = NSWorkspace.shared
+        let folder = workspace.icon(forFile: url.path)
+        guard CloudPaths.current.isAppRoot(url) else { return folder }
+        var id = url.deletingLastPathComponent().lastPathComponent
+        if id.hasPrefix("iCloud~") { id.removeFirst("iCloud~".count) }
+        id = id.replacingOccurrences(of: "~", with: ".")
+        if ["com.apple.Keynote", "com.apple.Pages", "com.apple.Numbers"].contains(id) {
+            id = id.replacingOccurrences(of: "com.apple.", with: "com.apple.iWork.")
+        }
+        guard let app = workspace.urlForApplication(withBundleIdentifier: id) else { return folder }
+        let badge = workspace.icon(forFile: app.path)
+        return NSImage(size: NSSize(width: 32, height: 32), flipped: false) { rect in
+            folder.draw(in: rect)
+            badge.draw(in: NSRect(x: 7, y: 5, width: 18, height: 18))
+            return true
+        }
+    }
 
     func makeNSView(context: Context) -> FileThumbnailView { FileThumbnailView() }
     func updateNSView(_ view: FileThumbnailView, context: Context) {

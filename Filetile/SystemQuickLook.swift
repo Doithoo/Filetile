@@ -71,8 +71,9 @@ final class SystemQuickLook: NSResponder, QLPreviewPanelDataSource, QLPreviewPan
         builtinPreview?.panel.isVisible == true || (QLPreviewPanel.sharedPreviewPanelExists() && QLPreviewPanel.shared().isVisible)
     }
 
-    func update(_ urls: [URL], owner: AnyObject) {
+    func update(_ selection: @autoclosure () -> [URL], owner: AnyObject) {
         guard self.owner === owner, isVisible else { return }
+        let urls = selection()
         sourceResponder = sourceWindow?.firstResponder
         guard self.urls != urls else { return }
         guard !urls.isEmpty else { close(); return }

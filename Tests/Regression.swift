@@ -162,6 +162,12 @@ struct Regression {
         pane.reloadKeepingSelection()
         try await until("refresh tree") { !pane.loading }
         try check(pane.selection.contains(leaf) && pane.expanded.contains(b), "refresh preserves deep selection and expansion")
+        pane.mode = .gallery
+        try check(pane.selection.isEmpty && !pane.sortedItems.contains { $0.url == leaf },
+                  "a child hidden by switching to Gallery cannot be deleted by a stale selection")
+        pane.mode = .list
+        try check(pane.sortedItems.contains { $0.url == leaf }, "returning to List preserves expanded folders")
+        pane.selection = [leaf]
         let snapshot = PaneSnapshot(pane)
         let restored = snapshot.makePane()
         restored.setVisible(true)
@@ -174,7 +180,7 @@ struct Regression {
             let decoded = try JSONDecoder().decode(PaneSnapshot.self, from: JSONSerialization.data(withJSONObject: legacy))
             let migrated = decoded.makePane()
             let savedAgain = PaneSnapshot(migrated)
-            try check(migrated.viewMode == (savedView == 1 ? 1 : 0)
+            try check(migrated.mode == (savedView == 1 ? .icons : .list)
                       && savedAgain.path == snapshot.path && savedAgain.hidden == snapshot.hidden
                       && Set(savedAgain.expanded) == Set(snapshot.expanded)
                       && savedAgain.sort == snapshot.sort && savedAgain.ascending == snapshot.ascending,
@@ -454,8 +460,19 @@ struct Regression {
         }
         do {
             try fm.createDirectory(at: root, withIntermediateDirectories: false)
-            if CommandLine.arguments.contains("--polish-only") {
+            if CommandLine.arguments.contains("--cloud-local") {
+                try await localCloudTests()
+            } else if CommandLine.arguments.contains("--airdrop-only") {
+                try await airDropTests(root)
+            } else if CommandLine.arguments.contains("--airdrop-local") {
+                try await localAirDropTest(root)
+            } else if CommandLine.arguments.contains("--cloud-only") {
+                try await cloudTests(root)
+            } else if CommandLine.arguments.contains("--display-only") {
+                try await displaySizeTests(root)
+            } else if CommandLine.arguments.contains("--polish-only") {
                 try await workspacePolishTests(root)
+                try await interactionTests(root)
                 try await independentColumnTests(root)
                 try await fileDropTests(root)
                 try await fileContextActionsTests(root)
@@ -474,6 +491,8 @@ struct Regression {
             } else if CommandLine.arguments.contains("--quality-only") {
                 try await qualityTests(root)
                 try await applicationSizeTests(root)
+            } else if CommandLine.arguments.contains("--tour-only") {
+                try await gettingStartedTests()
             } else if CommandLine.arguments.contains("--help-only") {
                 try await helpTests()
             } else if CommandLine.arguments.contains("--folder-expansion-only") {
@@ -514,6 +533,9 @@ struct Regression {
                 try await nativeUITests(root)
             } else if CommandLine.arguments.contains("--volume-eject-only") {
                 try await volumeEjectTests(root)
+            } else if CommandLine.arguments.contains("--toolbar-groups-only") {
+                try toolbarGroupingTests()
+                try await toolbarEditorTests()
             } else if CommandLine.arguments.contains("--sidebar-toolbar-only") {
                 try await sidebarToolbarTests(root)
             } else if CommandLine.arguments.contains("--navigation-only") {
@@ -534,6 +556,7 @@ struct Regression {
                 try serverConnectionTests()
                 try await archiveManagerTests(root)
                 try await workspacePolishTests(root)
+                try await interactionTests(root)
                 try await paneTests(root)
                 try await liveDirectoryTests(root)
                 try await managerTests(root)
@@ -546,6 +569,8 @@ struct Regression {
                 try await updateTests(root)
                 try await browsingTests(root)
                 try await navigationTests(root)
+                try await cloudTests(root)
+                try await airDropTests(root)
                 try await sidebarToolbarTests(root)
                 try await trashDeletionTests(root)
                 try await trashFeedbackTests(root)

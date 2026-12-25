@@ -3,6 +3,28 @@ import AppKit
 import SwiftUI
 
 extension Regression {
+    static func toolbarItem(_ title: String, in window: NSWindow, byID: Bool = false) throws -> ToolbarHelpView {
+        func find(_ view: NSView) -> ToolbarHelpView? {
+            if let tip = view as? ToolbarHelpView, (byID ? tip.identifier?.rawValue : tip.toolTip) == title, !tip.visibleRect.isEmpty { return tip }
+            return view.subviews.lazy.compactMap(find).first
+        }
+        guard let host = window.contentView, let tip = find(host) else {
+            throw FileOperationSafety.failure("Missing toolbar control: " + title)
+        }
+        return tip
+    }
+
+    /// Use the control's actual position, independent of button spacing and sidebar width.
+    static func clickToolbarItem(_ title: String, in window: NSWindow, byID: Bool = false) throws {
+        let tip = try toolbarItem(title, in: window, byID: byID)
+        let point = tip.convert(NSPoint(x: tip.bounds.midX, y: tip.bounds.midY), to: nil)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            window.sendEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!)
+        }
+    }
+
     static func navigationTests(_ root: URL) async throws {
         let suite = "FiletileNavigationTest." + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
@@ -10,15 +32,16 @@ extension Regression {
         let entries = ["sidebar", "backfwd", "title", "space", "copy", "view"].map { ToolbarEntry(kind: $0) }
         defaults.set(try JSONEncoder().encode(entries), forKey: "toolbar.entries.v1")
         defaults.set(false, forKey: "toolbar.showLabels.v1")
-        ToolbarModel.migrateNavigationButton(defaults)
-        let migrated = try JSONDecoder().decode([ToolbarEntry].self, from: defaults.data(forKey: "toolbar.entries.v1")!)
-        try check(migrated.map(\.kind) == ["sidebar", "backfwd", "goTo", "title", "space", "copy", "view"] && migrated.filter { $0.kind != "goTo" } == entries,
-                  "navigation toolbar migration inserts one button while preserving item IDs and order")
-        try check(!defaults.bool(forKey: "toolbar.showLabels.v1"), "navigation migration preserves toolbar label preference")
-        defaults.set(try JSONEncoder().encode(entries), forKey: "toolbar.entries.v1")
-        ToolbarModel.migrateNavigationButton(defaults)
-        try check(try JSONDecoder().decode([ToolbarEntry].self, from: defaults.data(forKey: "toolbar.entries.v1")!) == entries,
-                  "removing the Go To button is respected on subsequent launches")
+        let live = ToolbarModel(defaults: defaults)
+        let draft = ToolbarModel(draftOf: live)
+        draft.restoreDefaults()
+        try check(!draft.contains("sidebar") && !draft.contains("goTo") && draft.contains("search") && live.entries == entries
+                  && ToolbarModel(defaults: defaults).entries == entries && !live.showLabels,
+                  "resetting a toolbar draft cannot overwrite the saved custom layout")
+        draft.toggle("sidebar")
+        live.apply(draft)
+        try check(ToolbarModel(defaults: defaults).entries == draft.entries && live.showLabels,
+                  "committing the draft persists the edited layout and captions together")
 
         let dir = try folder(root, "Navigation 中文")
         let nested = try folder(dir, "Projects")
@@ -100,7 +123,7 @@ extension Regression {
         UserDefaults.standard.set(false, forKey: "showSidebar")
         let app = AppModel()
         app.sidebarVisibility = .detailOnly
-        app.toolbarModel.entries = ["sidebar", "backfwd", "goTo", "flex", "hidden", "terminal", "trash", "move", "info", "copyPath", "customize", "view", "search"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["sidebar", "backfwd", "flex", "hidden", "terminal", "trash", "move", "info", "copyPath", "customize", "view", "search"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = true
         app.active.navigate(to: root)
         let window = NSWindow(contentRect: NSRect(x: 150, y: 150, width: 1100, height: 700),
@@ -119,18 +142,14 @@ extension Regression {
             host.cacheDisplay(in: host.bounds, to: bitmap)
             try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "navigation-workspace.png"))
         }
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: 216, y: window.frame.height - 42), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                                          windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
-            window.sendEvent(event)
-        }
+        app.activateGoToFolder()
         try await Task.sleep(for: .milliseconds(400))
         try check(app.showGoToFolder && NSApp.windows.contains { $0 !== window && $0.isVisible && String(describing: type(of: $0)).contains("Popover") },
                   "Go To opens from the complete workspace with a customized toolbar")
     }
 
     static func navigationUITests(_ app: AppModel, root: URL, nested: URL, target: URL) async throws {
-        app.toolbarModel.entries = ["backfwd", "goTo", "title", "flex", "view"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["backfwd", "title", "flex", "view"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = true
         let left = app.groups[0].current, right = app.groups[1].current
         left.navigate(to: nested); right.navigate(to: nested); app.activeIndex = 0
@@ -139,7 +158,7 @@ extension Regression {
         window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: VStack(spacing: 0) {
             CustomToolbar(app: app)
-            HStack(spacing: 0) { BreadcrumbBar(pane: left, app: app); BreadcrumbBar(pane: right, app: app) }
+            HStack(spacing: 0) { PaneHeader(group: app.groups[0], app: app); PaneHeader(group: app.groups[1], app: app) }
             Spacer()
         }.background(Color(nsColor: .windowBackgroundColor)))
         window.contentView = host
@@ -159,9 +178,9 @@ extension Regression {
         }
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(350))
-        click(window, x: 148, fromTop: 26)
-        try await until("mouse opened toolbar popover") { app.showGoToFolder && popover() != nil }
-        try check(app.showGoToFolder, "mouse click opens the Go To toolbar popover")
+        app.activateGoToFolder()
+        try await until("folder browser opens") { app.showGoToFolder && popover() != nil }
+        try check(app.showGoToFolder, "Go to Folder works without a dedicated button")
         try await Task.sleep(for: .milliseconds(350))
         try snapshotNavigationWindow(name: "go-to-popover")
         guard let browser = popover() else { throw FileOperationSafety.failure("Missing folder popover") }
@@ -203,9 +222,12 @@ extension Regression {
         try check(app.active === right && popover() != nil, "mouse click on the right breadcrumb activates its pane and keeps its popover open")
         try snapshotNavigationWindow(name: "breadcrumb-popover")
         guard let breadcrumb = popover() else { throw FileOperationSafety.failure("Missing breadcrumb popover") }
-        click(breadcrumb, x: 140, fromTop: 135)
-        try await until("mouse opens right folder") { right.currentURL == target }
-        try check(left.currentURL == nested, "opening a folder through the right breadcrumb leaves the left pane unchanged")
+        try check((try? toolbarItem("folder-open:" + target.path, in: breadcrumb, byID: true)) == nil &&
+                  (try? toolbarItem("folder-browse:" + root.path, in: breadcrumb, byID: true)) == nil,
+                  "the title menu omits children and subfolder disclosures")
+        try clickToolbarItem("folder-open:" + root.path, in: breadcrumb, byID: true)
+        try await until("mouse opens right parent folder") { right.currentURL.path == root.path && popover() == nil }
+        try check(left.currentURL == nested, "opening a parent through the right title leaves the left pane unchanged")
     }
 
     static func snapshotNavigationWindow(name: String) throws {

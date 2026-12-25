@@ -4,9 +4,8 @@ struct FileListView: View {
     @Bindable var pane: PaneModel
     let app: AppModel
 
-    @AppStorage("textSize") private var textSize = 1
-    @AppStorage("compactRows") private var compactRows = false
-    @AppStorage("listRowHeight") private var rowHeight = 25.0
+    @AppStorage("textSize") private var textSize = UIScale.defaultIndex
+    @AppStorage("listRowHeight") private var rowHeight = DisplayPreferences.defaultRow
     @AppStorage("showExtensions") private var showExtensions = true
     @AppStorage("iconPreviews") private var previews = false
     @AppStorage("foldersFirst") private var foldersFirst = true
@@ -24,10 +23,7 @@ struct FileListView: View {
     var body: some View {
         let _ = foldersFirst
         VStack(spacing: 0) {
-            BreadcrumbBar(pane: pane, app: app)
-                .zIndex(1)
-            Divider()
-            if pane.savedSearchID == nil && TrashLocation.contains(pane.currentURL) {
+            if pane.tagFilter == nil && TrashLocation.contains(pane.currentURL) {
                 HStack(spacing: 8) {
                     if let job = app.trashDeletionJob {
                         ProgressView(value: job.fraction).frame(width: 50)
@@ -49,29 +45,20 @@ struct FileListView: View {
                 .font(.caption).foregroundStyle(.secondary).padding(8)
                 Divider()
             }
-            if app.showFilterBar && pane === app.active && !app.searchFieldVisible {
-                FilterBar(pane: pane, app: app, scale: scale)
-                Divider()
-            }
-            if pane.hasSearchFilters, pane.tagFilter == nil {
-                HStack(spacing: 8) {
-                    Text(([pane.filter, pane.criteria.summary].filter { !$0.isEmpty }).joined(separator: " · "))
-                        .lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 4)
-                    Text(!pane.currentURL.isFileURL ? pane.title : pane.searchSubfolders ? L10n.tr("Subfolders") : L10n.tr("This folder")).foregroundStyle(.secondary)
-                    if pane.currentURL.isFileURL && !pane.combinedTrash && VaultLibrary.shared.owner(of: pane.currentURL) == nil {
-                        Button(L10n.tr("Save as Smart Folder…")) {
-                            app.activate(pane)
-                            app.savedSearchDialog = SavedSearch.draft(in: pane, importingFilters: true)
-                        }
-                    }
-                    Button(L10n.tr("Edit…")) { app.activate(pane); app.activateSearch() }
-                    Button(L10n.tr("Clear")) { pane.clearSearch() }
-                }
-                .font(.caption).padding(8)
+            if pane.hasSearchFilters {
+                searchSummary
                 Divider()
             }
             table
+                .safeAreaInset(edge: .bottom) {
+                    if let error = pane.errorMessage, pane.tagFilter != nil || !pane.items.isEmpty {
+                        HStack {
+                            Text(error).font(.caption).foregroundStyle(.orange)
+                            Spacer()
+                            Button(L10n.tr("Dismiss")) { pane.errorMessage = nil }
+                        }.padding(8)
+                    }
+                }
                 .overlay {
                     if pane.savedSearchID != nil && pane.tagResults.isEmpty {
                         if let issue = pane.smartFolderIssue {
@@ -94,13 +81,15 @@ struct FileListView: View {
                         } description: {
                             Text(pane.trashAccessDenied
                                  ? (pane.combinedTrash ? message + "\n" : "") + FolderAccess.trashAccessExplanation
-                                 : message)
+                                 : pane.accessDenied ? message + "\n" + FolderAccess.folderAccessExplanation : message)
                         } actions: {
                             if pane.trashAccessDenied {
                                 Button(L10n.tr("Open Privacy Settings")) { FolderAccess.openPrivacySettings() }
                                 Button(L10n.tr("Reveal Current App")) { FolderAccess.revealCurrentApplication() }
+                            } else if pane.accessDenied {
+                                Button(L10n.tr("Open Files and Folders")) { FolderAccess.openFilesAndFolders() }
                             }
-                            Button(L10n.tr("Retry")) { pane.load() }
+                            Button(L10n.tr("Retry")) { pane.refreshListing() }
                         }
                     } else if !pane.isAllTags && pane.sortedItems.isEmpty && !pane.loading {
                         emptyState.allowsHitTesting(false)
@@ -108,7 +97,7 @@ struct FileListView: View {
                 }
                 .overlay(alignment: .bottom) {
                     if let hint = pane.dropHint {
-                        Text(hint).font(.callout).lineLimit(1).truncationMode(.middle)
+                        Text(hint.message).font(.callout).lineLimit(1).truncationMode(.middle)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(.regularMaterial, in: Capsule()).padding(10).allowsHitTesting(false)
                     }
@@ -117,7 +106,7 @@ struct FileListView: View {
                 Divider()
                 HStack(spacing: 10) {
                     if pane.searching { ProgressView().controlSize(.small) }
-                    Text(statusText).lineLimit(1).truncationMode(.tail).help(statusText)
+                    statusLabel
                     if pane.searching {
                         Button(L10n.tr("Stop")) { pane.stopSearch() }.controlSize(.small)
                     }
@@ -138,6 +127,9 @@ struct FileListView: View {
             }
         }
         .onAppear { pane.setVisible(true, owner: visibilityOwner) }
+        .task(id: pane.combinedTrash) {
+            if pane.combinedTrash { FolderAccess.recordDiagnostics() }
+        }
         .onChange(of: pane.isRecents ? RecentItems.shared.items : []) { _, _ in
             if pane.isRecents { pane.refreshVisibleDirectory() }
         }
@@ -155,14 +147,51 @@ struct FileListView: View {
         }
     }
 
+    private var searchSummary: some View {
+        let query = [pane.filter, pane.criteria.summary].filter { !$0.isEmpty }.joined(separator: " · ")
+        let scope = pane.tagFilter != nil || !pane.currentURL.isFileURL
+            ? pane.title : (pane.searchSubfolders ? L10n.tr("Subfolders") : L10n.tr("This folder"))
+        return ViewThatFits(in: .horizontal) {
+            searchRow(query: query, scope: scope, compact: false)
+            searchRow(query: query, scope: scope, compact: true)
+        }
+        .font(.caption).padding(8)
+    }
+
+    private func searchRow(query: String, scope: String, compact: Bool) -> some View {
+        HStack(spacing: 6) {
+            Text(query).lineLimit(1).truncationMode(.middle).help(query)
+            Spacer(minLength: 0)
+            Text(scope).lineLimit(1).foregroundStyle(.secondary).help(scope)
+            if pane.currentURL.isFileURL && pane.tagFilter == nil && !pane.combinedTrash && VaultLibrary.shared.owner(of: pane.currentURL) == nil {
+                Button {
+                    app.activate(pane)
+                    app.savedSearchDialog = SavedSearch.draft(in: pane, importingFilters: true)
+                } label: {
+                    if compact { Image(systemName: "folder.badge.gearshape") }
+                    else { Text(L10n.tr("Save as Smart Folder…")) }
+                }
+                .help(L10n.tr("Save as Smart Folder…"))
+                .accessibilityLabel(L10n.tr("Save as Smart Folder…"))
+                .fixedSize()
+            }
+            Button(L10n.tr("Edit…")) { app.activate(pane); app.activateSearch() }
+                .fixedSize()
+            Button(L10n.tr("Clear")) { pane.clearSearch() }
+                .fixedSize()
+        }
+    }
+
     @ViewBuilder
     private var table: some View {
         if pane.isAllTags {
             TagCatalogView(pane: pane, app: app, scale: scale)
-        } else if pane.viewMode == 1 {
-            IconGridView(pane: pane, app: app, scale: scale)
         } else {
-            listTable
+            switch pane.mode {
+            case .list: listTable
+            case .icons: IconGridView(pane: pane, app: app, scale: scale)
+            case .gallery: GalleryView(pane: pane, app: app, scale: scale).id(pane.columnLocation)
+            }
         }
     }
 
@@ -189,23 +218,13 @@ struct FileListView: View {
             sortOrder: pane.isRecents ? pane.recentsSort : pane.sortOrder,
             scale: scale,
             striped: striped,
-            compact: compactRows,
             columnLocation: location, columnLayout: pane.columnLayout(at: location),
             tagColorRevision: TagStore.shared.colorRevision,
             showFolder: pane.isRecents || pane.searchActive || pane.tagFilter != nil,
-            rowSize: UserDefaults.standard.object(forKey: "listRowHeight") == nil ? nil : DisplayPreferences.rowHeight(rowHeight),
+            rowSize: DisplayPreferences.rowHeight(rowHeight),
             showExtensions: showExtensions, previews: previews
         )
         .task(id: request) { await pane.loadApplicationSizes(request) }
-        .safeAreaInset(edge: .bottom) {
-            if let error = pane.errorMessage, pane.tagFilter != nil || !pane.items.isEmpty {
-                HStack {
-                    Text(error).font(.caption).foregroundStyle(.orange)
-                    Spacer()
-                    Button(L10n.tr("Dismiss")) { pane.errorMessage = nil }
-                }.padding(8)
-            }
-        }
     }
 
     private var capacityRequest: CapacityRequest? {
@@ -213,10 +232,27 @@ struct FileListView: View {
         return CapacityRequest(directory: pane.currentURL, revision: pane.revision)
     }
 
+    @ViewBuilder private var statusLabel: some View {
+        let summary = statusText
+        if let measuredCapacity, measuredCapacity.directory == pane.currentURL, capacityRequest != nil {
+            let capacity = measuredCapacity.value
+            let full = summary + " · " + capacity.statusText
+            let free = L10n.tr("\(FilePresentation.size(capacity.available)) available")
+            ViewThatFits(in: .horizontal) {
+                Text(full)
+                Text(summary + " · " + free)
+                Text(summary)
+            }
+            .lineLimit(1).help(full).accessibilityLabel(full)
+        } else {
+            Text(summary).lineLimit(1).help(summary)
+        }
+    }
+
     private var statusText: String {
         if pane.isAllTags { return L10n.tr("\(TagStore.shared.catalog(matching: pane.filter).count) tags") }
         if let tag = pane.tagFilter {
-            let n = pane.filter.isEmpty ? pane.tagResults.count : pane.sortedItems.count
+            let n = pane.hasSearchFilters ? pane.sortedItems.count : pane.tagResults.count
             let count = n == 1 ? L10n.tr("1 item") : L10n.tr("\(n) items")
             return (pane.tagSearching ? L10n.tr("Searching, ") : "") + (pane.savedSearchID != nil ? L10n.tr("\(count) in \(tag)") : L10n.tr("\(count) tagged \(tag)")) + (pane.smartFolderTruncated ? L10n.tr(" · Limit reached; narrow your search") : "")
         }
@@ -229,62 +265,6 @@ struct FileListView: View {
         let total = pane.sortedItems.count
         let selected = pane.selection.count
         let items = total == 1 ? L10n.tr("1 item") : L10n.tr("\(total) items")
-        var text = selected > 0 ? L10n.tr("\(selected) of \(items) selected") : items
-        if let measuredCapacity, measuredCapacity.directory == pane.currentURL {
-            text += " · " + measuredCapacity.value.statusText
-        }
-        return text
-    }
-}
-
-// MARK: - Filter bar (fallback when the toolbar has no Search field)
-
-struct FilterBar: View {
-    @Bindable var pane: PaneModel
-    let app: AppModel
-    let scale: CGFloat
-    @FocusState private var focused: Bool
-
-    private func close() {
-        pane.filter = ""
-        app.showFilterBar = false
-    }
-
-    var body: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 4) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(L10n.tr("Filter selected pane"), text: $pane.filter)
-                    .textFieldStyle(.plain)
-                    .focused($focused)
-                    .onKeyPress(.escape) { close(); return .handled }
-                if !pane.filter.isEmpty {
-                    Button { pane.filter = "" } label: { Image(systemName: "xmark.circle.fill") }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .font(.system(size: 12.5 * scale))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4 * scale)
-            .background(Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
-            if pane.currentURL.isFileURL {
-                Picker("", selection: $pane.searchSubfolders) {
-                    Text(L10n.tr("This folder")).tag(false)
-                    Text(L10n.tr("Subfolders")).tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            Button(L10n.tr("Done")) { close() }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.filetile)
-                .font(.system(size: 12.5 * scale))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .onAppear { focused = true }
-        .onChange(of: app.filterBarFocus) { _, _ in focused = true }
+        return selected > 0 ? L10n.tr("\(selected) of \(items) selected") : items
     }
 }

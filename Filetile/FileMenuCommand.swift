@@ -36,6 +36,7 @@ enum FileMenuCommand: String, CaseIterable {
     case copyPath = "Copy Path"
     case touch = "Touch — Set Modified Date to Now"
     case info = "Get Info"
+    case more = "More Actions"
     case share = "Share"
     case finder = "Reveal in Finder"
     case terminal = "Open in Terminal"
@@ -87,6 +88,7 @@ enum FileMenuCommand: String, CaseIterable {
         case .copyPath: "link"
         case .touch: "clock.arrow.circlepath"
         case .info: "info.circle"
+        case .more: "ellipsis.circle"
         case .share: "square.and.arrow.up"
         case .finder: "magnifyingglass"
         case .terminal: "terminal"
@@ -184,9 +186,9 @@ struct FileSelectionCommands: View {
     let app: AppModel
     var body: some View {
         let urls = app.active.selection
+        FileMenuCommand.copyPath.button { app.copyPath(urls) }.disabled(!app.active.canCopyPath)
         Group {
             FileMenuCommand.open.button { app.openItems(urls, in: app.active) }
-            FileMenuCommand.copyPath.button { app.copyPath(urls) }
             FileMenuCommand.finder.button { NSWorkspace.shared.activateFileViewerSelecting(Array(urls)) }
             FileMenuCommand.terminal.button { app.openTerminal(for: urls) }
             FileMenuCommand.crop.button { app.cropURL = ImageCrop.target(urls) }

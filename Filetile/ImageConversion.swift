@@ -33,7 +33,9 @@ nonisolated enum ImageOutputFormat: String, CaseIterable, Identifiable, Sendable
     }
 
     static func choices(for urls: Set<URL>) -> [Self] {
-        let types = Set(urls.compactMap(inputType))
+        let inputs = urls.compactMap(inputType)
+        guard !inputs.isEmpty, inputs.count == urls.count else { return [] }
+        let types = Set(inputs)
         return writable.filter { format in types.contains { $0.identifier != format.identifier } }
     }
 }

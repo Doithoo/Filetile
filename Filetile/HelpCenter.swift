@@ -62,15 +62,16 @@ enum SupportLink: CaseIterable {
 struct HelpCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .help) {
+            Button(L10n.tr("Quick Start…")) { GettingStarted.shared.show() }
             Button(L10n.tr("Filetile Help")) { HelpCenter.shared.show(.guide) }
                 .keyboardShortcut("?", modifiers: .command)
             Button(L10n.tr("Keyboard Shortcuts")) { HelpCenter.shared.show(.shortcuts) }
+            Button(SupportLink.releases.title) { SupportLink.releases.openInBrowser() }
             Divider()
             Button(SupportLink.review.title) { SupportLink.review.openInBrowser() }
             Button(SupportLink.issue.title) { SupportLink.issue.openInBrowser() }
             Button(SupportLink.suggestion.title) { SupportLink.suggestion.openInBrowser() }
             Divider()
-            Button(SupportLink.releases.title) { SupportLink.releases.openInBrowser() }
             Button(SupportLink.project.title) { SupportLink.project.openInBrowser() }
         }
     }
@@ -89,18 +90,30 @@ struct HelpTopic: Identifiable {
 
 enum HelpContent {
     static let topics: [HelpTopic] = [
+        HelpTopic(title: L10n.tr("Quick Start"), symbol: "play.rectangle",
+                  text: L10n.tr("Choose Help → Quick Start to replay the tour. Open Downloads on the left and a destination folder on the right. Hold ⌥ while dragging to keep the original. Press ⌘K to find an action by name. Turn tips on or off in Settings → General.")),
+        HelpTopic(title: L10n.tr("Drop Stack"), symbol: "square.3.layers.3d",
+                  text: L10n.tr("Drag files from different folders onto Drop Stack in the sidebar. Collecting or clearing items leaves the originals in place. Select the collected items and drag them to a folder to move or copy them. To rename them together, select them in the destination and choose Rename.")),
         HelpTopic(title: L10n.tr("Browse and find files"), symbol: "folder",
-                  text: L10n.tr("Use the sidebar to open favorites, disks and Trash. Click a breadcrumb’s arrow to browse its subfolders. Use the Go menu to navigate the active pane. Go to Folder opens the same folder browser as the toolbar button; click blank space in the path bar to enter a full path. Path entry supports Chinese names and Tab completion. Search filters the active pane, with an option to include subfolders.")),
+                  text: L10n.tr("Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Press ⇧⌘G to browse subfolders, Favorites and recent locations; click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button.")),
+        HelpTopic(title: L10n.tr("iCloud Drive"), symbol: "icloud",
+                  text: L10n.tr("Open Cloud in the sidebar to browse your documents and app folders. Hover over iCloud Drive and click the status icon. The time is the last check of the root folder, not a record of every file syncing. Check individual files in Finder. Right-click Cloud to restore hidden drives.")),
+        HelpTopic(title: L10n.tr("AirDrop"), symbol: "dot.radiowaves.left.and.right",
+                  text: L10n.tr("Drag files or folders onto AirDrop below Recents, or select them and click AirDrop. Choose the recipient in the system window. Originals stay in place. With nothing selected, click AirDrop to see nearby devices in Finder. To restore the shortcut, open Settings → Window & Toolbar. You can also select files in Drop Stack and drag them together. Cancelling keeps the stack intact.")),
         HelpTopic(title: L10n.tr("Smart Folders"), symbol: "folder.badge.gearshape",
-                  text: L10n.tr("Create a Smart Folder in the sidebar, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.")),
+                  text: L10n.tr("Hover over Smart Folders in the sidebar and click +, or choose Save as Smart Folder after a search. Spotlight updates matching files in place. Show in Folder opens the original location. Removing a Smart Folder removes only its rule; moving a result to Trash moves the original file.")),
         HelpTopic(title: L10n.tr("Windows, tabs and panes"), symbol: "rectangle.split.2x1",
-                  text: L10n.tr("Choose File → New Window for an independent workspace. Use + in a pane’s tab bar for a new tab. Right-click empty space to split horizontally (top/bottom) or vertically (left/right). Drag a divider to resize; double-click it to balance. Drag the dotted tab-bar grip to move a whole pane: drop in another pane’s center to swap, or at an edge to place it there. Closing the last tab closes its pane; closing the last pane closes the window.")),
+                  text: L10n.tr("Choose File → New Window for an independent workspace. Click + at the right of the pane header to add a tab. Right-click empty space to split horizontally (top/bottom) or vertically (left/right). Drag a divider to resize; double-click it to balance. Drag the icon at the left of the header to move a whole pane: drop in another pane’s center to swap, or at an edge to place it there. Closing the last tab closes its pane; closing the last pane closes the window.")),
+        HelpTopic(title: L10n.tr("Gallery View"), symbol: PaneViewMode.gallery.symbol,
+                  text: L10n.tr("Click the View button or use ⌘1 for icons, ⌘2 for a list or ⌘4 for Gallery. Each tab remembers the view for each folder. In Gallery, use the left and right arrows to browse, Shift to extend a selection or Command-click thumbnails to pick individual files. Press Space for Quick Look.")),
         HelpTopic(title: L10n.tr("Expand folders in place"), symbol: "chevron.down.2",
-                  text: L10n.tr("In List View, click the triangle beside a folder to browse its contents without leaving the current location. Add Expand All and Collapse All through Customize Toolbar, or use the View menu. These affect only the active pane. During expansion, click Stop Expanding to cancel. Search filters and Icon View disable inline expansion. Large trees stop at a display limit; open a subfolder to continue. Application packages and symbolic links are not expanded.")),
+                  text: L10n.tr("In List View, click the triangle beside a folder to browse its contents without leaving the current location. Add Expand All and Collapse All through Customize Toolbar, or use the View menu. These affect only the active pane. During expansion, click Stop Expanding to cancel. Inline expansion is only available in an unfiltered list. Large trees stop at a display limit; open a subfolder to continue. Application packages and symbolic links are not expanded.")),
+        HelpTopic(title: L10n.tr("Search Settings"), symbol: "slider.horizontal.3",
+                  text: L10n.tr("Press ⌘, to open Settings, then ⌘F to search in English or Chinese. Adjust a setting directly in the results. In Appearance, preview list text and row height together. Grid icon size affects Icon View only. Restore Default Sizes leaves colors and other preferences in place.")),
         HelpTopic(title: L10n.tr("Customize the toolbar"), symbol: "slider.horizontal.3",
-                  text: L10n.tr("Right-click the toolbar and choose Customize Toolbar to add, remove or reorder tools. Choose Icon Only for a compact layout; hover over an icon for its description. The rightmost sidebar icon shows or hides the information panel. Get Info opens Finder’s information window for the selected files.")),
+                  text: L10n.tr("Right-click the toolbar and choose Customize Toolbar to edit or restore its layout. Done saves changes; Cancel discards them. Use View to show or hide the sidebar. In Icon Only, related buttons group automatically. Drag one button onto another to group up to five, or into a gap to show it separately. Click a button for more options. Restore Automatic Grouping keeps your order. Icon and Text keeps the groups for later. Hover over a button for its description. The rightmost sidebar icon shows or hides the information panel. Get Info opens Finder’s information window for the selected files.")),
         HelpTopic(title: L10n.tr("Work with files and archives"), symbol: "doc.on.doc",
-                  text: L10n.tr("Right-click a file for copy, cut, paste, Move to… and other actions. Right-click empty space to create a folder or a common file type. Compress To creates a ZIP, 7z, TAR.GZ, TAR.XZ or TAR beside the selection. For items from different folders, choose a destination. Choose Extract Here to unpack beside the archive, or Extract to Folder… to choose a destination. Existing items are kept. Extraction also supports bzip2-compressed TARs and individual GZIP or BZIP2 files. For other formats, use Open With; Other… lets you select an application manually. Right-click an application and choose Show Package Contents to browse inside it.")),
+                  text: L10n.tr("Right-click a file to copy, cut or paste. When another pane can receive files, choose its name or use More Actions → Move to… for a different folder. Right-click empty space to create a folder or a common file type. Compress To creates a ZIP, 7z, TAR.GZ, TAR.XZ or TAR beside the selection. For items from different folders, choose a destination. Choose Extract Here to unpack beside the archive, or Extract to Folder… to choose a destination. Existing items are kept. Extraction also supports bzip2-compressed TARs and individual GZIP or BZIP2 files. For other formats, use Open With; Other… lets you select an application manually. Right-click an application and choose Show Package Contents to browse inside it.")),
         HelpTopic(title: L10n.tr("Vaults"), symbol: "lock.shield",
                   text: L10n.tr("Choose File → New Vault to create an encrypted sparse bundle on your Mac or external disk. Open it from the sidebar, then click the lock in the path bar when finished. Close files in other apps if locking fails. Back up the entire locked image and keep its password: Filetile cannot reset it.")),
         HelpTopic(title: L10n.tr("Convert Image"), symbol: "photo",
@@ -110,7 +123,7 @@ enum HelpContent {
         HelpTopic(title: L10n.tr("Trash and folder access"), symbol: "trash",
                   text: L10n.tr("Trash in the sidebar opens in the active pane. Use Move Out… to choose a recovery folder. Empty Trash… permanently deletes the current user’s Trash contents on this Mac and connected disks after confirmation. If access is denied, add the installed Filetile app in System Settings → Privacy & Security → Full Disk Access, enable it, then fully quit and reopen the app.")),
         HelpTopic(title: L10n.tr("Updates and feedback"), symbol: "bubble.left.and.bubble.right",
-                  text: L10n.tr("Choose Filetile → Check for Updates… to install a published update. Settings includes Automatically check for and install updates. Help → Release Notes shows what changed. Report an Issue… and Suggest a Feature… open a GitHub draft containing the app and macOS versions. A GitHub account and internet connection are needed to submit it; opening the draft does not submit feedback. File contents, paths and logs are not attached automatically."))
+                  text: L10n.tr("Choose Filetile → Check for Updates… to install a published update. Settings includes Automatically check for and install updates. Help → Release Notes shows what changed. Report an Issue… and Suggest a Feature… open a GitHub draft containing the app and macOS versions. A GitHub account and internet connection are needed to submit it; opening the draft does not submit feedback. File contents, paths and logs are not attached automatically. In Settings → About & Updates you can change automatic updates and optional usage counts. Choose Help → Review Filetile to share feedback."))
     ]
 }
 
@@ -239,5 +252,6 @@ struct HelpView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .windowBackgroundColor))
+        .endsEditingOnOutsideClick()
     }
 }

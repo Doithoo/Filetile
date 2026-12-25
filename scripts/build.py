@@ -44,9 +44,11 @@ sparkle_dir = sparkle()
 binary_dir = out / "Symbols" / CONFIG["version"] / str(CONFIG["build"])
 if not testing:
     binary_dir.mkdir(parents=True, exist_ok=True)
-command = ["xcrun", "swiftc", "-Onone" if testing and not benchmark else "-O", "-whole-module-optimization", "-swift-version", "5", "-default-isolation", "MainActor",
+command = ["xcrun", "swiftc", "-Onone" if testing and not benchmark else "-Osize", "-whole-module-optimization", "-swift-version", "5", "-default-isolation", "MainActor",
            "-target", f"{platform.machine()}-apple-macosx26.0", "-sdk", sdk, "-module-name", EXECUTABLE,
            "-module-cache-path", str(out / "ModuleCache"), "-o", str(out / "BrowsingBenchmark" if benchmark else out / "FiletileRegression" if testing else binary_dir / EXECUTABLE)]
+if not testing or benchmark:
+    command += ["-Xlinker", "-dead_strip"]
 if not testing:
     command += ["-gline-tables-only", "-debug-prefix-map", f"{root}=."]
 command += ["-F", str(sparkle_dir), "-framework", "Sparkle", "-Xlinker", "-rpath", "-Xlinker",
@@ -70,6 +72,7 @@ if testing:
     test_args = [arg for arg in sys.argv[1:] if arg != "--test"]
     subprocess.run([str(out / "FiletileRegression"), "-AppleLanguages", "(en)"] + test_args, check=True, timeout=180)
     if not test_args:
+        subprocess.run([str(out / "FiletileRegression"), "-AppleLanguages", "(en)", "--navigation-scene", "--first-run"], check=True, timeout=30)
         subprocess.run([str(out / "FiletileRegression"), "-AppleLanguages", "(en)", "--navigation-scene"], check=True, timeout=60)
         subprocess.run([str(out / "FiletileRegression"), "-AppleLanguages", "(zh-Hans)", "--localization-only"], check=True, timeout=60)
         subprocess.run([str(out / "FiletileRegression"), "-AppleLanguages", "(zh-Hans)", "--navigation-scene"], check=True, timeout=60)

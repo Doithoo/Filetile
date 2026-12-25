@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     let app: AppModel
+    @Environment(\.appearsActive) private var activeWindow
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
@@ -25,24 +26,8 @@ struct ContentView: View {
         } detail: {
             VStack(spacing: 0) {
                 CustomToolbar(app: app)
-                    .padding(.leading, app.sidebarVisibility == .detailOnly && !app.toolbarModel.contains("sidebar") ? 36 * UIScale.value(textSize) : 0)
+                    .zIndex(1)
                     .padding(.top, app.sidebarVisibility == .detailOnly ? 16 : 0)
-                    .overlay(alignment: .leading) {
-                        if app.sidebarVisibility == .detailOnly && !app.toolbarModel.contains("sidebar") {
-                            Button { app.sidebarVisibility = .all } label: {
-                                Image(systemName: "sidebar.left")
-                                    .font(.system(size: 16 * UIScale.value(textSize), weight: .light))
-                                    .foregroundStyle(Color.primary.opacity(0.6))
-                                    .frame(width: 32 * UIScale.value(textSize))
-                                    .toolbarFace(scale: UIScale.value(textSize), showsLabels: app.toolbarModel.showLabels)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .help(L10n.tr("Show Sidebar"))
-                            .padding(.leading, 10)
-                            .padding(.top, 16)
-                        }
-                    }
                 Divider()
                 HStack(spacing: 0) {
                     DualPaneView(app: app)
@@ -70,9 +55,9 @@ struct ContentView: View {
         .animation(app.showShortcuts ? .easeOut(duration: 0.16) : .easeIn(duration: 0.10), value: app.showShortcuts)
         .overlay(alignment: .bottom) {
             if let notice = app.notice {
-                OperationNotice(app: app, notice: notice).id(notice.id).padding(.bottom, 44)
+                OperationNotice(app: app, notice: notice).id(notice.id).padding(.bottom, 36)
             } else {
-                ActionsHint(app: app).padding(.bottom, 52)
+                WorkspaceTips(app: app)
             }
         }
         .overlay {
@@ -83,7 +68,9 @@ struct ContentView: View {
         }
         .onAppear {
             Self.applyAppearance(appearance)
-            FolderAccess.askOnFirstLaunch(app)
+        }
+        .task(id: activeWindow) {
+            if activeWindow { GettingStarted.shared.showIfNeeded() }
         }
         .onChange(of: appearance) { _, v in Self.applyAppearance(v) }
         .tint(SettingsView.accents[min(max(accent, 0), SettingsView.accents.count - 1)])
@@ -95,10 +82,17 @@ struct ContentView: View {
         .background {
             // Keyboard shortcuts (the toolbar buttons are drawn by CustomToolbar).
             Group {
+                // Resolve shortcuts in the workspace even before AppKit first
+                // validates the View menu, and with a customized toolbar.
+                ForEach(PaneViewMode.allCases, id: \.self) { mode in
+                    Button(mode.title) { app.active.mode = mode }
+                        .keyboardShortcut(KeyEquivalent(mode.key), modifiers: .command)
+                        .disabled(app.active.isAllTags)
+                }
                 Button(L10n.tr("Back")) { app.active.goBack() }.keyboardShortcut(.leftArrow, modifiers: .command)
                 Button(L10n.tr("Forward")) { app.active.goForward() }.keyboardShortcut(.rightArrow, modifiers: .command)
                 Button(L10n.tr("Hidden")) { app.active.toggleHidden() }.keyboardShortcut(".", modifiers: [.command, .shift])
-                Button(L10n.tr("Reload")) { app.active.load() }.keyboardShortcut(FileMenuCommand.refresh.shortcut)
+                Button(L10n.tr("Reload")) { app.active.refreshListing() }.keyboardShortcut(FileMenuCommand.refresh.shortcut)
                 if app.showPalette {
                     Button(L10n.tr("Close Palette")) { app.showPalette = false }.keyboardShortcut(.escape, modifiers: [])
                 } else if app.showShortcuts {
@@ -118,7 +112,6 @@ struct ContentView: View {
         .task {
             app.network.onError = { app.alert = $0 }
             app.network.onMounted = { app.active.navigate(to: $0) }
-            app.network.start()
         }
         .modifier(ToolPanels(app: app))
         .sheet(item: $model.encryptedCopyRequest) { EncryptedCopySheet(app: app, request: $0) }
@@ -128,9 +121,6 @@ struct ContentView: View {
         }
         .floatingPanel(isPresented: $model.showSearchPopup) {
             SearchPopup(app: app, pane: app.active)
-        }
-        .floatingPanel(isPresented: $model.showFolderAccess) {
-            FolderAccessPrompt()
         }
         .floatingPanel(isPresented: Binding(get: { model.report != nil }, set: { if !$0 { model.report = nil } })) {
             ReportPanel(app: app)
@@ -145,7 +135,7 @@ struct ContentView: View {
             if let choice = app.pendingPaneChoice { PaneChoiceView(choice: choice, app: app) }
         }
         .floatingPanel(isPresented: $model.showCustomize) {
-            CustomizeSheet(app: app)
+            if let draft = app.toolbarDraft { CustomizeSheet(app: app, model: draft) }
         }
         .transaction { if reduceMotion { $0.disablesAnimations = true; $0.animation = nil } }
         .onChange(of: showSidebar) { _, v in app.sidebarVisibility = v ? .all : .detailOnly }
@@ -178,12 +168,12 @@ private struct OperationNotice: View {
             }
         }
         .font(.callout).buttonStyle(.link)
-        .padding(.vertical, 8).padding(.horizontal, 16)
+        .padding(.vertical, 6).padding(.horizontal, 12)
         .background(.regularMaterial, in: Capsule()).shadow(color: .black.opacity(0.10), radius: 4, y: 2)
         .onHover { hovered = $0 }
         .task(id: hovered) {
             guard !hovered else { return }
-            do { try await Task.sleep(for: .seconds(voiceOver ? 8 : 3)) } catch { return }
+            do { try await Task.sleep(for: .seconds(voiceOver ? 8 : (notice.undoID == nil && notice.output == nil ? 2 : 3))) } catch { return }
             if app.notice?.id == notice.id { app.notice = nil }
         }
     }
@@ -198,7 +188,10 @@ struct PaneContainer: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TabStrip(group: group, app: app)
+            PaneHeader(group: group, app: app)
+                .background(Color(nsColor: .textBackgroundColor))
+                .zIndex(1)
+            Divider()
             FileListView(pane: group.current, app: app).id(group.current.id)
         }
         .frame(minWidth: 280)
@@ -206,107 +199,6 @@ struct PaneContainer: View {
             if app.paneDrag != nil { PaneDropSurface(app: app, groupID: group.id) }
         }
         .simultaneousGesture(TapGesture().onEnded { app.activate(group.current) })
-    }
-}
-
-struct TabStrip: View {
-    let group: PaneGroup
-    let app: AppModel
-    @AppStorage("textSize") private var textSize = 1
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hoveredTab: UUID?
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
-    private var closeTitle: String {
-        group.tabs.count > 1 ? L10n.tr("Close Tab") : (app.groups.count > 1 ? L10n.tr("Close Pane") : L10n.tr("Close Window"))
-    }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            if app.dual {
-                PaneDragHandle(app: app, groupID: group.id)
-                    .frame(width: 24 * UIScale.value(textSize), height: 28 * UIScale.value(textSize))
-                    .padding(.leading, 3)
-            }
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 4) {
-                        ForEach(Array(group.tabs.enumerated()), id: \.element.id) { i, tab in
-                            let name = tab.title
-                            let active = i == group.selected && app.activeGroup.id == group.id
-                            HStack(spacing: 6) {
-                                Text(name).fontWeight(active ? .semibold : .regular).lineLimit(1)
-                                    .toolbarHelp(tab.currentURL.isFileURL ? tab.currentURL.path : name, identifier: .init("tab-title-" + tab.id.uuidString))
-                                // Reserve the close slot so hovering never shifts adjacent tabs.
-                                Color.clear.frame(width: 20, height: 20)
-                                    .overlay {
-                                        if hoveredTab == tab.id || voiceOverEnabled {
-                                            Button { app.closeTab(in: group, at: i) } label: {
-                                                Image(systemName: "xmark").font(.caption2)
-                                                    .frame(width: 20, height: 20)
-                                                    .contentShape(Rectangle())
-                                            }
-                                            .buttonStyle(.plain)
-                                            .accessibilityLabel(closeTitle)
-                                            .toolbarHelp(closeTitle)
-                                        }
-                                    }
-                            }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .frame(maxWidth: 170)
-                            .background(active ? Color.filetile.opacity(0.14) : (i == group.selected ? Color.primary.opacity(0.09) : Color.clear),
-                                        in: RoundedRectangle(cornerRadius: 6))
-                            .overlay(alignment: .bottom) {
-                                if active {
-                                    Capsule().fill(Color.filetile).frame(width: 18, height: 2)
-                                        .allowsHitTesting(false).accessibilityHidden(true)
-                                }
-                            }
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: active)
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: hoveredTab == tab.id)
-                            .contentShape(Rectangle())
-                            .onHover { inside in
-                                if inside { hoveredTab = tab.id }
-                                else if hoveredTab == tab.id { hoveredTab = nil }
-                            }
-                            .onTapGesture { group.selected = i; app.activate(tab) }
-                            .draggable(tab.id.uuidString)
-                            .dropDestination(for: String.self) { values, _ in
-                                guard let value = values.first, let id = UUID(uuidString: value) else { return false }
-                                group.reorder(id, before: tab.id)
-                                return true
-                            }
-                            .contextMenu {
-                                Button(L10n.tr("Open in New Window")) { app.openWindow?(tab.currentURL) }
-                                Button(closeTitle) { app.closeTab(in: group, at: i) }
-                                Button(L10n.tr("Reopen Closed Tab")) { group.reopen() }.disabled(!group.canReopen)
-                            }
-                            .overlay { TabFileHover(app: app, group: group, tab: tab) }
-                            .id(tab.id)
-                        }
-                    }
-                    .padding(.leading, 8)
-                    .padding(.vertical, 4)
-                }
-                .onChange(of: group.current.id, initial: true) { _, id in
-                    proxy.scrollTo(id)
-                }
-            }
-            // Keep the only New Tab button reachable even when the strip overflows.
-            Button {
-                group.newTab()
-                app.activate(group.current)
-            } label: {
-                Image(systemName: "plus")
-                    .frame(width: 30 * UIScale.value(textSize), height: 26 * UIScale.value(textSize))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L10n.tr("New Tab"))
-            .help(L10n.tr("New Tab (⌘T)"))
-        }
-        .font(.system(size: 12 * UIScale.value(textSize)))
-        .background(Color(nsColor: .windowBackgroundColor))
     }
 }
 
@@ -339,7 +231,7 @@ struct PaneLayoutView: View {
         case .split(let id, let axis, let ratio, let first, let second):
             GeometryReader { geometry in
                 let vertical = axis == .vertical
-                let available = max((vertical ? geometry.size.width : geometry.size.height) - 7, 1)
+                let available = max((vertical ? geometry.size.width : geometry.size.height) - PaneLayout.seam, 1)
                 let lo = (vertical ? first.minimumSize.width : first.minimumSize.height) / available
                 let hi = 1 - (vertical ? second.minimumSize.width : second.minimumSize.height) / available
                 let fraction = min(max(ratio, lo), max(lo, hi))
@@ -354,7 +246,9 @@ struct PaneLayoutView: View {
                                     app.layout = app.layout.resizing(id, ratio: 0.5)
                                     app.saveSession()
                                 })
-                        .frame(width: vertical ? 7 : nil, height: vertical ? nil : 7)
+                        .frame(width: vertical ? PaneLayout.resizeTarget : nil, height: vertical ? nil : PaneLayout.resizeTarget)
+                        .frame(width: vertical ? PaneLayout.seam : nil, height: vertical ? nil : PaneLayout.seam)
+                        .zIndex(1)
                     AnyView(PaneLayoutView(app: app, node: second))
                         .frame(width: vertical ? available * (1 - fraction) : nil, height: vertical ? nil : available * (1 - fraction))
                 }
@@ -419,7 +313,9 @@ private struct ToolPanels: ViewModifier {
             if let url = app.cropURL { CropResizeSheet(url: url, app: app) }
         }
         .floatingPanel(isPresented: Binding(get: { app.projectDialog }, set: { app.projectDialog = $0 })) {
-            ProjectFolderSheet(app: app)
+            if let directory = app.projectLocation {
+                ProjectFolderSheet(app: app, location: directory)
+            }
         }
         .floatingPanel(isPresented: Binding(get: { app.savedSearchDialog != nil }, set: { if !$0 { app.savedSearchDialog = nil } })) {
             if let search = app.savedSearchDialog { SavedSearchSheet(app: app, initial: search) }
@@ -432,6 +328,10 @@ private struct ToolPanels: ViewModifier {
         }
         .sheet(isPresented: Binding(get: { app.managedArchive != nil }, set: { if !$0 { app.managedArchive = nil } })) {
             if let url = app.managedArchive { ArchiveContentsSheet(archive: url, app: app) }
+        }
+        .sheet(isPresented: Binding(get: { app.renameUsesSheet && app.renameTarget != nil },
+                                    set: { if !$0 && app.renameUsesSheet { app.renameTarget = nil } })) {
+            RenameSheet(app: app)
         }
         .sheet(isPresented: Binding(get: { app.batchRename != nil }, set: { if !$0 { app.batchRename = nil } })) {
             if let urls = app.batchRename { BatchRenameSheet(app: app, urls: urls) }

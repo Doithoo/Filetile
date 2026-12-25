@@ -12,16 +12,77 @@ enum NewWindowFolder {
     }
 }
 
-/// Keep the settings shortcut local even when a workspace has installed its Close Tab command.
+/// Keep search focus and shortcuts local to Settings, even with a workspace open.
 private final class SettingsWindow: NSWindow {
+    weak var search: NSSearchField?
+
+    override func sendEvent(_ event: NSEvent) {
+        endFieldEditingIfOutside(event)
+        super.sendEvent(event)
+    }
+
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if isKeyWindow, attachedSheet == nil, event.type == .keyDown,
-           event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers?.lowercased() == "w" {
-            performClose(nil)
-            return true
+           event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+            switch event.charactersIgnoringModifiers?.lowercased() {
+            case "w": performClose(nil); return true
+            case "f":
+                guard let search else { break }
+                makeFirstResponder(search)
+                search.selectText(nil)
+                return true
+            default: break
+            }
         }
         return super.performKeyEquivalent(with: event)
+    }
+}
+
+struct SettingsSearchField: NSViewRepresentable {
+    @Binding var query: String
+
+    final class Field: NSSearchField {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            (window as? SettingsWindow)?.search = self
+        }
+    }
+
+    final class Coordinator: NSObject, NSSearchFieldDelegate {
+        let query: Binding<String>
+        init(_ query: Binding<String>) { self.query = query }
+
+        func controlTextDidChange(_ notification: Notification) {
+            guard let field = notification.object as? NSSearchField,
+                  (field.currentEditor() as? NSTextView)?.hasMarkedText() != true else { return }
+            query.wrappedValue = field.stringValue
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            guard commandSelector == #selector(NSResponder.cancelOperation(_:)), !textView.hasMarkedText() else { return false }
+            query.wrappedValue = ""
+            control.window?.makeFirstResponder(nil)
+            return true
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator($query) }
+
+    func makeNSView(context: Context) -> Field {
+        let field = Field()
+        let title = L10n.tr("Search Settings")
+        field.placeholderString = title
+        field.setAccessibilityLabel(title)
+        field.toolTip = title + " (⌘F)"
+        field.delegate = context.coordinator
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: Field, context: Context) {
+        if field.stringValue != query, (field.currentEditor() as? NSTextView)?.hasMarkedText() != true {
+            field.stringValue = query
+        }
     }
 }
 
@@ -31,15 +92,20 @@ final class SettingsCenter: NSObject, NSWindowDelegate {
     private weak var workspace: AppModel?
     private weak var sourceWindow: NSWindow?
 
-    func show(for app: AppModel?) {
+    func show(for app: AppModel?, page: SettingsView.Page? = nil) {
         if let app {
             workspace = app
             if let key = NSApp.keyWindow, key !== window { sourceWindow = key }
         }
         if window == nil {
-            let w = SettingsWindow(contentRect: NSRect(x: 0, y: 0, width: 740, height: 530),
-                                   styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+            let w = SettingsWindow(contentRect: NSRect(origin: .zero, size: SettingsView.initialSize),
+                                   styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
             w.title = L10n.tr("Settings")
+            w.titleVisibility = .hidden
+            w.toolbarStyle = .unified
+            w.toolbar = NSToolbar(identifier: "filetile.settings.titlebar")
+            w.titlebarSeparatorStyle = .none
+            w.titlebarAppearsTransparent = true
             w.identifier = .init("filetile-settings")
             w.isReleasedWhenClosed = false
             w.tabbingMode = .disallowed
@@ -49,12 +115,14 @@ final class SettingsCenter: NSObject, NSWindowDelegate {
             w.setFrameAutosaveName("FiletileSettings")
             window = w
         }
-        if let host = window?.contentView as? NSHostingView<SettingsView> {
+        if page == nil, let host = window?.contentView as? NSHostingView<SettingsView> {
             host.rootView = SettingsView(app: workspace)
+            window?.makeKeyAndOrderFront(nil)
         } else {
-            window?.contentView = NSHostingView(rootView: SettingsView(app: workspace))
+            window?.contentView = NSHostingView(rootView: SettingsView(app: workspace, page: page))
+            window?.makeKeyAndOrderFront(nil)
+            window?.makeFirstResponder(nil)
         }
-        window?.makeKeyAndOrderFront(nil)
     }
 
     func detach(_ app: AppModel) {

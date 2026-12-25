@@ -22,10 +22,13 @@ extension Regression {
         let content = Data(UUID().uuidString.utf8)
         try content.write(to: file)
         second.active.navigate(to: folder)
+        second.active.mode = .gallery
         first.active.expanded.insert(folder)
         RecentItems.shared.record(file, directory: false)
         try check(!RecentItems.shared.items.contains(where: { $0.url.path == file.path }), "vault file paths never reach Filetile Recents")
         let snapshot = PaneSnapshot(second.active)
+        try check(snapshot.viewModes == nil && snapshot.makePane().mode == .list,
+                  "vault gallery preferences do not expose a path or override the home folder view")
         try check(snapshot.path == fm.homeDirectoryForCurrentUser.path && PaneSnapshot(first.active).expanded.isEmpty, "session snapshots redact vault directories and expansions")
         try check(VaultTransfer.boundary([(file, root)]) == .exporting && VaultTransfer.boundary([(root, folder)]) == .importing, "both directions across the vault boundary are identified")
         let duplicate = folder.appending(path: "verify-copy")

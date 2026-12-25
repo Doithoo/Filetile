@@ -4,16 +4,25 @@ import SwiftUI
 
 extension Regression {
     static func browsingTests(_ root: URL) async throws {
+        try await displaySizeTests(root)
         let defaultsName = "FiletileDisplayTest." + UUID().uuidString
         let defaults = UserDefaults(suiteName: defaultsName)!
         defer { defaults.removePersistentDomain(forName: defaultsName) }
         defaults.set(true, forKey: "compactRows")
         defaults.set(["copy", "view", "search"], forKey: "toolbar-sentinel")
         DisplayPreferences.migrate(defaults)
-        try check(defaults.double(forKey: "listRowHeight") == 20, "display migration retains compact row height")
+        try check(defaults.double(forKey: "listRowHeight") == 24, "legacy compact rows use the most compact new density")
         defaults.set(38.0, forKey: "listRowHeight")
+        defaults.set(128.0, forKey: "gridIconSize")
         DisplayPreferences.migrate(defaults)
-        try check(defaults.double(forKey: "listRowHeight") == 38 && defaults.stringArray(forKey: "toolbar-sentinel") == ["copy", "view", "search"], "display migration preserves later choices and unrelated settings")
+        try check(defaults.double(forKey: "listRowHeight") == 32 && defaults.double(forKey: "gridIconSize") == 128
+                  && defaults.stringArray(forKey: "toolbar-sentinel") == ["copy", "view", "search"],
+                  "out-of-range rows fit the new limit without resetting grid size or toolbar choices")
+        defaults.set(27.0, forKey: "listRowHeight")
+        defaults.set(48.0, forKey: "gridIconSize")
+        DisplayPreferences.migrate(defaults)
+        try check(defaults.double(forKey: "listRowHeight") == 27 && defaults.double(forKey: "gridIconSize") == 48,
+                  "specific saved sizes take precedence over legacy compact mode")
         defaults.removeObject(forKey: "listRowHeight"); defaults.set(false, forKey: "compactRows")
         DisplayPreferences.migrate(defaults)
         try check(defaults.double(forKey: "listRowHeight") == 25, "display migration retains normal row height")
@@ -165,6 +174,108 @@ extension Regression {
         try fm.setAttributes([.modificationDate: Date().addingTimeInterval(10)], ofItemAtPath: items[0].url.path)
         let changed = FileItem(url: URL(fileURLWithPath: items[0].url.path))
         try check(before != FileThumbnails.key(changed, side: 52, scale: 2), "file modification invalidates thumbnail cache identity")
+    }
+
+    static func displaySizeTests(_ root: URL) async throws {
+        let defaults = UserDefaults.standard
+        let keys = ["compactRows", "listRowHeight", "gridIconSize", "textSize", "striped", SettingsView.pageKey]
+        let original = keys.map { defaults.object(forKey: $0) }
+        for key in keys { defaults.removeObject(forKey: key) }
+        defer { for (key, value) in zip(keys, original) { defaults.set(value, forKey: key) } }
+        DisplayPreferences.migrate()
+        let folder = try folder(root, "Display sizes").resolvingSymlinksInPath()
+        for name in ["Design", "旅行照片", "Projects", "资料归档", "Screenshots"] {
+            _ = try self.folder(folder, name)
+        }
+        for name in ["Annual review — 2026.pdf", "设计评审会议记录.txt", "notes.md", "Read Me.rtf", "剪辑清单.csv"] {
+            _ = try file(folder, name)
+        }
+        let app = AppModel(), list = app.active, grid = PaneModel(url: folder)
+        defer { app.stop(); grid.stop() }
+        list.navigate(to: folder)
+        grid.load()
+        grid.mode = .icons
+        try await until("size fixtures loaded") { !list.loading && !grid.loading }
+        let window = NSWindow(contentRect: NSRect(x: 120, y: 190, width: 940, height: 372),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: HStack(spacing: 0) {
+            FileListView(pane: list, app: app)
+            Divider()
+            FileListView(pane: grid, app: app)
+        })
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.close() }
+        func first<T: NSView>(_ type: T.Type, in view: NSView) -> T? {
+            if let match = view as? T { return match }
+            return view.subviews.lazy.compactMap { first(type, in: $0) }.first
+        }
+        try await until("live list and grid") {
+            first(QLTableView.self, in: host)?.numberOfRows == 10 && first(IconFileDropView.self, in: host) != nil
+        }
+        let table = first(QLTableView.self, in: host)!
+        func matches(_ font: CGFloat, _ row: CGFloat, _ side: CGFloat) -> Bool {
+            host.layoutSubtreeIfNeeded()
+            let name = table.column(withIdentifier: .init("name"))
+            guard let cell = table.view(atColumn: name, row: 0, makeIfNecessary: true) as? NSTableCellView else { return false }
+            func gridIcon(_ view: NSView) -> FileThumbnailView? {
+                if view === table { return nil }
+                return (view as? FileThumbnailView) ?? view.subviews.lazy.compactMap(gridIcon).first
+            }
+            return table.rowHeight == row && cell.textField?.font?.pointSize == font &&
+                cell.imageView?.bounds.height == row - 8 && gridIcon(host)?.bounds.width == side
+        }
+        try await until("fresh install uses the default sizes in both panes") {
+            matches(13, 26, 64)
+        }
+        try check(list.mode == .list && grid.mode == .icons, "default sizes render in independent view modes")
+        let capture = ProcessInfo.processInfo.environment["FILETILE_CAPTURE_SCREENSHOTS"] == "1"
+        SettingsCenter.shared.show(for: app, page: .appearance)
+        guard let settings = SettingsCenter.shared.window else { throw FileOperationSafety.failure("Missing Appearance window") }
+        defer { settings.close() }
+        settings.setContentSize(SettingsView.initialSize)
+        try await until("Appearance is ready") {
+            (try? toolbarItem("settings-size-" + SettingsView.Item.iconSize.rawValue, in: settings, byID: true)) != nil
+        }
+        if capture {
+            try await Task.sleep(for: .milliseconds(300))
+            snapshotLocalization(settings, name: "display-defaults-" + L10n.language)
+            snapshotLocalization(window, name: "panes-defaults-" + L10n.language)
+        }
+        // Exercise actual pointer tracking, not just the UserDefaults observation path.
+        let slider = try toolbarItem("settings-size-" + SettingsView.Item.iconSize.rawValue, in: settings, byID: true)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseDragged, .leftMouseUp] {
+            let x = type == .leftMouseDown ? slider.bounds.width / 3 : slider.bounds.maxX - 1
+            let point = slider.convert(NSPoint(x: x, y: slider.bounds.midY), to: nil)
+            NSApp.postEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: settings.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1)!, atStart: false)
+        }
+        try await until("dragging the grid slider doubles actual icons without resizing list rows") { matches(13, 26, 128) }
+        for (index, row, side) in [(2, 26, 64), (3, 28, 48), (4, 24, 128), (0, 32, 32)] {
+            defaults.set(index, forKey: "textSize")
+            defaults.set(Double(row), forKey: "listRowHeight")
+            defaults.set(Double(side), forKey: "gridIconSize")
+            let key = "sizes-\(index)-\(row)-\(side)"
+            try await until("both panes update in place: " + key) {
+                matches(CGFloat(12 + index), CGFloat(row), CGFloat(side))
+            }
+            if capture {
+                settings.appearance = NSAppearance(named: index == 4 ? .darkAqua : .aqua)
+                settings.setContentSize(NSSize(width: index == 0 ? 590 : 770, height: index == 2 ? 534 : 600))
+                try await Task.sleep(for: .milliseconds(250))
+                snapshotLocalization(window, name: key)
+                snapshotLocalization(settings, name: "settings-" + key)
+            }
+        }
+        try check(table.window === window && list.mode == .list && grid.mode == .icons,
+                  "live size changes preserve the visible list, its table and the grid")
+        defaults.set(false, forKey: "striped")
+        try await until("stripes are off") { !table.usesAlternatingRowBackgroundColors }
+        try clickToolbarItem("settings-reset-sizes", in: settings, byID: true)
+        try await until("reset restores both views to fresh-install dimensions") { matches(13, 26, 64) }
+        try check(!table.usesAlternatingRowBackgroundColors, "resetting sizes preserves the stripe preference")
     }
 
     static func browsingSnapshots(_ app: AppModel, folder: URL) async throws {

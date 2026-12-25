@@ -182,6 +182,7 @@ struct ArchiveSheet: View {
         .font(.system(size: 13 * s))
         .padding(28)
         .frame(width: 560 * s)
+        .endsEditingOnOutsideClick()
         .task {
             let folder = folder
             let r = await Task.detached(priority: .utility) { FileTools.stats(of: folder) }.value

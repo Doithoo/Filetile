@@ -7,7 +7,7 @@ import AppKit
     private var tokens: [NSObjectProtocol] = []
     private var sink: AsyncStream<Snapshot>.Continuation?
 
-    func start(_ rule: SavedSearch) throws -> AsyncStream<Snapshot> {
+    func start(_ rule: SavedSearch, limit: Int = 3000) throws -> AsyncStream<Snapshot> {
         let scope = rule.folder
         if !scope.isEmpty {
             let parts = (scope as NSString).pathComponents
@@ -29,14 +29,14 @@ import AppKit
         sink = continuation
         for name in [Notification.Name.NSMetadataQueryDidFinishGathering, .NSMetadataQueryDidUpdate] {
             tokens.append(NotificationCenter.default.addObserver(forName: name, object: query, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.publish(rule) }
+                MainActor.assumeIsolated { self?.publish(rule, limit: limit) }
             })
         }
         guard query.start() else { stop(); throw FileOperationSafety.failure(L10n.tr("Spotlight could not start this search.")) }
         return stream
     }
 
-    private func publish(_ rule: SavedSearch) {
+    private func publish(_ rule: SavedSearch, limit: Int) {
         query.disableUpdates()
         defer { query.enableUpdates() }
         var paths: [String] = [], truncated = false
@@ -49,7 +49,7 @@ import AppKit
             if rule.excludeHidden == true, (item.value(forAttribute: "kMDItemFSInvisible") as? NSNumber)?.boolValue == true { continue }
             if rule.excludeHidden == true, path.hasPrefix(prefix),
                path.dropFirst(prefix.count).split(separator: "/").contains(where: { $0.hasPrefix(".") }) { continue }
-            if paths.count == 3000 { truncated = true; break }
+            if paths.count == limit { truncated = true; break }
             paths.append(path)
         }
         sink?.yield(Snapshot(paths: paths, truncated: truncated))

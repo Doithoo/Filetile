@@ -57,6 +57,9 @@ final class FavoritesStore {
     func contains(_ url: URL) -> Bool { urls.contains(url) }
 
     func place(for url: URL) -> Place {
+        if let cloud = CloudLocation.containing(url), cloud.url.path == url.path {
+            return Place(name: cloud.name, icon: cloud.icon, url: url)
+        }
         let home = FileManager.default.homeDirectoryForCurrentUser
         switch url.standardizedFileURL.path {
         case home.path: return Place(name: L10n.tr("Home"), icon: "house", url: url)
@@ -75,7 +78,7 @@ final class FavoritesStore {
             return Place(name: L10n.tr("Library"), icon: "books.vertical", url: url)
         case home.appending(path: "Public").path:
             return Place(name: L10n.tr("Public"), icon: "person.2", url: url)
-        default: return Place(name: url.lastPathComponent.isEmpty ? "/" : url.lastPathComponent, icon: "folder", url: url)
+        default: return Place(name: CloudLocation.title(for: url), icon: "folder", url: url)
         }
     }
 }

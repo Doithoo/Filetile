@@ -98,14 +98,14 @@ extension AppModel {
     }
 
     func compress(_ urls: Set<URL>, as format: ArchiveOutputFormat = .zip) {
-        guard !urls.isEmpty else { return }
+        guard !urls.isEmpty, canModifyRoots(urls) else { return }
         guard let directory = ArchiveOperations.destination(for: urls, choose: {
             let panel = NSOpenPanel()
             panel.canChooseDirectories = true
             panel.canChooseFiles = false
             panel.canCreateDirectories = true
             panel.allowsMultipleSelection = false
-            if active.currentURL.isFileURL { panel.directoryURL = active.currentURL }
+            panel.directoryURL = active.toolDirectory ?? urls.first?.deletingLastPathComponent()
             panel.message = L10n.tr("The selected items are in different folders. Choose where to save the archive.")
             return panel.runModal() == .OK ? panel.url : nil
         }) else { return }

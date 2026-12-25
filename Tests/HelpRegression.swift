@@ -2,7 +2,172 @@ import SwiftUI
 import AppKit
 
 extension Regression {
+    static func firstRunScene(app: AppModel, root: URL) async throws {
+        let guide = GettingStarted.shared
+        NSApp.activate(ignoringOtherApps: true)
+        try await until("automatic Quick Start at launch") { guide.window?.isKeyWindow == true }
+        guard let tour = guide.window else { throw FileOperationSafety.failure("Tour missing") }
+        func key(_ characters: String, _ code: UInt16) {
+            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: tour.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code)!
+            NSApp.sendEvent(event)
+        }
+        key("\r", 36)
+        try await until("Return advances the tour") { guide.page == .panes }
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            try await until("split menu appears before the second pane") {
+                guide.tour.frame.overlay == .menu(.vertical, highlighted: false)
+            }
+            guide.tour.playOrPause()
+            try await Task.sleep(for: .milliseconds(950))
+            try check(guide.tour.frame.layout == .downloads && guide.tour.index == 1,
+                      "paused demo keeps the menu open beyond its normal hold time")
+            guide.tour.playOrPause()
+            try await until("resume highlights the actual split command") {
+                guide.tour.frame.overlay == .menu(.vertical, highlighted: true)
+            }
+        }
+        key("\u{F702}", 123)
+        try await until("Left arrow revisits the welcome page") { guide.page == .welcome }
+        key("\u{1B}", 53)
+        try await until("Esc skips the tour and releases focus") { guide.window == nil && NSApp.keyWindow != nil }
+        try check(!tour.isVisible && !guide.welcomePending, "skipping returns to a usable workspace")
+        try await until("dual-pane hint") { guide.tip == .split }
+        let a = try file(root, "one.jpg"), b = try file(root, "two.jpg")
+        try await until("sample files loaded") { app.active.items.contains { $0.url == b } }
+        app.active.selection = [a]
+        try await until("preview hint") { guide.tip == .preview }
+        app.active.selection = [a, b]
+        try await until("rename hint") { guide.tip == .rename }
+        app.activateGlobalSearch()
+        try await until("search hint") { guide.tip == .search }
+        app.globalSearch.dismiss()
+        app.sidebarVisibility = .all
+        app.dropStack = [a]
+        try await until("drop stack hint") { guide.tip == .stack }
+        let drag = FileDropSession()
+        drag.preview(.folder(root), operation: .copy, in: app.active, spring: false)
+        try await until("folder drag hint") { guide.tip == .drag }
+        drag.clear(app.active)
+        try await until("end drag clears tip") { guide.tip == nil }
+        try check(contents(a) == "fixture" && contents(b) == "fixture", "all six hints follow the active workspace without changing files")
+    }
+
+    static func gettingStartedTests() async throws {
+        try tourExamples()
+        let suite = "onboarding-" + UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let capture = CommandLine.arguments.contains("--capture-tour")
+        if capture {
+            let bundle = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "Filetile.app")
+            if let icon = NSImage(contentsOf: bundle.appending(path: "Contents/Resources/Filetile.icns")) {
+                NSApp.applicationIconImage = icon
+            }
+        }
+        let first = GettingStarted(defaults: defaults)
+        first.prepareLaunch()
+        first.showIfNeeded()
+        defer { first.close() }
+        guard let window = first.window else { throw FileOperationSafety.failure("Missing welcome window") }
+        first.showIfNeeded()
+        first.show()
+        try check(first.window === window && window.isVisible && window.styleMask.contains(.closable)
+                  && first.page == .welcome && first.tipsEnabled, "fresh install shows exactly one closable tour")
+        try check(defaults.string(forKey: "sidebarCollapsed") == "Shared",
+                  "discovery waits for the first expansion of Shared")
+        let a = UUID(), b = UUID()
+        first.offer(.split, in: a)
+        try check(first.tip == nil, "a welcome window blocks hints without using them up")
+        for page in WelcomePage.allCases {
+            try check(first.page == page, "welcome advances to " + page.title)
+            if capture {
+                window.appearance = NSAppearance(named: page.rawValue % 2 == 1 ? .darkAqua : .aqua)
+                for index in first.tour.frames.indices {
+                    first.tour.seek(index)
+                    try await Task.sleep(for: .milliseconds(index == 0 ? 440 : 160))
+                    snapshotLocalization(window, name: "tour-\(L10n.language)-\(page.rawValue)-\(index)")
+                }
+            }
+            first.advance()
+        }
+        try check(!window.isVisible && first.window == nil, "Get Started closes and releases the native tour")
+        first.offer(.split, in: a)
+        first.offer(.rename, in: b)
+        first.dismissTip(in: b)
+        try check(first.tip == .split && first.owner == a, "an inactive window cannot replace or dismiss a visible tip")
+        first.dismissTip(in: a)
+        first.offer(.rename, in: b)
+        try check(first.tip == .rename, "a previously blocked suggestion remains available")
+        first.learned(.rename)
+        first.learned(.preview)
+        let again = GettingStarted(defaults: defaults)
+        again.prepareLaunch()
+        again.showIfNeeded()
+        try check(again.window == nil && again.tipsEnabled, "normal launches and updates do not replay the tour")
+        for tip in [WorkspaceTip.preview, .split, .rename] {
+            again.offer(tip, in: b)
+            try check(again.tip == nil, "learned and displayed topics stay silent: \(tip.rawValue)")
+        }
+        again.offer(.search, in: b)
+        again.tipsEnabled = false
+        try check(again.tip == nil && !GettingStarted(defaults: defaults).tipsEnabled, "turning off tips takes effect immediately and persists")
+        again.show()
+        again.window?.performClose(nil)
+        again.showIfNeeded()
+        try check(again.window == nil && !again.tipsEnabled, "replay and skip do not reset preferences or schedule another tour")
+        for key in ["workspace.last", "actionsHintShown", "folderAccessAsked", "hadFullDiskAccess", "session"] {
+            defaults.removePersistentDomain(forName: suite)
+            defaults.set(true, forKey: key)
+            let existing = GettingStarted(defaults: defaults)
+            existing.prepareLaunch()
+            try check(!existing.welcomePending && !existing.tipsEnabled && defaults.object(forKey: "sidebarCollapsed") == nil,
+                      "upgrade preserves sidebar and skips teaching when \(key) already exists")
+        }
+        try check(FolderAccess.isReadDenied(CocoaError(.fileReadNoPermission))
+                  && FolderAccess.isReadDenied(POSIXError(.EPERM))
+                  && !FolderAccess.isReadDenied(CocoaError(.fileReadNoSuchFile)), "only genuine read denials offer privacy settings")
+    }
+
+    private static func tourExamples() throws {
+        let copy = TourFrame.story(.copy)
+        let stack = TourFrame.story(.stack)
+        for frames in [copy, stack] {
+            guard let drop = frames.firstIndex(where: { $0.pointer == .destination && !$0.drag.isEmpty }),
+                  drop + 1 < frames.count else { throw FileOperationSafety.failure("Missing drop") }
+            let drag = frames[drop], after = frames[drop + 1]
+            try check(drag.key == "⌥" && FileDrop.operation(sameVolume: true, flags: .option, allowed: [.copy, .move]) == .copy
+                      && Set(after.album) == Set(drag.album + drag.drag) && after.source == drag.source,
+                      "Option-drag adds the indicated photos without removing the source")
+        }
+        try check(stack.first?.album == copy.last?.album && stack.last?.album == TourFrame.story(.preview).first?.album
+                  && stack.last?.collected.count == 2 && stack.contains { $0.layout == .pictures && $0.collected.count == 1 },
+                  "Drop Stack joins two folders and continues the copy example")
+        let preview = WelcomePlayback(.preview)
+        preview.seek(1)
+        try check(preview.paused && preview.frame.overlay == .preview && preview.frame.selected == ["Lake.jpg"],
+                  "manual step shows the selected photo")
+        preview.seek(2)
+        try check(preview.frame.overlay == nil && preview.frame.key == L10n.tr("Space bar"),
+                  "the second Space closes Quick Look")
+        preview.seek(preview.frames.count - 1)
+        preview.playOrPause()
+        try check(!preview.paused && preview.index == 0 && preview.frame.overlay == nil,
+                  "replay returns to the original selection")
+        let dir = try folder(fm.temporaryDirectory, UUID().uuidString)
+        defer { try? fm.removeItem(at: dir) }
+        let sources = try TourFrame.photos.map { try file(dir, $0) }
+        var rules = BatchRenameRules()
+        rules.name = "Trip-[C]"
+        let result = try rules.preview(RenameSession(sources))
+        try check(result.canApply && result.rows.map(\.name) == TourFrame.story(.rename).last?.album
+                  && result.rows.map(\.name) == TourFrame.story(.search).last?.source,
+                  "rename demo and search result match the real batch rename preview")
+    }
+
     static func helpTests() async throws {
+        try await gettingStartedTests()
         let suite = "counts-" + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -87,7 +252,7 @@ extension Regression {
         }
         menu.update()
         let titles = menu.items.map(\.title)
-        let expected = ["Filetile Help", "Keyboard Shortcuts"] + SupportLink.allCases.map(\.title)
+        let expected = ["Quick Start…", "Filetile Help", "Keyboard Shortcuts"] + SupportLink.allCases.map(\.title)
         try check(expected.allSatisfy(titles.contains), "native Help menu contains guide, shortcuts, feedback, suggestions, release notes and project links")
         try check(menu.items.filter { $0.title == "Filetile Help" }.count == 1
                   && !menu.items.contains { $0.action == NSSelectorFromString("showHelp:") },
@@ -111,6 +276,11 @@ extension Regression {
         menu.performActionForItem(at: index)
         try await until("Help without workspace") { HelpCenter.shared.window?.isVisible == true }
         try check(!workspace.isVisible && HelpCenter.shared.state.page == .guide, "Help menu remains functional without a visible workspace")
+        if let replay = menu.items.firstIndex(where: { $0.title == "Quick Start…" }) {
+            menu.performActionForItem(at: replay)
+            try await until("Quick Start from Help") { GettingStarted.shared.window?.isVisible == true }
+            GettingStarted.shared.close()
+        }
     }
 
     private static func snapshotHelp(_ window: NSWindow, name: String) {

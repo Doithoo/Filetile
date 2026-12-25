@@ -45,7 +45,7 @@ extension Regression {
         try check(pane.isVisible && pane.selection == [keep], "external download completion updates a remounted pane without losing selection")
 
         let peer = PaneModel(url: dir)
-        peer.viewMode = 1
+        peer.mode = .icons
         peer.setVisible(true)
         defer { peer.stop() }
         try await until("icon pane initial listing") { peer.items.contains { $0.url == final } }
@@ -76,5 +76,24 @@ extension Regression {
         try external("/usr/bin/touch", [next.path])
         try await until("change through real path appears in linked directory") { peer.sortedItems.contains { $0.name == "new.txt" } }
         try check(peer.currentURL == alias.standardizedFileURL && peer.items.first { $0.name == "new.txt" }?.url.deletingLastPathComponent().path == alias.path, "watching the physical directory preserves the displayed link path")
+
+        let large = try folder(root, "Background Sort")
+        for i in 1...560 { _ = try file(large, "item-\(i).txt") }
+        peer.navigate(to: large)
+        peer.sortOrder = [KeyPathComparator(\FileItem.name, comparator: .localizedStandard, order: .reverse)]
+        try await until("large folder loaded after sort change") { !peer.loading }
+        try check(peer.sortedItems.first?.name == "item-560.txt" && peer.sortedItems.last?.name == "item-1.txt",
+                  "a background read cannot overwrite a newer sort order")
+        peer.reloadKeepingSelection()
+        peer.filter = "item-53"
+        try await until("large folder loaded with pending filter") { !peer.loading }
+        try check(peer.sortedItems.count == 11 && peer.sortedItems.first?.name == "item-539.txt",
+                  "filtering a prefetched directory preserves the current order")
+        peer.filter = ""
+        peer.reloadKeepingSelection()
+        peer.navigate(to: dir)
+        try await until("superseded folder read finishes") { !peer.loading }
+        try check(peer.sortedItems.count == 2 && peer.sortedItems.contains { $0.url == keep },
+                  "leaving during a large refresh discards its prefetched rows")
     }
 }

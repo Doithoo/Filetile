@@ -10,6 +10,10 @@ indirect enum PaneLayout: Codable, Equatable {
     case pane(UUID)
     case split(id: UUID, axis: PaneSplitAxis, ratio: Double, first: PaneLayout, second: PaneLayout)
 
+    // The resize target extends over the pane edges; only the seam takes layout space.
+    static let seam: CGFloat = 1
+    static let resizeTarget: CGFloat = 7
+
     var id: UUID {
         switch self { case .pane(let id), .split(let id, _, _, _, _): return id }
     }
@@ -97,13 +101,13 @@ indirect enum PaneLayout: Codable, Equatable {
         case .pane: return CGSize(width: 280, height: 240)
         case .split(_, let axis, _, let a, let b):
             let x = a.minimumSize, y = b.minimumSize
-            return axis == .vertical ? CGSize(width: x.width + y.width + 7, height: max(x.height, y.height))
-                : CGSize(width: max(x.width, y.width), height: x.height + y.height + 7)
+            return axis == .vertical ? CGSize(width: x.width + y.width + Self.seam, height: max(x.height, y.height))
+                : CGSize(width: max(x.width, y.width), height: x.height + y.height + Self.seam)
         }
     }
 }
 
-struct PaneDestination: Identifiable {
+struct PaneDestination: Identifiable, Equatable {
     let id: UUID
     let title: String
     let directory: URL

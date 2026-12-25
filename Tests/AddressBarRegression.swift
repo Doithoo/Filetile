@@ -37,7 +37,7 @@ extension Regression {
         func openEditor() async throws {
             // Let SwiftUI replace the previous editor with the breadcrumb buttons.
             try await Task.sleep(for: .milliseconds(150))
-            click(1050, 132)
+            try clickToolbarItem("edit-path-" + right.id.uuidString, in: window, byID: true)
             try await until("address text field focuses") { field()?.currentEditor() != nil }
         }
         func snapshot(_ name: String) throws {
@@ -62,7 +62,7 @@ extension Regression {
         let composing = try editor()
         composing.setMarkedText("设", selectedRange: NSRange(location: 1, length: 0), replacementRange: composing.selectedRange())
         let address = field()!
-        let delegate = address.delegate as! AddressTextField.Coordinator
+        let delegate = address.delegate as! CompletionTextField.Coordinator
         let consumed = delegate.control(address, textView: composing, doCommandBy: #selector(NSResponder.insertTab(_:)))
         try check(composing.hasMarkedText() && !consumed && right.currentURL == root,
                   "marked Chinese input keeps Tab under input-method control")
@@ -89,6 +89,10 @@ extension Regression {
         try await until("Escape closes address") { field() == nil }
         try check(right.currentURL == target, "Escape cancels path editing without navigation")
         try await openEditor()
+        try await clickFieldArea(in: window, at: NSPoint(x: 800, y: 12))
+        try await until("blank status bar dismisses path editing") { field() == nil }
+        try check(right.currentURL == target, "Clicking blank status space ends path editing without navigating")
+        try await openEditor()
         try await type(root.path + "/Missing")
         key(36, "\r")
         try await Task.sleep(for: .milliseconds(150))
@@ -100,7 +104,9 @@ extension Regression {
         try await Task.sleep(for: .milliseconds(150))
         try await openEditor()
         try await type(root.path + "/设")
-        click(720, 166)
+        let input = try editor()
+        let point = input.convert(NSPoint(x: input.bounds.midX, y: input.bounds.midY), to: nil)
+        try await clickFieldArea(in: window, at: NSPoint(x: point.x, y: point.y - 37))
         try await until("mouse address suggestion") { right.currentURL == target && field() == nil }
         try check(left.currentURL == root, "mouse suggestion overlays the table and opens only its own pane")
 
@@ -121,7 +127,7 @@ extension Regression {
         app.activeIndex = 0
         try await until("pane switch cancels editing") { field() == nil }
         try check(right.currentURL == target, "switching panes cancels unfinished address editing")
-        click(1079, 132)
+        try clickToolbarItem("magnifyingglass-" + right.id.uuidString, in: window, byID: true)
         try await until("right path search opens") { app.showSearchPopup && app.active === right }
         try await Task.sleep(for: .milliseconds(200))
         try check(app.showSearchPopup && app.active === right && left.currentURL == root,
@@ -134,7 +140,7 @@ extension Regression {
         right.clearSearch()
         right.navigate(to: URL(fileURLWithPath: "/"))
         try await Task.sleep(for: .milliseconds(300))
-        click(880, 132)
+        try clickToolbarItem("edit-path-" + right.id.uuidString, in: window, byID: true)
         try await until("blank breadcrumb space edits") { field()?.currentEditor() != nil }
         try check(field()?.stringValue == "/", "clicking blank breadcrumb space edits the full root path")
         click(750, 450)
@@ -149,7 +155,7 @@ extension Regression {
         try await Task.sleep(for: .milliseconds(350))
         try snapshot("path-bar-without-pencil-narrow")
         app.activeIndex = 0
-        click(window.frame.width - 50, 132)
+        try clickToolbarItem("edit-path-" + right.id.uuidString, in: window, byID: true)
         try await until("long path blank area edits") { field()?.currentEditor() != nil }
         try check(app.active === right && field()?.stringValue == deep.path + "/",
                   "long paths retain a blank editing target in a narrow inactive pane")

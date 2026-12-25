@@ -35,7 +35,7 @@ extension Regression {
         defaults.set(try JSONEncoder().encode(entries), forKey: "toolbar.entries.v1")
         defaults.set(false, forKey: "toolbar.showLabels.v1")
         let toolbar = ToolbarModel(defaults: defaults)
-        let retired = ["swap", "dual"]
+        let retired = ["swap", "dual", "goTo"]
         let expected = entries.filter { !retired.contains($0.kind) }
         try check(toolbar.entries == expected && !toolbar.showLabels,
                   "retiring pane controls preserves the remaining toolbar IDs, order, spacers and icon-only preference")
@@ -43,8 +43,9 @@ extension Regression {
         try check(saved == expected, "obsolete pane controls are removed from the saved configuration")
         toolbar.restoreDefaults()
         for kind in retired {
-            toolbar.toggle(kind); toolbar.drop("new:" + kind, before: nil)
-            try check(!toolbar.contains(kind) && !ToolCatalog.palette.contains(kind)
+            toolbar.toggle(kind)
+            let drop = ToolbarPlacement.end.applying(ToolbarEntry(kind: kind), to: toolbar.entries)
+            try check(drop == nil && !toolbar.contains(kind) && !ToolCatalog.palette.contains(kind)
                       && ToolCatalog.def(kind) == nil && !CommandCatalog.all.contains(where: { $0.id == kind }),
                       "retired pane control stays out of defaults, palettes and drag payloads: " + kind)
         }
@@ -168,7 +169,8 @@ extension Regression {
         try await until("cancel overlay disappears") { surfaces().isEmpty }
         try check(app.paneDrag == nil, "ending a cancelled drag removes all hit-test overlays")
 
-        // Start a real AppKit drag from its mouse events, then cancel with Escape.
+        // Post the initiating events through NSApplication too, so the drag session's
+        // current mouse event and window match the source after activation or Escape.
         let liveSource = handles().first { $0.groupID == source.id }!
         let origin = liveSource.convert(NSPoint(x: liveSource.bounds.midX, y: liveSource.bounds.midY), to: nil)
         var sawNativeDrag = false
@@ -195,8 +197,8 @@ extension Regression {
         defer { fallback.invalidate() }
         let beforeNative = app.layout
         for (type, point) in [(NSEvent.EventType.leftMouseDown, origin), (.leftMouseDragged, NSPoint(x: origin.x + 12, y: origin.y))] {
-            window.sendEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            NSApp.postEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!, atStart: false)
         }
         // SwiftUI removes the native drop surfaces on the render pass after
         // AppKit clears the drag payload; wait for both observable outcomes.
@@ -240,8 +242,8 @@ extension Regression {
         defer { enterTimer.invalidate(); dropTimer.invalidate() }
         warp(window.convertPoint(toScreen: actualOrigin))
         for (type, point) in [(NSEvent.EventType.leftMouseDown, actualOrigin), (.leftMouseDragged, NSPoint(x: actualOrigin.x + 12, y: actualOrigin.y))] {
-            window.sendEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
+            NSApp.postEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!, atStart: false)
         }
         try await until("native pane drop completes") { app.paneDrag == nil && actualSource.payload == nil && !dropTimer.isValid }
         try check(proposed && app.layout == beforeDrop.moving(source.id, to: target.id, placement: .center),

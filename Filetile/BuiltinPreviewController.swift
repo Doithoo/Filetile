@@ -15,6 +15,7 @@ final class BuiltinPreviewPanel: NSPanel {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        endFieldEditingIfOutside(event)
         if event.type == .keyDown,
            event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
            event.keyCode == 53 || (event.charactersIgnoringModifiers == " " && !isEditingFindField) {

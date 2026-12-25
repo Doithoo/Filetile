@@ -102,7 +102,12 @@ final class PaneDragHandleView: NSView, NSDraggingSource {
         if payload == nil { NSCursor.arrow.set() }
     }
     override func mouseDown(with event: NSEvent) { mouseOrigin = event.locationInWindow }
-    override func mouseUp(with event: NSEvent) { mouseOrigin = nil }
+    override func mouseUp(with event: NSEvent) {
+        defer { mouseOrigin = nil }
+        guard mouseOrigin != nil, payload == nil, bounds.contains(convert(event.locationInWindow, from: nil)),
+              let app, let group = app.groups.first(where: { $0.id == groupID }) else { return }
+        app.activate(group.current)
+    }
 
     override func mouseDragged(with event: NSEvent) {
         guard payload == nil, let origin = mouseOrigin,
@@ -141,12 +146,10 @@ final class PaneDragHandleView: NSView, NSDraggingSource {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        (hovering ? NSColor.controlAccentColor : NSColor.secondaryLabelColor).setFill()
-        for x in [-3, 3] as [CGFloat] {
-            for y in [-5, 0, 5] as [CGFloat] {
-                NSBezierPath(ovalIn: NSRect(x: bounds.midX + x - 1.2, y: bounds.midY + y - 1.2, width: 2.4, height: 2.4)).fill()
-            }
-        }
+        // The pane's location symbol is the handle. Only draw its hover surface.
+        guard hovering else { return }
+        NSColor.labelColor.withAlphaComponent(0.07).setFill()
+        NSBezierPath(ovalIn: bounds.insetBy(dx: 1, dy: 1)).fill()
     }
 }
 

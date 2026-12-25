@@ -71,8 +71,7 @@ enum TrashLocation {
                 let ns = error as NSError
                 if (error as? CocoaError)?.code == .fileReadNoSuchFile || (ns.domain == NSPOSIXErrorDomain && ns.code == Int(ENOENT)) { continue }
                 result.issues.append("\(diskName(root)): \(error.localizedDescription)")
-                result.denied = result.denied || (error as? CocoaError)?.code == .fileReadNoPermission ||
-                    (ns.domain == NSPOSIXErrorDomain && [Int(EPERM), Int(EACCES)].contains(ns.code))
+                result.denied = result.denied || FolderAccess.isReadDenied(error)
             }
         }
         return result

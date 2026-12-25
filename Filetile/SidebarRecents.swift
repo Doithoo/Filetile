@@ -19,5 +19,12 @@ struct SidebarRecents: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("sidebar-recents")
         .toolbarHelp(L10n.tr("Show files and folders recently opened in Filetile"))
+        .contextMenu {
+            Button(L10n.tr("Open in New Tab")) { app.activeGroup.newTab(at: PaneModel.recentsURL) }
+            Button(L10n.tr("Open in New Window")) { app.openWindow?(PaneModel.recentsURL) }
+            Divider()
+            Button(L10n.tr("Clear History")) { RecentItems.shared.clear() }
+                .disabled(RecentItems.shared.items.isEmpty)
+        }
     }
 }

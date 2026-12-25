@@ -10,14 +10,17 @@ struct NavigationRegressionScene: App {
 
     init() {
         UserDefaults.standard.removePersistentDomain(forName: "FiletileRegression")
-        UserDefaults.standard.set(true, forKey: "folderAccessAsked")
+        if !CommandLine.arguments.contains("--first-run") {
+            UserDefaults.standard.set(true, forKey: "folderAccessAsked")
+        }
+        GettingStarted.shared.prepareLaunch()
         UserDefaults.standard.set(false, forKey: "showSidebar")
         NSWindow.allowsAutomaticWindowTabbing = false
         root = FileManager.default.temporaryDirectory.appending(path: "FiletileScene-\(UUID().uuidString)")
         try! FileManager.default.createDirectory(at: root.appending(path: "Projects"), withIntermediateDirectories: true)
         app = AppModel()
         app.sidebarVisibility = .detailOnly
-        app.toolbarModel.entries = ["sidebar", "backfwd", "goTo", "flex", "hidden", "terminal", "trash", "move", "info", "copyPath", "customize", "view", "search"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["sidebar", "backfwd", "flex", "hidden", "terminal", "trash", "move", "info", "copyPath", "customize", "view", "search"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = true
         app.groups.forEach { $0.current.navigate(to: root) }
     }
@@ -45,6 +48,13 @@ struct NavigationRegressionScene: App {
         }
         do {
             try await Task.sleep(for: .milliseconds(600))
+            if CommandLine.arguments.contains("--first-run") {
+                try await Regression.firstRunScene(app: app, root: root)
+                cleanup()
+                NSApp.terminate(nil)
+                return
+            }
+            try Regression.check(GettingStarted.shared.window == nil, "upgrade does not interrupt the workspace")
             guard let window = NSApp.windows.first(where: { $0.isVisible && $0.contentView != nil }) else {
                 throw FileOperationSafety.failure("Missing SwiftUI workspace window")
             }
@@ -53,6 +63,12 @@ struct NavigationRegressionScene: App {
             window.makeKeyAndOrderFront(nil)
             try await Task.sleep(for: .milliseconds(200))
 
+            if CommandLine.arguments.contains("--rename-scene") {
+                try await Regression.renameSceneTests(window: window, app: app, root: root)
+                cleanup()
+                NSApp.terminate(nil)
+                return
+            }
             if CommandLine.arguments.contains("--capture-workspace-appearance") {
                 try await Regression.captureWorkspaceAppearance(app: app, root: root, window: window)
                 cleanup()
@@ -87,6 +103,15 @@ struct NavigationRegressionScene: App {
             try await Task.sleep(for: .milliseconds(300))
             track(file)
             track(go)
+            try await Regression.toolbarSceneTests(app: app, window: window)
+            try await Regression.globalSearchTests(window: window, app: app, root: root)
+            try await Regression.fieldFocusTests(window: window, app: app, root: root)
+            try await Regression.galleryTests(window: window, app: app, root: root)
+            if CommandLine.arguments.contains("--capture-gallery") {
+                cleanup()
+                NSApp.terminate(nil)
+                return
+            }
             try Regression.check(file.item(withTitle: L10n.tr("Rename…")) != nil && file.item(withTitle: L10n.tr("Move to…")) != nil
                                  && menu(containing: L10n.tr("Go to Folder…")) === go, "file actions and navigation live in their native menus")
             let pane = app.active
@@ -115,18 +140,76 @@ struct NavigationRegressionScene: App {
             }
             settings.show(for: app)
             try Regression.check(settings.window === settingsWindow, "opening settings twice reuses the same window")
-            // Switch pages within one live form, rather than opening a new window per page.
-            let titleHeight = settingsWindow.frame.height - settingsWindow.contentLayoutRect.height
-            for page in [SettingsView.Page.updates, .access, .about, .access, .general] {
-                let index = SettingsView.Page.allCases.firstIndex(of: page)!
-                click(settingsWindow, x: 80, fromTop: titleHeight + 25 + CGFloat(index) * 38)
+            if ProcessInfo.processInfo.environment["FILETILE_CAPTURE_SCREENSHOTS"] == "1" {
+                settingsWindow.setContentSize(NSSize(width: 590, height: 400))
+                settingsWindow.appearance = NSAppearance(named: .darkAqua)
+                settings.show(for: app, page: .appearance)
+                try await Task.sleep(for: .milliseconds(300))
+                Regression.snapshotLocalization(settingsWindow, name: "preferences-narrow-" + L10n.language)
+                settingsWindow.appearance = NSAppearance(named: .aqua)
+                settingsWindow.setContentSize(NSSize(width: 770, height: 534))
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            for page in [SettingsView.Page.updates, .access, .window, .access, .browsing, .appearance, .general] {
+                try Regression.clickToolbarItem("settings-page-" + page.rawValue, in: settingsWindow, byID: true)
                 try await Regression.until("settings sidebar switches to " + page.rawValue) {
                     UserDefaults.standard.string(forKey: SettingsView.pageKey) == page.rawValue
                 }
                 try await Task.sleep(for: .milliseconds(100))
+                if ProcessInfo.processInfo.environment["FILETILE_CAPTURE_SCREENSHOTS"] == "1" {
+                    Regression.snapshotLocalization(settingsWindow, name: "preferences-\(page.rawValue)-\(L10n.language)")
+                }
             }
             try Regression.check(settingsWindow.isKeyWindow && app.active.currentURL == currentFolder,
                                  "settings stays responsive across repeated Folder Access visits")
+            func click(_ target: NSWindow, x: CGFloat, fromTop: CGFloat) {
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: target.frame.height - fromTop), modifierFlags: [],
+                                                  timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: target.windowNumber, context: nil,
+                                                  eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
+                    target.sendEvent(event)
+                }
+            }
+            let find = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: settingsWindow.windowNumber,
+                context: nil, characters: "f", charactersIgnoringModifiers: "f", isARepeat: false, keyCode: 3)!
+            try Regression.check(settingsWindow.performKeyEquivalent(with: find), "Find targets Settings")
+            guard let search = (settingsWindow.firstResponder as? NSTextView)?.delegate as? NSSearchField else {
+                throw FileOperationSafety.failure("Find did not focus settings search")
+            }
+            click(settingsWindow, x: 90, fromTop: settingsWindow.frame.height - 70)
+            try Regression.check(search.currentEditor() == nil, "blank sidebar space ends empty settings search editing")
+            guard settingsWindow.performKeyEquivalent(with: find), let editor = search.currentEditor() as? NSTextView else {
+                throw FileOperationSafety.failure("Find did not restore settings search after clicking away")
+            }
+            editor.insertText("斑马纹", replacementRange: editor.selectedRange())
+            try await Regression.until("settings search accepts Chinese text") { search.stringValue == "斑马纹" }
+            try await Task.sleep(for: .milliseconds(150))
+            if ProcessInfo.processInfo.environment["FILETILE_CAPTURE_SCREENSHOTS"] == "1" {
+                Regression.snapshotLocalization(settingsWindow, name: "preferences-search-\(L10n.language)")
+            }
+            click(settingsWindow, x: settingsWindow.frame.width / 2, fromTop: settingsWindow.frame.height - 70)
+            try Regression.check(search.currentEditor() == nil && search.stringValue == "斑马纹",
+                                 "blank detail space dismisses the caret and keeps the settings query")
+            try Regression.check(settingsWindow.performKeyEquivalent(with: find) && search.currentEditor()?.selectedRange.length == 3,
+                                 "Find reselects the retained settings query")
+            let stripesID = "settings-switch-" + SettingsView.Item.stripes.rawValue
+            let originalStripes = UserDefaults.standard.object(forKey: "striped") as? Bool ?? true
+            try Regression.clickToolbarItem(stripesID, in: settingsWindow, byID: true)
+            try await Regression.until("changing a setting from search results persists") {
+                UserDefaults.standard.object(forKey: "striped") as? Bool == !originalStripes
+            }
+            try Regression.check(search.currentEditor() == nil && search.stringValue == "斑马纹",
+                                 "clicking a search result operates the switch and releases the caret in one click")
+            try Regression.clickToolbarItem(stripesID, in: settingsWindow, byID: true)
+            try await Regression.until("restore stripes from the same search") {
+                UserDefaults.standard.object(forKey: "striped") as? Bool == originalStripes
+            }
+            try Regression.check(settingsWindow.performKeyEquivalent(with: find), "Find returns to the search field")
+            (settingsWindow.firstResponder as? NSTextView)?.doCommand(by: #selector(NSResponder.cancelOperation(_:)))
+            try await Regression.until("Escape clears the search") { search.stringValue.isEmpty }
+            try Regression.check(UserDefaults.standard.string(forKey: SettingsView.pageKey) == SettingsView.Page.general.rawValue
+                                 && !app.globalSearch.isPresented, "search preserves the category and does not search files")
             closeButton.performClick(nil)
             try await Regression.until("red close button dismisses settings only") { !settingsWindow.isVisible && settings.window == nil }
             settings.show(for: nil)
@@ -141,20 +224,13 @@ struct NavigationRegressionScene: App {
             window.makeKeyAndOrderFront(nil)
             if L10n.language == "zh-Hans" {
                 try await Regression.localizationSceneTests(app: app, window: window)
+                try await Regression.renameSceneTests(window: window, app: app, root: root)
                 print("All \(Regression.checks) Chinese real-window checks passed.")
                 cleanup()
                 NSApp.terminate(nil)
                 return
             }
 
-            func click(_ target: NSWindow, x: CGFloat, fromTop: CGFloat) {
-                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                    let event = NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: target.frame.height - fromTop), modifierFlags: [],
-                                                  timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: target.windowNumber, context: nil,
-                                                  eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!
-                    target.sendEvent(event)
-                }
-            }
             func popover() -> NSWindow? {
                 NSApp.windows.first { $0 !== window && $0.isVisible && String(describing: type(of: $0)).contains("Popover") }
             }
@@ -169,13 +245,35 @@ struct NavigationRegressionScene: App {
                 try await Task.sleep(for: .milliseconds(100))
             }
 
-            click(window, x: 216, fromTop: 42)
-            try await assertOpen("real WindowGroup keeps Go To open after a mouse click")
+            // SwiftUI rebuilds menu items when Settings gives focus back to the workspace.
+            func openFolderBrowser() async throws {
+                let title = L10n.tr("Go to Folder…")
+                try await Regression.until("workspace regains keyboard focus") { window.isKeyWindow }
+                guard let current = menu(containing: title) else {
+                    throw FileOperationSafety.failure("Missing Go to Folder command")
+                }
+                track(current)
+                try await Regression.until("Go to Folder is enabled in the workspace") {
+                    current.update()
+                    return current.item(withTitle: title)?.isEnabled == true
+                }
+                current.performActionForItem(at: current.indexOfItem(withTitle: title))
+            }
+            try await openFolderBrowser()
+            try await assertOpen("real WindowGroup keeps Go to Folder open from the menu")
+            if let browser = popover(), let editor = browser.firstResponder as? NSTextView,
+               let path = editor.delegate as? NSTextField {
+                let value = path.stringValue
+                let y = path.convert(path.bounds, to: nil).midY
+                try await Regression.clickFieldArea(in: browser, at: NSPoint(x: 12, y: y))
+                try Regression.check(path.currentEditor() == nil && path.stringValue == value && app.showGoToFolder,
+                                     "Clicking beside the folder path ends editing and preserves the open browser")
+            } else { throw FileOperationSafety.failure("Missing Go to Folder editor") }
             try Regression.check(window.toolbar?.isVisible != true, "system toolbar stays hidden while Go To is open")
             try Regression.snapshotNavigationWindow(name: "go-to-scene")
             if let browser = popover() { click(browser, x: 428, fromTop: 40) }
             try await Regression.until("mouse closes scene popover") { !app.showGoToFolder && popover() == nil }
-            click(window, x: 216, fromTop: 42)
+            try await openFolderBrowser()
             try await assertOpen("Go To can reopen after clicking its close button")
             try await close()
 
@@ -184,20 +282,6 @@ struct NavigationRegressionScene: App {
             app.activateGoToFolder()
             try await assertOpen("Go To stays open with the sidebar visible")
             try Regression.check(window.toolbar?.isVisible != true, "showing the sidebar does not restore the system toolbar")
-            try await close()
-
-            let goTo = app.toolbarModel.entries.remove(at: 2)
-            app.toolbarModel.entries.append(goTo)
-            // The sidebar and long toolbar put Go To in the overflow menu.
-            try await Task.sleep(for: .milliseconds(200))
-            ToolCatalog.def("goTo")!.run(app)
-            try await assertOpen("overflow Go To action has a working popover anchor")
-            try await close()
-
-            app.toolbarModel.entries.removeAll { $0.kind == "goTo" }
-            try await Task.sleep(for: .milliseconds(200))
-            app.activateGoToFolder()
-            try await assertOpen("menu navigation still opens when Go To is removed from the toolbar")
             try await close()
 
             app.sidebarVisibility = .detailOnly
@@ -234,6 +318,7 @@ struct NavigationRegressionScene: App {
             window.setContentSize(NSSize(width: 1100, height: 700))
             try await Regression.addressBarTests(window: window, app: app, root: root)
             try await Regression.helpMenuTests(workspace: window)
+            try await Regression.renameSceneTests(window: window, app: app, root: root)
             print("\nAll \(Regression.checks) real-window navigation checks passed.")
         } catch {
             cleanup()

@@ -20,14 +20,14 @@ extension Regression {
         defer { store.remove(rule.id) }
         left.showSaved(rule); right.showSaved(rule)
         left.selection = [original]
-        right.viewMode = 1
+        right.mode = .icons
         rule.name = "Renamed"; store.save(rule)
         try check(left.title == rule.name && right.title == rule.name && left.selection == [original] &&
-                  right.selection.isEmpty && left.viewMode != right.viewMode && left.displayedDirectory == nil,
+                  right.selection.isEmpty && left.mode != right.mode && left.displayedDirectory == nil,
                   "edits reach both panes without sharing selection, layout or a drop destination")
         let restored = try JSONDecoder().decode(PaneSnapshot.self, from: JSONEncoder().encode(PaneSnapshot(right))).makePane()
         defer { restored.stop() }
-        try check(restored.savedSearchID == rule.id && restored.viewMode == 1, "workspace reopens the saved rule by stable ID")
+        try check(restored.savedSearchID == rule.id && restored.mode == .icons, "workspace reopens the saved rule by stable ID")
         left.navigateSelecting(original)
         left.goBack()
         try check(left.savedSearchID == rule.id, "Back from original location restores the Smart Folder")

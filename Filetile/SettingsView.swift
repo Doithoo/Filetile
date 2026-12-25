@@ -4,23 +4,9 @@ import ServiceManagement
 /// Standard macOS controls, grouped without changing existing preference identities.
 struct SettingsView: View {
     let app: AppModel?
-    enum Page: String, CaseIterable, Identifiable {
-        case general = "General", appearance = "Appearance", browsing = "Browsing"
-        case window = "Window & Toolbar", updates = "Updates", access = "Folder Access", about = "About"
-        var id: Self { self }
-        var symbol: String {
-            switch self {
-            case .general: "gearshape"
-            case .appearance: "paintpalette"
-            case .browsing: "list.bullet"
-            case .window: "macwindow"
-            case .updates: "arrow.down.circle"
-            case .access: "folder.badge.gearshape"
-            case .about: "info.circle"
-            }
-        }
-    }
+    @State private var query = ""
     static let pageKey = "settings.lastPage"
+    static let initialSize = CGSize(width: 770, height: 580)
     @State private var page: Page
     @AppStorage(UsageCounts.preference) private var usageCounts = false
     @AppStorage(NewWindowFolder.key) private var initialPath = ""
@@ -29,13 +15,13 @@ struct SettingsView: View {
 
     init(app: AppModel?, page: Page? = nil) {
         self.app = app
-        _page = State(initialValue: page ?? UserDefaults.standard.string(forKey: Self.pageKey).flatMap(Page.init(rawValue:)) ?? .general)
+        _page = State(initialValue: page ?? Page.restored(UserDefaults.standard.string(forKey: Self.pageKey)))
     }
     @AppStorage("appearance") private var appearance = 2
     @AppStorage("accent") private var accent = 0
-    @AppStorage("textSize") private var textSize = 1
-    @AppStorage("listRowHeight") private var listRowHeight = 25.0
-    @AppStorage("gridIconSize") private var gridIconSize = 52.0
+    @AppStorage("textSize") private var textSize = UIScale.defaultIndex
+    @AppStorage("listRowHeight") private var listRowHeight = DisplayPreferences.defaultRow
+    @AppStorage("gridIconSize") private var gridIconSize = DisplayPreferences.defaultGrid
     @AppStorage("showExtensions") private var showExtensions = true
     @AppStorage("iconPreviews") private var iconPreviews = false
     @AppStorage("striped") private var striped = true
@@ -44,6 +30,7 @@ struct SettingsView: View {
     @AppStorage("statusBar") private var statusBar = true
     @AppStorage("startDual") private var startDual = true
     @AppStorage("showDropStack") private var showDropStack = true
+    @AppStorage(AirDropController.sidebarKey) private var showAirDrop = true
     @AppStorage("showSidebar") private var showSidebar = true
     @AppStorage("showHidden") private var showHidden = false
     @State private var language = L10n.selection()
@@ -51,50 +38,166 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     static let accents: [Color] = [.blue, .purple, Color(red: 1.0, green: 0.16, blue: 0.67), .red, .orange, .green, .gray]
-    static let sizeNames = ["S", "M", "L", "XL", "Turbo"]
-    private var s: CGFloat { UIScale.value(textSize) }
+    private var searching: Bool { query.contains { !$0.isWhitespace } }
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         GeometryReader { geometry in
             HStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 4) {
-                        ForEach(Page.allCases) { item in
-                            Button { page = item } label: {
-                                Label(L10n.key(item.rawValue), systemImage: item.symbol)
-                                    .font(.system(size: 13, weight: page == item ? .semibold : .regular))
-                                    .foregroundStyle(.primary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.horizontal, 10).padding(.vertical, 9)
-                                    .contentShape(Rectangle())
-                                    .background(page == item ? Color.accentColor.opacity(0.16) : Color.clear,
-                                                in: RoundedRectangle(cornerRadius: 7))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(page == item ? .isSelected : [])
-                        }
-                    }.padding(8)
-                }
-                .frame(width: min(190, geometry.size.width * 0.32))
-                .background(Color(nsColor: .controlBackgroundColor))
-                Divider()
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(L10n.key(page.rawValue)).font(.title2.bold())
-                    Form { pageContent }
-                        .formStyle(.grouped)
-                }
-                .padding(18)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                sidebar
+                    .frame(width: min(213, geometry.size.width * 0.32))
+                    .background(Color.primary.opacity(0.025))
+                Divider().opacity(contrast == .increased ? 1 : 0.6)
+                detail
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .frame(minWidth: 590, idealWidth: 740, minHeight: 400, idealHeight: 530)
+        .frame(minWidth: 590, idealWidth: Self.initialSize.width, minHeight: 400, idealHeight: Self.initialSize.height)
+        .background(Color.primary.opacity(0.027))
         .background(Color(nsColor: .windowBackgroundColor))
+        .ignoresSafeArea(.container, edges: .top)
         .tint(Self.accents[min(max(accent, 0), Self.accents.count - 1)])
         .onChange(of: page) { _, value in UserDefaults.standard.set(value.rawValue, forKey: Self.pageKey) }
         .onAppear { DisplayPreferences.migrate(); ContentView.applyAppearance(appearance) }
         .onChange(of: appearance) { _, value in ContentView.applyAppearance(value) }
+        .onChange(of: accent) { _, value in AccentStore.shared.index = value }
         .onChange(of: showHidden) { _, value in app?.setHidden(value) }
         .onChange(of: calcFolderSizes) { _, _ in app?.reloadPanes() }
+    }
+
+    private var sidebar: some View {
+        VStack(spacing: 0) {
+            WindowDragArea().frame(height: 54)
+            SettingsSearchField(query: $query)
+                .frame(height: 28)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+            ScrollView {
+                VStack(spacing: 2) {
+                    ForEach(Page.allCases) { item in
+                        let selected = page == item && !searching
+                        Button {
+                            query = ""
+                            page = item
+                            SettingsCenter.shared.window?.makeFirstResponder(nil)
+                        } label: {
+                            HStack(spacing: 9) {
+                                Image(systemName: item.icon.symbol)
+                                    .font(.system(size: 13, weight: .medium))
+                                    .foregroundStyle(.white)
+                                    .frame(width: 22, height: 22)
+                                    .background(item.icon.color.gradient, in: RoundedRectangle(cornerRadius: 6))
+                                    .accessibilityHidden(true)
+                                Text(item.title).lineLimit(1).allowsTightening(true)
+                            }
+                            .padding(.horizontal, 9)
+                            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .background { SidebarSelection(selected: selected) }
+                        }
+                        .buttonStyle(.plain)
+                        .toolbarHelp(item.title, identifier: .init("settings-page-" + item.rawValue))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 12)
+            }
+            Button { HelpCenter.shared.show(.guide) } label: {
+                Label(L10n.tr("Filetile Help"), systemImage: "questionmark.circle")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 24).padding(.vertical, 20)
+        }
+    }
+
+    private var detail: some View {
+        let groups = searching ? Item.results(for: query) : page.groups
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(searching ? L10n.tr("Search Results") : page.title)
+                .font(.system(size: 20, weight: .bold))
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: 620, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .frame(height: 62)
+                .background(WindowDragArea())
+            if groups.isEmpty {
+                ContentUnavailableView {
+                    Label(L10n.tr("No matching settings"), systemImage: "magnifyingglass")
+                } description: {
+                    Text(L10n.tr("Try another word or choose a category."))
+                } actions: {
+                    Button(L10n.tr("Clear Search")) { query = "" }
+                }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        ForEach(groups) { group in settingsGroup(group) }
+                    }
+                    .frame(maxWidth: 620)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 24).padding(.bottom, 24)
+                }
+                .id(searching ? "search:" + query : page.rawValue)
+            }
+        }
+    }
+
+    private func settingsGroup(_ group: SettingGroup) -> some View {
+        let showSizes = group.items.contains { $0 == .text || $0 == .rowHeight || $0 == .iconSize }
+        return VStack(alignment: .leading, spacing: 7) {
+            if let heading = group.heading {
+                HStack {
+                    Text(heading).font(.headline).accessibilityAddTraits(.isHeader)
+                    if showSizes && !searching {
+                        Spacer()
+                        Button(L10n.tr("Restore Default Sizes")) {
+                            textSize = UIScale.defaultIndex
+                            listRowHeight = DisplayPreferences.defaultRow
+                            gridIconSize = DisplayPreferences.defaultGrid
+                        }
+                        .controlSize(.small)
+                        .tint(.primary)
+                        .toolbarHelp(L10n.tr("Restore Default Sizes"), identifier: .init("settings-reset-sizes"))
+                        .disabled(textSize == UIScale.defaultIndex && listRowHeight == DisplayPreferences.defaultRow
+                                  && gridIconSize == DisplayPreferences.defaultGrid)
+                    }
+                }
+            }
+            HStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(group.items) { item in
+                        if item != group.items.first { Divider() }
+                        row(item)
+                            .frame(maxWidth: .infinity, minHeight: 25, alignment: .leading)
+                            .padding(.vertical, 10)
+                    }
+                }
+                if showSizes {
+                    SettingsSizePreview(scale: UIScale.value(textSize),
+                                        row: DisplayPreferences.rowHeight(listRowHeight),
+                                        grid: DisplayPreferences.gridIconSize(gridIconSize),
+                                        striped: striped, items: group.items)
+                        .frame(minWidth: 136, maxWidth: 184)
+                        .padding(.vertical, 12)
+                }
+            }
+            .padding(.horizontal, 14)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 13))
+            .overlay {
+                RoundedRectangle(cornerRadius: 13)
+                    .strokeBorder(Color.primary.opacity(contrast == .increased ? 0.5 : 0.10), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+            if let note = group.note { hint(note) }
+        }
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 
     private func chooseInitialFolder() {
@@ -109,128 +212,233 @@ struct SettingsView: View {
         }
     }
 
-    @ViewBuilder private var pageContent: some View {
-        switch page {
-        case .general:
-            Section(L10n.tr("Language")) {
-                Picker(L10n.tr("Interface language"), selection: $language) {
-                    ForEach(L10n.Language.allCases) { Text($0.title).tag($0) }
+    @ViewBuilder private func row(_ item: Item) -> some View {
+        switch item {
+        case .language:
+            VStack(alignment: .leading, spacing: 8) {
+                valueMenu(item, value: language.title) {
+                    Picker(item.title, selection: $language) {
+                        ForEach(L10n.Language.allCases) { Text($0.title).tag($0) }
+                    }.labelsHidden()
                 }
                 .onChange(of: language) { _, value in L10n.save(value) }
                 if language != L10n.launchSelection {
-                    Text(L10n.tr("Quit and reopen Filetile to apply the new language to all windows and menus."))
-                        .font(.callout).foregroundStyle(.secondary)
-                    Button(L10n.tr("Quit Filetile")) { NSApp.terminate(nil) }
-                        .disabled(AppModel.hasActiveFileOperations)
+                    hint(L10n.tr("Quit and reopen Filetile to apply the new language to all windows and menus."))
+                    Button(L10n.tr("Quit Filetile")) { NSApp.terminate(nil) }.disabled(AppModel.hasActiveFileOperations)
                 }
             }
-            Section(L10n.tr("Startup")) {
-                Toggle(L10n.tr("Launch at login"), isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, on in
-                        do {
-                            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                            loginError = nil
-                        } catch {
-                            launchAtLogin = SMAppService.mainApp.status == .enabled
-                            loginError = error.localizedDescription
+        case .login:
+            VStack(alignment: .leading) {
+                settingSwitch(item, Binding(get: { launchAtLogin }, set: setLogin))
+                if let loginError { hint(loginError) }
+            }
+        case .tips:
+            @Bindable var guide = GettingStarted.shared
+            settingSwitch(item, $guide.tipsEnabled)
+        case .folder:
+            let name = initialPath.isEmpty ? L10n.tr("Home") : URL(fileURLWithPath: initialPath).lastPathComponent
+            valueMenu(item, value: name) {
+                Button(L10n.tr("Home")) { initialPath = "" }
+                Button(L10n.tr("Choose Folder…")) { chooseInitialFolder() }
+            }
+            .help(initialPath.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : initialPath)
+        case .layout:
+            SettingsPreviewPicker(label: item.title, choices: [L10n.tr("Single pane"), L10n.tr("Two panes")],
+                                  selection: Binding(get: { startDual ? 1 : 0 }, set: { startDual = $0 == 1 }),
+                                  isLayout: true)
+                .frame(maxWidth: .infinity).padding(.vertical, 6)
+        case .theme:
+            SettingsPreviewPicker(label: item.title, choices: [L10n.tr("Light"), L10n.tr("Dark"), L10n.tr("Auto")],
+                                  selection: $appearance)
+                .frame(maxWidth: .infinity).padding(.vertical, 6)
+        case .accent:
+            settingLine(item) { accentPicker }
+        case .text:
+            let points = UIScale.textPoints
+            sizeControl(item, value: Binding(get: { UIScale.listFont(UIScale.value(textSize)) },
+                                             set: { textSize = Int($0.rounded()) - points.lowerBound }),
+                        range: Double(points.lowerBound)...Double(points.upperBound), step: 1)
+        case .rowHeight:
+            let side = Int(DisplayPreferences.iconSize(rowHeight: DisplayPreferences.rowHeight(listRowHeight)))
+            sizeControl(item, value: Binding(get: { DisplayPreferences.rowHeight(listRowHeight) }, set: { listRowHeight = $0 }),
+                        range: DisplayPreferences.rowRange, step: 1,
+                        detail: L10n.tr("List icons: \(side) pt"))
+        case .iconSize:
+            sizeControl(item, value: Binding(get: { DisplayPreferences.gridIconSize(gridIconSize) }, set: { gridIconSize = $0 }),
+                        range: DisplayPreferences.gridRange, step: DisplayPreferences.gridStep,
+                        detail: L10n.tr("Only in Icon View (⌘1)."))
+        case .stripes: settingSwitch(item, $striped)
+        case .hidden: settingSwitch(item, $showHidden)
+        case .extensions: settingSwitch(item, $showExtensions)
+        case .thumbnails:
+            settingSwitch(item, $iconPreviews, hint: L10n.tr("Thumbnails load as files become visible. Space still opens system Quick Look."))
+        case .foldersFirst: settingSwitch(item, $foldersFirst)
+        case .sizes: settingSwitch(item, $calcFolderSizes, hint: L10n.tr("Larger folders may take longer to measure."))
+        case .sidebar: settingSwitch(item, $showSidebar)
+        case .stack: settingSwitch(item, $showDropStack)
+        case .airDrop: settingSwitch(item, $showAirDrop)
+        case .info:
+            settingSwitch(item, Binding(get: { app?.showInfo ?? defaultInfo },
+                                             set: { defaultInfo = $0; app?.showInfo = $0 }))
+        case .status:
+            settingSwitch(item, $statusBar, hint: L10n.tr("Show item count, available space and total capacity"))
+        case .labels:
+            settingSwitch(item, Binding(
+                get: { app?.toolbarModel.showLabels ?? defaultLabels },
+                set: { defaultLabels = $0; app?.toolbarModel.showLabels = $0; app?.toolbarModel.save() }))
+        case .customize:
+            Button(item.title) { SettingsCenter.shared.customizeToolbar() }
+                .disabled(app == nil)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        case .disk: FolderAccessBox()
+        case .counts:
+            VStack(alignment: .leading, spacing: 8) {
+                settingSwitch(item, Binding(get: { usageCounts }, set: { UsageCounts.shared.setEnabled($0) }))
+                hint(L10n.tr("Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time."))
+            }
+        case .version: versionRow
+        case .automatic:
+            VStack(alignment: .leading, spacing: 6) {
+                settingSwitch(item, Binding(get: { UpdateChecker.shared.automaticallyUpdates },
+                                                 set: { UpdateChecker.shared.setAutomaticUpdates($0) }))
+                hint(L10n.tr("Updates download in the background and install when you quit. You can also check and install now."))
+            }
+        case .notes: link(item, .releases)
+        case .project: link(item, .project)
+        case .review: link(item, .review)
+        }
+    }
+
+    private func settingLine<Control: View>(_ item: Item, hint detail: String? = nil,
+                                             @ViewBuilder control: () -> Control) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title)
+                if let detail { hint(detail) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            control()
+        }
+    }
+
+    private func valueMenu<Options: View>(_ item: Item, value: String,
+                                          @ViewBuilder options: () -> Options) -> some View {
+        settingLine(item) {
+            Menu {
+                options()
+            } label: {
+                HStack(spacing: 10) {
+                    Text(verbatim: value).lineLimit(1).truncationMode(.middle)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .frame(width: 20, height: 20)
+                        .background(Color.primary.opacity(contrast == .increased ? 0.16 : 0.075), in: Circle())
+                }
+                .foregroundStyle(.primary)
+                .frame(minHeight: 24)
+                .contentShape(Rectangle())
+            }
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .buttonStyle(.plain)
+            .frame(maxWidth: 180, alignment: .trailing)
+            .accessibilityLabel(item.title)
+            .accessibilityValue(value)
+        }
+    }
+
+    private func settingSwitch(_ item: Item, _ binding: Binding<Bool>, hint: String? = nil) -> some View {
+        settingLine(item, hint: hint) {
+            Toggle(item.title, isOn: binding)
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+                .toolbarHelp(item.title, identifier: .init("settings-switch-" + item.rawValue))
+                .accessibilityLabel(item.title)
+        }
+    }
+
+    private func setLogin(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            loginError = nil
+        } catch {
+            loginError = error.localizedDescription
+        }
+        launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+
+    private var accentPicker: some View {
+        let names = ["Blue", "Purple", "Pink", "Red", "Orange", "Green", "Grey"]
+        return HStack(spacing: 5) {
+            ForEach(Self.accents.indices, id: \.self) { i in
+                Button { accent = i } label: {
+                    Circle().fill(Self.accents[i].gradient)
+                        .frame(width: 21, height: 21)
+                        .overlay {
+                            if accent == i {
+                                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold))
+                                    .foregroundStyle(.white).shadow(radius: 1)
+                            }
                         }
-                    }
-                if let loginError { Text(loginError).foregroundStyle(.secondary) }
-            }
-        case .appearance:
-            Section {
-                Picker(L10n.tr("Appearance"), selection: $appearance) {
-                    Text(L10n.tr("Light")).tag(0); Text(L10n.tr("Dark")).tag(1); Text(L10n.tr("Auto")).tag(2)
+                        .frame(width: 24, height: 25).contentShape(Rectangle())
                 }
-                Picker(L10n.tr("Accent colour"), selection: $accent) {
-                    ForEach(Array(["Blue", "Purple", "Pink", "Red", "Orange", "Green", "Grey"].enumerated()), id: \.offset) { i, title in
-                        Text(L10n.key(title)).tag(i)
-                    }
-                }.onChange(of: accent) { _, value in AccentStore.shared.index = value }
-                Picker(L10n.tr("Text size"), selection: $textSize) {
-                    ForEach(Array(Self.sizeNames.enumerated()), id: \.offset) { i, name in Text(L10n.key(name)).tag(i) }
+                .buttonStyle(.plain)
+                .help(L10n.key(names[i]))
+                .accessibilityLabel(L10n.key(names[i]))
+                .accessibilityAddTraits(accent == i ? .isSelected : [])
+            }
+        }
+    }
+
+    private func sizeControl(_ item: Item, value: Binding<Double>, range: ClosedRange<Double>,
+                             step: Double, detail: String? = nil) -> some View {
+        let label = L10n.tr("\(Int(value.wrappedValue)) pt")
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text(item.title)
+                Spacer(minLength: 4)
+                Text(label).monospacedDigit().foregroundStyle(.secondary)
+            }
+            .accessibilityHidden(true)
+            if let detail { hint(detail).accessibilityHidden(true) }
+            Slider(value: value, in: range, step: step)
+                .toolbarHelp(item.title, identifier: .init("settings-size-" + item.rawValue))
+                .accessibilityLabel(item.title)
+                .accessibilityValue(label)
+                .accessibilityHint(detail ?? "")
+        }
+    }
+
+    private var versionRow: some View {
+        let updater = UpdateChecker.shared
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 52, height: 52).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ProductInfo.name).font(.title3.bold())
+                    Text(ProductInfo.version).foregroundStyle(.secondary).textSelection(.enabled)
                 }
+                Spacer(minLength: 0)
+                Button(Item.version.title) { updater.check() }.disabled(!updater.canCheck)
             }
-        case .browsing:
-            Section(L10n.tr("Size")) {
-                Slider(value: $listRowHeight, in: 20...56, step: 1) {
-                    Text(L10n.tr("List row height: \(Int(listRowHeight))"))
-                }
-                Slider(value: $gridIconSize, in: 32...128, step: 4) {
-                    Text(L10n.tr("Grid icon size: \(Int(gridIconSize))"))
-                }
+            hint(updater.message)
+            if let date = updater.lastCheck {
+                hint(L10n.tr("Last checked: \(date.formatted(date: .abbreviated, time: .shortened))"))
             }
-            Section(L10n.tr("Files")) {
-                Toggle(L10n.tr("Show hidden files"), isOn: $showHidden)
-                Toggle(L10n.tr("Show file extensions"), isOn: $showExtensions)
-                Toggle(L10n.tr("Show file thumbnails"), isOn: $iconPreviews)
-                Text(L10n.tr("Thumbnails load as files become visible. Space still opens system Quick Look."))
-                    .font(.caption).foregroundStyle(.secondary)
-                Toggle(L10n.tr("Alternating row colours"), isOn: $striped)
-                Toggle(L10n.tr("Keep folders on top"), isOn: $foldersFirst)
-                Toggle(L10n.tr("Calculate all folder sizes"), isOn: $calcFolderSizes)
+            if let copyright = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String {
+                hint(copyright)
             }
-        case .window:
-            Section(L10n.tr("New windows")) {
-                LabeledContent(L10n.tr("Starting folder")) {
-                    Menu {
-                        Button(L10n.tr("Home")) { initialPath = "" }
-                        Button(L10n.tr("Choose Folder…")) { chooseInitialFolder() }
-                    } label: {
-                        Text(initialPath.isEmpty ? L10n.tr("Home") : URL(fileURLWithPath: initialPath).lastPathComponent)
-                            .lineLimit(1).truncationMode(.middle)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .help(initialPath.isEmpty ? FileManager.default.homeDirectoryForCurrentUser.path : initialPath)
-                }
-                Toggle(L10n.tr("Open new windows with two panes"), isOn: $startDual)
-                Text(L10n.tr("These defaults apply to new windows. Restored windows keep their folders and pane layout."))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                Toggle(L10n.tr("Show item count, available space and total capacity"), isOn: $statusBar)
-                Toggle(L10n.tr("Show sidebar"), isOn: $showSidebar)
-                Toggle(L10n.tr("Show Drop Stack in sidebar"), isOn: $showDropStack)
-                Toggle(L10n.tr("Show info panel"), isOn: Binding(get: { app?.showInfo ?? defaultInfo }, set: { defaultInfo = $0; app?.showInfo = $0 }))
-            }
-            Section(L10n.tr("Toolbar")) {
-                Toggle(L10n.tr("Show labels"), isOn: Binding(
-                    get: { app?.toolbarModel.showLabels ?? defaultLabels },
-                    set: { defaultLabels = $0; app?.toolbarModel.showLabels = $0; app?.toolbarModel.save() }))
-                Button(L10n.tr("Customize Toolbar…")) {
-                    SettingsCenter.shared.customizeToolbar()
-                }.disabled(app == nil)
-            }
-        case .updates:
-            Section {
-                Toggle(L10n.tr("Automatically check for and install updates"), isOn: Binding(
-                    get: { UpdateChecker.shared.automaticallyUpdates }, set: { UpdateChecker.shared.setAutomaticUpdates($0) }))
-                Text(L10n.tr("Updates download in the background and install when you quit. You can also check and install now."))
-                    .font(.callout).foregroundStyle(.secondary)
-                Button(L10n.tr("Check for updates…")) { UpdateChecker.shared.check() }.disabled(!UpdateChecker.shared.canCheck)
-                Text(UpdateChecker.shared.message).foregroundStyle(.secondary)
-                if let date = UpdateChecker.shared.lastCheck {
-                    Text(L10n.tr("Last checked: \(date.formatted(date: .abbreviated, time: .shortened))"))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        case .access:
-            Section { FolderAccessBox(scale: min(s, 1.2)) }
-        case .about:
-            Section {
-                Text("\(ProductInfo.name) \(ProductInfo.version)").font(.headline)
-                Text(Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String ?? "")
-                    .font(.caption).foregroundStyle(.secondary)
-                Link(L10n.tr("Project on GitHub"), destination: URL(string: "https://github.com/\(UpdateChecker.repo)")!)
-                Link(L10n.tr("Release notes"), destination: URL(string: "https://github.com/\(UpdateChecker.repo)/releases")!)
-                Link(SupportLink.review.title, destination: SupportLink.review.url)
-            }
-            Section {
-                Toggle(L10n.tr("Share anonymous usage counts"), isOn: Binding(
-                    get: { usageCounts }, set: { UsageCounts.shared.setEnabled($0) }))
-                Text(L10n.tr("Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time."))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
+        }
+    }
+
+    private func link(_ item: Item, _ destination: SupportLink) -> some View {
+        Link(destination: destination.url) {
+            HStack {
+                Text(item.title)
+                Spacer()
+                Image(systemName: "arrow.up.right").font(.callout)
+            }.contentShape(Rectangle())
         }
     }
 }

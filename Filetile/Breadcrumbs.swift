@@ -1,60 +1,278 @@
 import SwiftUI
 
-/// Clickable path above each pane. Tab creation lives in the tab strip.
-struct BreadcrumbBar: View {
-    let pane: PaneModel
+/// A single, stable row for each pane, even when only one side has multiple tabs.
+struct PaneHeader: View {
+    let group: PaneGroup
     let app: AppModel
     @AppStorage("textSize") private var textSize = 1
     @State private var editing = false
+    @State private var hoveredTab: UUID?
+    @State private var browsing: UUID?
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
+    private var pane: PaneModel { group.current }
     private var s: CGFloat { UIScale.value(textSize) }
-
-    /// Mounted volume (under /Volumes) the pane is in, if any. Its crumbs start at the volume, not at the boot disk.
-    private var volumeRoot: URL? {
-        if let entry = VaultLibrary.shared.owner(of: pane.currentURL) {
-            return VaultLibrary.shared.mounted[entry.id]?.first { FileOperationSafety.RelativeRoot($0).relative(pane.currentURL) != nil } ?? entry.mount
-        }
-        let parts = pane.currentURL.standardizedFileURL.pathComponents
-        guard parts.count >= 3, parts[1] == "Volumes" else { return nil }
-        let v = URL(filePath: "/Volumes/" + parts[2])
-        // The boot disk shows up as a symlink in /Volumes; treat it as the normal root.
-        if (try? v.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true { return nil }
-        return v
+    private var multiple: Bool { group.tabs.count > 1 }
+    private var active: Bool { app.activeGroup === group }
+    private var closeTitle: String {
+        multiple ? L10n.tr("Close Tab") : (app.groups.count > 1 ? L10n.tr("Close Pane") : L10n.tr("Close Window"))
+    }
+    private var hasPath: Bool {
+        pane.currentURL.isFileURL && pane.tagFilter == nil && !pane.combinedTrash
     }
 
-    /// Cloud provider folder (iCloud Drive, Google Drive, ...) the pane is in, if any. Its crumbs start at the provider.
-    private var cloudRoot: CloudLocation? { CloudLocation.containing(pane.currentURL) }
-
-    private var rootIcon: String {
+    private var symbol: String {
+        if pane.savedSearchID != nil { return "folder.badge.gearshape" }
+        if pane.isAllTags || pane.tagFilter != nil { return "tag" }
+        if pane.isRecents { return "clock" }
+        if pane.combinedTrash { return "trash" }
+        if let cloud = CloudLocation.containing(pane.currentURL), cloud.url.path == pane.currentURL.path { return cloud.icon }
         if VaultLibrary.shared.owner(of: pane.currentURL) != nil { return "lock.open" }
-        if let c = cloudRoot { return c.icon }
-        guard let v = volumeRoot else { return "internaldrive" }
-        let local = (try? v.resourceValues(forKeys: [.volumeIsLocalKey]))?.volumeIsLocal ?? true
-        return local ? "externaldrive" : "externaldrive.connected.to.line.below"
+        if pane.currentURL.path == "/" { return "internaldrive" }
+        if pane.currentURL.deletingLastPathComponent().path == "/Volumes" { return "externaldrive" }
+        return "folder"
     }
 
-    private var rootName: String {
-        if let entry = VaultLibrary.shared.owner(of: pane.currentURL) { return entry.name }
-        if let c = cloudRoot { return c.name }
-        return volumeRoot?.lastPathComponent ?? FileManager.default.displayName(atPath: "/")
-    }
-
-    private var crumbs: [URL] {
-        let base = cloudRoot?.url ?? volumeRoot ?? URL(filePath: "/")
-        var list: [URL] = [base]
-        var cur = base
-        let skip = base.standardizedFileURL.pathComponents.count
-        for part in pane.currentURL.standardizedFileURL.pathComponents.dropFirst(skip) {
-            cur = cur.appending(path: part)
-            list.append(cur)
+    var body: some View {
+        HStack(spacing: 0) {
+            if editing && hasPath {
+                AddressBarEditor(pane: pane, app: app, scale: s) { editing = false }
+                    .id(pane.id)
+            } else {
+                Image(systemName: symbol)
+                    .symbolVariant(active ? .fill : .none)
+                    .foregroundStyle(active ? Color.filetile : Color.secondary)
+                    .font(.system(size: 15 * s))
+                    .frame(width: 30 * s, height: 30 * s)
+                    .overlay {
+                        if app.dual { PaneDragHandle(app: app, groupID: group.id) }
+                    }
+                if multiple {
+                    tabs
+                } else {
+                    tabItem(pane)
+                }
+                if hasPath {
+                    Button(action: editPath) {
+                        Color.clear.frame(minWidth: 20, maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .layoutPriority(-1)
+                    .accessibilityLabel(L10n.tr("Edit path"))
+                    .toolbarHelp(L10n.tr("Click to edit the full path"), identifier: .init("edit-path-" + pane.id.uuidString))
+                } else {
+                    Spacer(minLength: 0)
+                }
+                actions
+            }
         }
-        return list
+        .padding(.horizontal, editing ? 0 : 8 * s)
+        .font(.system(size: 13 * s))
+        .frame(height: 40 * s)
+        .onChange(of: pane.id) { _, _ in editing = false; browsing = nil }
+        .onChange(of: pane.columnLocation) { _, _ in editing = false; browsing = nil }
+        .onChange(of: app.active.id) { _, _ in if !active { editing = false; browsing = nil } }
+        .onChange(of: app.showGoToFolder) { _, open in if open { editing = false; browsing = nil } }
+        .onChange(of: app.globalSearch.isPresented) { _, open in if open { editing = false; browsing = nil } }
+        .onChange(of: app.showSearchPopup) { _, open in if open { editing = false; browsing = nil } }
     }
 
-    /// Right-click menu of a crumb (folder or disk in the path).
-    @ViewBuilder private func crumbMenu(_ url: URL, isRoot: Bool) -> some View {
+    private var tabs: some View {
+        ScrollViewReader { proxy in
+            GeometryReader { viewport in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 3) {
+                        ForEach(group.tabs) { tab in
+                            tabItem(tab)
+                                .frame(maxWidth: 184 * s)
+                                .draggable(tab.id.uuidString)
+                                .dropDestination(for: String.self) { values, _ in
+                                    guard let value = values.first, let id = UUID(uuidString: value) else { return false }
+                                    group.reorder(id, before: tab.id)
+                                    return true
+                                }
+                                .id(tab.id)
+                        }
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .frame(minWidth: viewport.size.width, alignment: .leading)
+                    .background {
+                        // The empty part of a short strip also edits the address.
+                        if hasPath {
+                            Color.clear.contentShape(Rectangle()).onTapGesture(perform: editPath)
+                                .help(L10n.tr("Click to edit the full path"))
+                        }
+                    }
+                }
+            }
+            .frame(height: 28 * s)
+            .onChange(of: pane.id, initial: true) { _, id in proxy.scrollTo(id) }
+        }
+    }
+
+    private func tabItem(_ tab: PaneModel) -> some View {
+        let selected = tab === pane
+        let disclosure = selected && hasPath && FolderPath(url: tab.currentURL).hasParent
+        let hover = hoveredTab == tab.id
+        let name = tab.title
+        return HStack(spacing: 0) {
+            if multiple { closeSlot(tab) }
+            Button {
+                if !selected {
+                    guard let index = group.tabs.firstIndex(where: { $0 === tab }) else { return }
+                    group.selected = index
+                    app.activate(tab)
+                } else if disclosure {
+                    app.showGoToFolder = false
+                    app.showSearchPopup = false
+                    app.activate(tab)
+                    DispatchQueue.main.async {
+                        guard app.active === tab else { return }
+                        browsing = browsing == tab.id ? nil : tab.id
+                    }
+                } else { app.activate(tab) }
+            } label: {
+                HStack(spacing: 0) {
+                    Text(name)
+                        .fontWeight(multiple ? .medium : .semibold)
+                        .foregroundStyle(selected ? Color.primary : Color.secondary)
+                        .lineLimit(1).truncationMode(.middle)
+                        .toolbarHelp(tab.currentURL.isFileURL && tab.tagFilter == nil ? tab.currentURL.path : name,
+                                     identifier: .init("tab-title-" + tab.id.uuidString))
+                    if disclosure {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9 * s, weight: .semibold))
+                            .foregroundStyle(Color.secondary)
+                            .frame(width: 20 * s, height: 26 * s)
+                            .toolbarHelp(L10n.tr("Parent folders"),
+                                identifier: .init("breadcrumb-" + tab.id.uuidString + ":" + tab.currentURL.path))
+                    } else if multiple {
+                        Color.clear.frame(width: 20 * s, height: 26 * s)
+                    }
+                }
+                .padding(.leading, multiple ? 0 : 2 * s)
+                .frame(height: 28 * s).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .popover(isPresented: Binding(get: { disclosure && browsing == tab.id }, set: {
+                if !$0, browsing == tab.id { browsing = nil }
+            }), arrowEdge: .bottom) {
+                ParentFolderMenu(app: app, pane: tab)
+            }
+            if !multiple { closeSlot(tab) }
+        }
+        .padding(.horizontal, multiple ? 4 * s : 0)
+        .background(Color.primary.opacity(multiple && selected ? 0.075 : multiple && hover ? 0.04 : 0),
+                    in: RoundedRectangle(cornerRadius: 7))
+        .contentShape(Rectangle())
+        .onHover { inside in
+            if inside { hoveredTab = tab.id }
+            else if hover { hoveredTab = nil }
+        }
+        .contextMenu {
+            if selected && hasPath {
+                Button(L10n.tr("Edit path"), action: editPath)
+                FolderActions(app: app, pane: tab, url: tab.currentURL)
+                Divider()
+            } else if tab.toolDirectory != nil {
+                Button(L10n.tr("Open in New Window")) { app.openWindow?(tab.currentURL) }
+            }
+            Button(closeTitle) { close(tab) }
+            Button(L10n.tr("Reopen Closed Tab")) { group.reopen() }.disabled(!group.canReopen)
+        }
+        .overlay { TabFileHover(app: app, group: group, tab: tab) }
+    }
+
+    // The close button and disclosure balance each other. Reserve both slots
+    // so hovering or switching tabs never moves a neighboring title.
+    private func closeSlot(_ tab: PaneModel) -> some View {
+        Color.clear.frame(width: 20 * s, height: 20 * s)
+            .overlay {
+                if hoveredTab == tab.id || voiceOver {
+                    Button { close(tab) } label: {
+                        Image(systemName: "xmark").font(.system(size: 9 * s, weight: .medium))
+                            .frame(width: 20 * s, height: 20 * s).contentShape(Rectangle())
+                    }
+                    .buttonStyle(AccessoryButtonStyle())
+                    .accessibilityLabel(closeTitle).toolbarHelp(closeTitle)
+                }
+            }
+    }
+
+    @ViewBuilder private var actions: some View {
+        if let id = pane.savedSearchID, let rule = SavedSearchStore.shared.item(id) {
+            action("slider.horizontal.3", L10n.tr("Edit Smart Folder")) { app.savedSearchDialog = rule }
+        } else if pane.tagFilter != nil {
+            action("tag", L10n.tr("All Tags")) { pane.navigate(to: PaneModel.allTagsURL) }
+        } else if pane.isRecents {
+            Menu {
+                Button(L10n.tr("Clear History")) { RecentItems.shared.clear() }
+                    .disabled(RecentItems.shared.items.isEmpty)
+            } label: { Image(systemName: "ellipsis").foregroundStyle(.secondary).frame(width: 26 * s) }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .accessibilityLabel(L10n.tr("Recents"))
+        } else if let vault = VaultLibrary.shared.owner(of: pane.currentURL) {
+            action("lock.fill", L10n.tr("Lock Vault")) { app.lockVault(vault) }
+                .disabled(VaultLibrary.shared.busy)
+        }
+        action("magnifyingglass", pane.isAllTags ? L10n.tr("Filter tags by name") : L10n.tr("Search by Criteria…"),
+               highlighted: pane.hasSearchFilters) {
+            let target = pane
+            DispatchQueue.main.async {
+                guard app.active === target else { return }
+                app.activateSearch()
+            }
+        }
+        action("plus", L10n.tr("New Tab (⌘T)")) { group.newTab() }
+    }
+
+    private func action(_ icon: String, _ help: String, highlighted: Bool = false,
+                        perform: @escaping () -> Void) -> some View {
+        Button {
+            app.activate(pane)
+            perform()
+        } label: {
+            Image(systemName: icon)
+                .frame(width: 28 * s, height: 28 * s)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(AccessoryButtonStyle(highlighted: highlighted))
+        .accessibilityLabel(help)
+        .toolbarHelp(help, identifier: .init(icon + "-" + pane.id.uuidString))
+    }
+
+    private func close(_ tab: PaneModel) {
+        guard let index = group.tabs.firstIndex(where: { $0 === tab }) else { return }
+        app.closeTab(in: group, at: index)
+    }
+
+    private func editPath() {
+        browsing = nil
+        app.showGoToFolder = false
+        app.showSearchPopup = false
+        let target = pane
+        app.activate(target)
+        DispatchQueue.main.async {
+            guard app.active === target else { return }
+            editing = true
+        }
+    }
+}
+
+struct FolderActions: View {
+    enum Origin { case path, favorite, cloud, device }
+    let app: AppModel
+    let pane: PaneModel
+    let url: URL
+    var origin: Origin = .path
+    var body: some View {
         let ownGroup = app.groups.first { g in g.tabs.contains { $0 === pane } }
-        Button(L10n.tr("Open")) { pane.navigate(to: url) }
+        if pane.currentURL.path != url.path || pane.tagFilter != nil {
+            Button(L10n.tr("Open")) { app.activate(pane); pane.navigate(to: url) }
+        }
         if app.dual {
             Button(L10n.tr("Open in Other Pane")) {
                 app.chooseOtherPane(from: pane, title: L10n.tr("Open in Other Pane")) { target in
@@ -67,270 +285,147 @@ struct BreadcrumbBar: View {
         }
         Button(L10n.tr("Open in New Window")) { app.openWindow?(url) }
         Divider()
-        Button(L10n.tr("Copy Path")) {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(url.path, forType: .string)
-        }
+        Button(L10n.tr("Copy Path")) { app.copyPath([url]) }
         Button(L10n.tr("Get Info")) { app.getInfo([url]) }
-        Button(L10n.tr("Reveal in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-        Button(L10n.tr("Open in Terminal")) {
-            NSWorkspace.shared.open([url],
-                                    withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
-                                    configuration: NSWorkspace.OpenConfiguration())
-        }
-        Divider()
-        Button(L10n.tr("Add to Favorites")) { app.favorites.insert([url], before: nil) }
-        if isRoot, let v = volumeRoot {
-            Divider()
-            Button(L10n.tr("Eject")) { app.eject(v) }
-                .disabled(VolumeEjection.shared.isPending(v))
-        }
-    }
-
-    private func editPath() {
-        app.showGoToFolder = false
-        app.showSearchPopup = false
-        app.activate(pane)
-        DispatchQueue.main.async {
-            guard app.active === pane else { return }
-            editing = true
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            if let id = pane.savedSearchID, let rule = SavedSearchStore.shared.item(id) {
-                Label(rule.name, systemImage: "folder.badge.gearshape")
-                    .lineLimit(1).padding(.leading, 14)
-                Spacer(minLength: 4)
-                Button(L10n.tr("Edit…")) { app.activate(pane); app.savedSearchDialog = rule }
-                    .buttonStyle(.borderless).help(L10n.tr("Edit Smart Folder"))
-            } else if pane.currentURL == PaneModel.allTagsURL {
-                Button { app.activate(pane); pane.navigate(to: PaneModel.allTagsURL) } label: {
-                    Label(L10n.tr("All Tags"), systemImage: "tag")
-                }.buttonStyle(.borderless).padding(.leading, 14)
-                if let name = pane.tagFilter {
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                    Text(name).lineLimit(1)
-                }
-                Spacer()
-            } else if pane.isRecents {
-                Label(L10n.tr("Recents"), systemImage: "clock").padding(.leading, 14)
-                Spacer()
-                Button(L10n.tr("Clear History")) { RecentItems.shared.clear() }
-                    .buttonStyle(.borderless).disabled(RecentItems.shared.items.isEmpty)
-            } else if pane.combinedTrash {
-                Label(L10n.tr("Trash"), systemImage: "trash").padding(.leading, 14)
-                Spacer()
-            } else if editing {
-                AddressBarEditor(pane: pane, app: app, scale: s) { editing = false }
-                    .id(pane.currentURL)
+        Button(L10n.tr("Reveal in Finder")) {
+            if origin == .cloud, let finder = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.finder") {
+                NSWorkspace.shared.open([url], withApplicationAt: finder, configuration: NSWorkspace.OpenConfiguration())
             } else {
-                breadcrumbs
-                // Keep an editing target even when a long path fills the scroll view.
-                pathEditingArea(width: 28 * s)
+                NSWorkspace.shared.activateFileViewerSelecting([url])
             }
-            if pane.savedSearchID == nil, let vault = VaultLibrary.shared.owner(of: pane.currentURL) {
-                Button { app.lockVault(vault) } label: {
-                    Image(systemName: "lock.fill").frame(width: 30 * s, height: 30 * s)
-                }.buttonStyle(.borderless).help(L10n.tr("Lock Vault")).accessibilityLabel(L10n.tr("Lock Vault"))
-                    .disabled(VaultLibrary.shared.busy)
-            }
-            Button {
-                editing = false
-                app.activate(pane)
-                DispatchQueue.main.async {
-                    guard app.active === pane else { return }
-                    app.activateSearch()
-                }
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(pane.hasSearchFilters ? Color.filetile : Color.secondary)
-                    .frame(width: 30 * s, height: 30 * s)
-            }
-            .buttonStyle(.borderless)
-            .help(L10n.tr("Search this folder…"))
-            .accessibilityLabel(L10n.tr("Search this folder"))
-            .padding(.trailing, 6 * s)
         }
-        .font(.system(size: 13 * s))
-        .frame(height: 44 * s)
-        .onChange(of: pane.currentURL) { _, _ in editing = false }
-        .onChange(of: app.active.id) { _, _ in if app.active !== pane { editing = false } }
-        .onChange(of: app.showGoToFolder) { _, open in if open { editing = false } }
-        .onChange(of: app.showSearchPopup) { _, open in if open { editing = false } }
-    }
-
-    private func pathEditingArea(width: CGFloat?) -> some View {
-        Button(action: editPath) {
-            Color.clear
-                .frame(width: width, height: 44 * s)
-                .contentShape(Rectangle())
+        if origin == .path {
+            Button(L10n.tr("Open in Terminal")) { app.openTerminal(for: [url]) }
         }
-        .buttonStyle(.plain)
-        .help(L10n.tr("Click to edit the full path"))
-        .accessibilityLabel(L10n.tr("Edit path"))
-    }
-
-    // Reserve the leaf first. Keep the volume and as many trailing
-    // components as fit, with a single menu for the omitted ancestors.
-    private func omitted(_ paths: [URL], width: CGFloat, root: String) -> Range<Int> {
-        guard paths.count > 1 else { return 0..<0 }
-        let font = NSFont.systemFont(ofSize: 14 * s, weight: .medium)
-        func cost(_ i: Int) -> CGFloat {
-            let name = i == 0 ? root : paths[i].lastPathComponent
-            return ceil((name as NSString).size(withAttributes: [.font: font]).width) + 52 * s
+        if origin == .cloud {
+            Divider()
+            Button(L10n.tr("Remove from Sidebar")) { CloudSidebar.shared.hide(url) }
+        } else if origin == .favorite || app.favorites.contains(url) {
+            Divider()
+            Button(L10n.tr("Remove from Favorites")) { app.favorites.remove(url) }
+        } else if VaultLibrary.shared.owner(of: url) == nil {
+            Divider()
+            Button(L10n.tr("Add to Favorites")) { app.favorites.insert([url], before: nil) }
         }
-        var space = width - 28 - cost(paths.count - 1)
-        let first = cost(0)
-        if paths.count == 2 && space >= first { return 0..<0 }
-        let start = space >= first + 34 * s ? 1 : 0
-        if start == 1 { space -= first }
-        var end = paths.count - 1
-        while end > start {
-            let next = cost(end - 1)
-            if space < next + (end - 1 == start ? 0 : 34 * s) { break }
-            space -= next
-            end -= 1
-        }
-        return start..<end
-    }
-
-    private var breadcrumbs: some View {
-        let paths = crumbs
-        let root = rootName
-        return GeometryReader { geometry in
-            let skipped = omitted(paths, width: geometry.size.width, root: root)
-            HStack(spacing: 6 * s) {
-                ForEach(paths.indices.filter { !skipped.contains($0) || $0 == skipped.lowerBound }, id: \.self) { i in
-                    if skipped.contains(i) {
-                        Menu {
-                            ForEach(skipped, id: \.self) { index in
-                                Button(index == 0 ? root : paths[index].lastPathComponent) {
-                                    app.activate(pane)
-                                    pane.navigate(to: paths[index])
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis").frame(width: 26 * s, height: 28 * s)
-                        }
-                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                        .accessibilityLabel(L10n.tr("Parent folders")).help(L10n.tr("Parent folders"))
-                    } else {
-                        let url = paths[i]
-                        let last = i == paths.count - 1
-                        HStack(spacing: 1) {
-                            Button { app.activate(pane); pane.navigate(to: url) } label: {
-                                HStack(spacing: 5 * s) {
-                                    if i == 0 {
-                                        Image(systemName: rootIcon).font(.system(size: 12 * s))
-                                    } else {
-                                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                                            .resizable().frame(width: 15 * s, height: 15 * s)
-                                    }
-                                    Text(i == 0 ? root : url.lastPathComponent)
-                                        .font(.system(size: 14 * s, weight: last ? .medium : .regular))
-                                        .foregroundStyle(last ? Color.primary : Color.secondary)
-                                        .lineLimit(1).truncationMode(.middle)
-                                }
-                            }
-                            .buttonStyle(.plain).help(url.path)
-                            .contextMenu { crumbMenu(url, isRoot: i == 0) }
-                            BreadcrumbFoldersButton(app: app, pane: pane, url: url, scale: s)
-                        }
-                    }
-                }
-                // Keep the editing button beside the disclosures, never below
-                // them: overlapping SwiftUI buttons compete for the same click.
-                pathEditingArea(width: nil).layoutPriority(-1)
-            }
-            .padding(.leading, 14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        if (origin == .device && url.path != "/") || (origin == .path && FolderPath(url: url).volumeRoot?.path == url.path) {
+            Divider()
+            Button(L10n.tr("Eject")) { app.eject(url) }
+                .disabled(VolumeEjection.shared.isPending(url))
         }
     }
 }
 
-private struct BreadcrumbFoldersButton: View {
+/// The title menu walks up the path. Only Go to Folder browses directory contents.
+private struct ParentFolderMenu: View {
     let app: AppModel
     let pane: PaneModel
-    let url: URL
-    let scale: CGFloat
-    @State private var presented = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var action = FolderNavigationAction()
+    @State private var hovered: URL?
 
     var body: some View {
-        Button {
-            app.showGoToFolder = false
-            app.activate(pane)
-            // Let the active-pane update settle before attaching the popover.
-            DispatchQueue.main.async {
-                guard app.active === pane else { return }
-                presented.toggle()
+        let location = FolderPath(url: pane.currentURL)
+        let parents = location.crumbs.dropLast().reversed()
+        VStack(spacing: 0) {
+            Text(L10n.tr("Parent folders"))
+                .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 8).padding(.vertical, 5)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(parents, id: \.self) { url in
+                        row(url, name: url == parents.last ? location.rootName : CloudLocation.title(for: url))
+                    }
+                }
             }
+            .frame(height: CGFloat(min(parents.count, 8)) * 30)
+            if let error = action.error {
+                Text(error).foregroundStyle(.secondary).lineLimit(3).padding(6)
+            }
+            if action.opening { ProgressView().controlSize(.small) }
+        }
+        .font(.system(size: 13))
+        .padding(8)
+        .frame(width: 260)
+        .onDisappear { action.stop() }
+        .background { Button("") { dismiss() }.keyboardShortcut(.cancelAction).hidden() }
+    }
+
+    private func row(_ url: URL, name: String) -> some View {
+        Button {
+            action.open(url, app: app, pane: pane) { dismiss() }
         } label: {
-            Image(systemName: "chevron.down")
-                .font(.system(size: 9 * scale, weight: .semibold))
-                .foregroundStyle(presented ? Color.filetile : Color.secondary)
-                .frame(width: 23 * scale, height: 28 * scale)
-                .contentShape(Rectangle())
+            HStack(spacing: 8) {
+                Image(systemName: url.path == "/" ? "internaldrive" : "folder")
+                    .foregroundStyle(.secondary).frame(width: 17)
+                Text(name).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8).frame(height: 30).contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
-        .toolbarHelp(L10n.tr("Browse subfolders of ") + (url.path == "/" ? "/" : url.lastPathComponent),
-                     identifier: .init("breadcrumb-" + pane.id.uuidString + ":" + url.path))
-        .accessibilityLabel(L10n.tr("Browse subfolders of ") + url.lastPathComponent)
-        .accessibilityIdentifier("breadcrumb-folders:" + url.path)
-        .popover(isPresented: $presented, arrowEdge: .bottom) {
-            GoToFolderPopup(app: app, pane: pane, initialURL: url, showsPlaces: false).id(url)
+        .buttonStyle(.plain)
+        .toolbarHelp(L10n.tr("Open ") + url.path, identifier: .init("folder-open:" + url.path))
+        .contextMenu { FolderActions(app: app, pane: pane, url: url) }
+        .background(Color.primary.opacity(hovered == url ? 0.065 : 0), in: RoundedRectangle(cornerRadius: 6))
+        .onHover { inside in
+            if inside { hovered = url }
+            else if hovered == url { hovered = nil }
         }
-        .onChange(of: pane.currentURL) { _, _ in presented = false }
-        .onChange(of: app.showGoToFolder) { _, open in if open { presented = false } }
     }
 }
 
-
-/// iCloud Drive and cloud provider folders with friendly names. One provider with one account is just "Google Drive";
-/// with several accounts the account is added, e.g. "Google Drive (name@example.com)".
-struct CloudLocation {
-    let name: String
-    let icon: String
+private struct FolderPath {
     let url: URL
 
-    static func all() -> [CloudLocation] {
-        let fm = FileManager.default
-        let home = fm.homeDirectoryForCurrentUser
-        var out: [CloudLocation] = []
-        let icloud = home.appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs")
-        if fm.fileExists(atPath: icloud.path) { out.append(CloudLocation(name: "iCloud Drive", icon: "icloud", url: icloud)) }
-        let storage = home.appendingPathComponent("Library/CloudStorage")
-        let dirs = (try? fm.contentsOfDirectory(at: storage, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
-        for url in dirs.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-            let n = url.lastPathComponent
-            let (provider, account): (String, String) = {
-                if n.hasPrefix("GoogleDrive-") { return ("Google Drive", String(n.dropFirst("GoogleDrive-".count))) }
-                if n.hasPrefix("OneDrive-") { return ("OneDrive", String(n.dropFirst("OneDrive-".count))) }
-                if n.hasPrefix("Dropbox") { return ("Dropbox", "") }
-                return (n, "")
-            }()
-            let same = dirs.filter { $0.lastPathComponent.hasPrefix(n.split(separator: "-").first.map(String.init) ?? n) }.count
-            let name = (same > 1 && !account.isEmpty) ? "\(provider) (\(account))" : provider
-            out.append(CloudLocation(name: name, icon: "cloud", url: url))
+    // Keep the header cheap: no directory enumeration or volume probes on hover.
+    var hasParent: Bool {
+        let path = url.standardizedFileURL.path
+        let parent = url.deletingLastPathComponent().path
+        guard path != "/", parent != "/Volumes" else { return false }
+        guard !CloudPaths.current.isRoot(url) else { return false }
+        return !VaultLibrary.shared.mounted.values.contains { mounts in
+            mounts.contains { $0.path == path }
         }
-        return out
     }
 
-    /// The provider folder that contains the given location, if any.
-    static func containing(_ location: URL) -> CloudLocation? {
-        let path = location.standardizedFileURL.path
-        guard path.contains("/Library/CloudStorage/") || path.contains("/Library/Mobile Documents/com~apple~CloudDocs") else { return nil }
-        return all().first { path == $0.url.standardizedFileURL.path || path.hasPrefix($0.url.standardizedFileURL.path + "/") }
+    /// Mounted volume (under /Volumes) the pane is in, if any. Its crumbs start at the volume, not at the boot disk.
+    var volumeRoot: URL? {
+        if let entry = VaultLibrary.shared.owner(of: url) {
+            return VaultLibrary.shared.mounted[entry.id]?.first { FileOperationSafety.RelativeRoot($0).relative(url) != nil } ?? entry.mount
+        }
+        let parts = url.standardizedFileURL.pathComponents
+        guard parts.count >= 3, parts[1] == "Volumes" else { return nil }
+        let v = URL(filePath: "/Volumes/" + parts[2])
+        // The boot disk shows up as a symlink in /Volumes; treat it as the normal root.
+        if (try? v.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true { return nil }
+        return v
     }
 
-    /// Title of a folder: the provider name for a cloud provider's own folder, otherwise the folder name.
-    static func title(for url: URL) -> String {
-        let last = url.lastPathComponent
-        guard last.hasPrefix("GoogleDrive-") || last.hasPrefix("OneDrive-") || last.hasPrefix("Dropbox") || last == "com~apple~CloudDocs",
-              let c = containing(url), c.url.standardizedFileURL.path == url.standardizedFileURL.path else {
-            return (last.isEmpty || last == "/") ? FileManager.default.displayName(atPath: "/") : last
+    /// Cloud provider folder (iCloud Drive, Google Drive, ...) the pane is in, if any. Its crumbs start at the provider.
+    private var cloudRoot: CloudLocation? { CloudLocation.containing(url) }
+
+    var rootName: String {
+        if let entry = VaultLibrary.shared.owner(of: url) { return entry.name }
+        if let c = cloudRoot { return c.name }
+        return volumeRoot?.lastPathComponent ?? FileManager.default.displayName(atPath: "/")
+    }
+
+    var crumbs: [URL] {
+        let base = cloudRoot?.url ?? volumeRoot ?? URL(filePath: "/")
+        if let documents = CloudPaths.current.appRoot(containing: url) {
+            var list = [url]
+            while let last = list.last, last.path != documents.path {
+                list.append(last.deletingLastPathComponent())
+            }
+            return [base] + list.reversed()
         }
-        return c.name
+        var list: [URL] = [base]
+        var cur = base
+        let skip = base.standardizedFileURL.pathComponents.count
+        for part in url.standardizedFileURL.pathComponents.dropFirst(skip) {
+            cur = cur.appending(path: part)
+            list.append(cur)
+        }
+        return list
     }
 }

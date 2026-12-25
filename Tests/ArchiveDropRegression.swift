@@ -52,7 +52,7 @@ extension Regression {
         let extra = try file(sources, "extra.txt", "dragged")
         pane.navigate(to: output)
         try await until("archive row loads") { !pane.loading }
-        let model = FileTableView(pane: pane, app: app, items: pane.sortedItems, selection: [], sortOrder: pane.sortOrder, scale: 1, striped: false, compact: false)
+        let model = FileTableView(pane: pane, app: app, items: pane.sortedItems, selection: [], sortOrder: pane.sortOrder, scale: 1, striped: false)
         let coordinator = model.makeCoordinator(), table = NSTableView()
         coordinator.items = pane.sortedItems
         let row = coordinator.items.firstIndex { $0.url.path == archive.path }!

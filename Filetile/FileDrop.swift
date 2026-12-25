@@ -77,14 +77,18 @@ final class FileDropSession {
                  spring: Bool, now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         guard let target, !operation.isEmpty else {
             hover = nil
-            pane.dropHint = L10n.tr("Cannot drop here")
+            pane.dropHint = .init(message: L10n.tr("Cannot drop here"), transfer: false)
             return
         }
         let name = target.url.lastPathComponent
-        let message: String
-        if case .archive = target { message = L10n.tr("Add to \(name)") }
-        else { message = operation == .move ? L10n.tr("Move to \(name)") : L10n.tr("Copy to \(name)") }
-        if pane.dropHint != message { pane.dropHint = message }
+        let hint: PaneModel.DropHint
+        if case .archive = target {
+            hint = .init(message: L10n.tr("Add to \(name)"), transfer: false)
+        } else {
+            hint = .init(message: operation == .move ? L10n.tr("Move to \(name)") : L10n.tr("Copy to \(name)"),
+                         transfer: true)
+        }
+        if pane.dropHint != hint { pane.dropHint = hint }
         guard spring, case .folder(let folder) = target, !pane.loading, pane.currentURL != folder else {
             hover = nil
             return
@@ -131,6 +135,7 @@ final class FileDropSession {
         if case .unsupported = target { return ([], []) }
         if case .archive = target { return (urls, acceptsArchive ? allowed.intersection(.copy) : []) }
         let operation = FileDrop.operation(sameVolume: sameVolume, flags: flags, allowed: allowed)
+        if flags.contains(.option), operation == .copy { GettingStarted.shared.learned(.drag) }
         if operation == .move && urls.allSatisfy({ $0.deletingLastPathComponent().standardizedFileURL.path == target.url.standardizedFileURL.path }) {
             return ([], [])
         }

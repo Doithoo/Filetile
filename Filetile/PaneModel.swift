@@ -40,14 +40,28 @@ final class PaneModel: Identifiable {
         }
     }
     private var previousDirectoryExpansions = Set<URL>()
-    var items: [FileItem] = [] { didSet { invalidateRows() } }
-    var selection = Set<URL>()
+    var items: [FileItem] = [] { didSet { invalidateRoots() } }
+    var selection = Set<URL>() { didSet { appRootSelected = nil } }
+    @ObservationIgnored private var appRootSelected: Bool?
+    var containsAppRoot: Bool {
+        // Menu validation and drag writers can ask once per selected row.
+        _ = selection
+        if let appRootSelected { return appRootSelected }
+        let result = selection.contains(where: CloudPaths.current.isAppRoot)
+        appRootSelected = result
+        return result
+    }
+    var canEditSelection: Bool { !selection.isEmpty && !containsAppRoot }
     private static let nameAscending = KeyPathComparator(\FileItem.name, comparator: .localizedStandard)
-    private static let nameDescending = KeyPathComparator(\FileItem.name, comparator: .localizedStandard, order: .reverse)
-    var sortOrder: [KeyPathComparator<FileItem>] = [PaneModel.nameAscending] { didSet { if oldValue != sortOrder { invalidateRows() } } }
-    var dropHint: String?
+    var sortOrder: [KeyPathComparator<FileItem>] = [PaneModel.nameAscending] { didSet { if oldValue != sortOrder { invalidateRoots() } } }
+    struct DropHint: Equatable {
+        let message: String
+        let transfer: Bool
+    }
+    var dropHint: DropHint?
     var errorMessage: String?
-    private(set) var trashAccessDenied = false
+    private(set) var accessDenied = false
+    var trashAccessDenied: Bool { accessDenied && TrashLocation.contains(currentURL) }
     var loading = false
     var searchTruncated = false
     private(set) var isVisible = false
@@ -64,16 +78,17 @@ final class PaneModel: Identifiable {
     var recentsSort: [KeyPathComparator<FileItem>] = [] { didSet { invalidateRows() } }
     var combinedTrash: Bool { tagFilter == nil && TrashLocation.isCombined(currentURL) }
     var revision = 0
-    var criteria = SearchCriteria() { didSet { invalidateRows(); if !treeActive { cancelExpandAll() }; if searchSubfolders { restartSearch() } } }
+    var criteria = SearchCriteria() { didSet { filtersChanged() } }
     var hasSearchFilters: Bool { !filter.isEmpty || !criteria.isEmpty }
     @ObservationIgnored private var pendingSelection: Set<URL>?
-    var filter = "" { didSet { invalidateRows(); if !treeActive { cancelExpandAll() }; if searchSubfolders { restartSearch() } } }
+    var filter = "" { didSet { filtersChanged() } }
     /// Search the filter text in all subfolders instead of only filtering the current folder.
     var searchSubfolders = UserDefaults.standard.bool(forKey: "searchSubfolders") {
         didSet {
             invalidateRows()
             if !restoringHistory { UserDefaults.standard.set(searchSubfolders, forKey: "searchSubfolders") }
             restartSearch()
+            if !searchActive { retainVisibleSelection() }
         }
     }
     var searchResults: [FileItem] = [] { didSet { invalidateRows() } }
@@ -89,7 +104,7 @@ final class PaneModel: Identifiable {
     var tagSearching = false
     @ObservationIgnored private var tagTask: Task<Void, Never>?
     var title: String {
-        if savedSearchID == nil, let vault = VaultLibrary.shared.owner(of: currentURL), (VaultLibrary.shared.mounted[vault.id] ?? []).contains(where: { $0.path == currentURL.path }) { return vault.name }
+        if tagFilter == nil, let vault = VaultLibrary.shared.owner(of: currentURL), (VaultLibrary.shared.mounted[vault.id] ?? []).contains(where: { $0.path == currentURL.path }) { return vault.name }
         return tagFilter ?? (isAllTags ? L10n.tr("All Tags") : isRecents ? L10n.tr("Recents") : TrashLocation.isRoot(currentURL) ? L10n.tr("Trash") : CloudLocation.title(for: currentURL))
     }
     @ObservationIgnored private var searchTask: Task<Void, Never>?
@@ -99,11 +114,53 @@ final class PaneModel: Identifiable {
     var displayedDirectory: URL? {
         currentURL.isFileURL && tagFilter == nil && !searchActive ? currentURL : nil
     }
+    /// Tools must never fall back to the folder behind a virtual listing.
+    var toolDirectory: URL? {
+        guard let directory = displayedDirectory, !TrashLocation.contains(directory) else { return nil }
+        return directory
+    }
+    var canMoveSelectionToTrash: Bool {
+        guard canEditSelection, !combinedTrash else { return false }
+        if let directory = displayedDirectory, expanded.isEmpty { return !TrashLocation.contains(directory) }
+        return !selection.contains(where: TrashLocation.contains)
+    }
+    var canCopyPath: Bool { !selection.isEmpty || toolDirectory != nil }
+    var canExtractSelection: Bool { !selection.isEmpty && selection.allSatisfy(FileTools.isArchive) }
+    var hasImageSelection: Bool {
+        !selection.isEmpty && selection.allSatisfy { !$0.hasDirectoryPath && FileTools.isImage($0) }
+    }
+    var projectSelection: URL? {
+        guard !containsAppRoot, selection.count == 1, let url = selection.first, url.hasDirectoryPath,
+              sortedItems.first(where: { $0.url == url })?.expandable == true else { return nil }
+        return url
+    }
     var creationDirectory: URL? {
         displayedDirectory.flatMap { FileCreation.canCreate(in: $0) ? $0 : nil }
     }
-    /// 0 = list, 1 = icons
-    var viewMode = 0 { didSet { invalidateRows(); if !treeActive { cancelExpandAll() } } }
+    // Share location keys with column layouts. Only explicit, non-default
+    // choices are stored; a vault path never belongs in the workspace.
+    var viewModes: [String: Int] = [:]
+    private var privateViewModes: [String: Int] = [:]
+    var mode: PaneViewMode {
+        get {
+            let key = columnLocation
+            return PaneViewMode(rawValue: privateViewModes[key] ?? viewModes[key] ?? 0) ?? .list
+        }
+        set {
+            guard !isAllTags, mode != newValue else { return }
+            let key = columnLocation
+            let value = newValue == .list ? nil : newValue.rawValue
+            if VaultLibrary.shared.owner(of: currentURL) == nil { viewModes[key] = value }
+            else { privateViewModes[key] = value }
+            invalidateRows()
+            if !treeActive { cancelExpandAll() }
+            // Never leave an invisible descendant selected in a flat view.
+            if !selection.isEmpty {
+                selection.formIntersection(sortedItems.lazy.map(\.url))
+                requestScroll(Viewport(first: selection.first))
+            }
+        }
+    }
     var showHidden = UserDefaults.standard.bool(forKey: "showHidden") { didSet { cancelExpandAll() } }
 
     // Only lightweight navigation state lives in this tab. Never retain listings,
@@ -157,10 +214,12 @@ final class PaneModel: Identifiable {
 
     var canGoBack: Bool { !backStack.isEmpty }
     var canGoForward: Bool { !forwardStack.isEmpty }
-    var canGoUp: Bool { savedSearchID == nil && currentURL.isFileURL && currentURL.path != "/" }
+    var canGoUp: Bool { tagFilter == nil && currentURL.isFileURL && currentURL.path != "/" && !CloudPaths.current.isRoot(currentURL) }
 
     // Views must observe row changes even on a cache hit. Selection is independent.
     private var rowRevision = 0
+    @ObservationIgnored private var cachedRoots: (foldersFirst: Bool, items: [FileItem])?
+    @ObservationIgnored private var cachedApplications: Set<URL>?
     @ObservationIgnored private var cachedRows: (foldersFirst: Bool, items: [FileItem])?
     @ObservationIgnored private var cachedFolderURLs: Set<URL>?
     func folders(in targets: Set<URL>) -> Set<URL> {
@@ -172,28 +231,53 @@ final class PaneModel: Identifiable {
         return cachedFolderURLs?.intersection(targets) ?? []
     }
 
+    private func invalidateRoots() {
+        cachedRoots = nil
+        invalidateRows()
+    }
+
     private func invalidateRows() {
+        cachedApplications = nil
         cachedFolderURLs = nil
         cachedRows = nil
         rowRevision &+= 1
+    }
+
+    private func filtersChanged() {
+        invalidateRows()
+        if !treeActive { cancelExpandAll() }
+        if searchSubfolders { restartSearch() }
+        if !searchActive { retainVisibleSelection() }
+    }
+
+    private func retainVisibleSelection() {
+        guard !selection.isEmpty else { return }
+        selection.formIntersection(sortedItems.lazy.map(\.url))
     }
 
     var sortedItems: [FileItem] {
         _ = rowRevision
         let foldersFirst = UserDefaults.standard.object(forKey: "foldersFirst") as? Bool ?? true
         if let cachedRows, cachedRows.foldersFirst == foldersFirst { return cachedRows.items }
-        let visible: [FileItem]
-        if tagFilter != nil {
-            visible = filter.isEmpty ? tagResults : tagResults.filter { $0.name.localizedCaseInsensitiveContains(filter) }
-        } else if searchActive {
-            visible = searchResults
-        } else if hasSearchFilters {
-            let matcher = criteria.matcher(name: filter)
-            visible = items.filter { matcher.matches(withApplicationSize($0)) }
+        let top: [FileItem]
+        let normal = !isRecents && tagFilter == nil && !searchActive
+        if normal, let cachedRoots, cachedRoots.foldersFirst == foldersFirst {
+            // Filtering an already ordered listing preserves its stable order.
+            // Expansion and selection also leave the top-level ordering intact.
+            if hasSearchFilters {
+                let matcher = criteria.matcher(name: filter)
+                top = cachedRoots.items.filter { matcher.matches($0) }
+            } else { top = cachedRoots.items }
         } else {
-            visible = items
+            let source = tagFilter != nil ? tagResults : searchActive ? searchResults : items
+            let visible: [FileItem]
+            if !searchActive && hasSearchFilters {
+                let matcher = criteria.matcher(name: filter)
+                visible = source.filter { matcher.matches(withApplicationSize($0)) }
+            } else { visible = source }
+            top = isRecents ? (recentsSort.isEmpty ? visible : visible.sorted(using: recentsSort)) : ordered(visible, foldersFirst: foldersFirst)
+            if normal && !hasSearchFilters { cachedRoots = (foldersFirst, top) }
         }
-        let top = isRecents ? (recentsSort.isEmpty ? visible : visible.sorted(using: recentsSort)) : ordered(visible, foldersFirst: foldersFirst)
         var result = top
         tagDepths.removeAll(keepingCapacity: true)
         if treeActive && !expanded.isEmpty {
@@ -208,18 +292,10 @@ final class PaneModel: Identifiable {
     }
 
     private func ordered(_ list: [FileItem], foldersFirst: Bool) -> [FileItem] {
+        if list.isEmpty { return [] }
         let sized = applicationSizes.isEmpty ? list : list.map(withApplicationSize)
-        // Keep the system's natural ordering while avoiding a type-erased key
-        // path comparison for every pair in the default Name sort.
-        if sortOrder.count == 1, let order = sortOrder.first,
-           order == Self.nameAscending || order == Self.nameDescending {
-            let before: ComparisonResult = order.order == .forward ? .orderedAscending : .orderedDescending
-            let comparator = String.StandardComparator.localizedStandard
-            return sized.sorted { lhs, rhs in
-                if foldersFirst && lhs.isDirectory != rhs.isDirectory { return lhs.isDirectory }
-                return comparator.compare(lhs.name, rhs.name) == before
-            }
-        }
+        guard sized.count > 1 else { return sized }
+        if let order = FileRowOrder(sortOrder, foldersFirst: foldersFirst) { return order.sorted(sized) }
         let sorted = sized.sorted(using: sortOrder)
         guard foldersFirst else { return sorted }
         return sorted.filter { $0.isDirectory } + sorted.filter { !$0.isDirectory }
@@ -291,7 +367,7 @@ final class PaneModel: Identifiable {
     }
 
     /// Both directory and tag lists can be browsed in place; search results stay flat.
-    var treeActive: Bool { !isAllTags && viewMode == 0 && savedSearchID == nil && !hasSearchFilters }
+    var treeActive: Bool { !isAllTags && mode == .list && savedSearchID == nil && !hasSearchFilters }
 
     /// How deep a row is below the folder that is shown (0 = directly inside it).
     func level(of url: URL) -> Int {
@@ -338,15 +414,26 @@ final class PaneModel: Identifiable {
         return rows
     }
 
-    nonisolated static func readDirectory(_ dir: URL, hidden: Bool, explicitRoot: Bool = false) throws -> [FileItem] {
+    nonisolated static func readDirectory(_ dir: URL, hidden: Bool, explicitRoot: Bool = false,
+                                          paths: CloudPaths = .current, limit: Int = .max) throws -> [FileItem] {
         let physical = dir.resolvingSymlinksInPath()
         let linked = physical.path != dir.path
         let urls = try FileManager.default.contentsOfDirectory(
             at: explicitRoot && linked ? physical : dir, includingPropertiesForKeys: FileItem.keys, options: hidden ? [] : [.skipsHiddenFiles])
-        return try urls.map { url in
+        // Never display a partial directory as though it were complete.
+        guard urls.count <= limit else { throw FolderExpansion.LimitReached() }
+        let parent = dir.standardizedFileURL
+        let cloud = paths.isDrive(parent)
+        var rows = try urls.map { url in
             try Task.checkCancellation()
-            return FileItem(url: url, displayedURL: linked ? dir.appendingPathComponent(url.lastPathComponent, isDirectory: url.hasDirectoryPath) : nil)
+            let name = cloud && url.hasDirectoryPath ? paths.standardName(url) : nil
+            return FileItem(url: url, listingParent: parent, presentedName: name)
         }
+        if cloud {
+            rows += paths.publicFolders()
+            guard rows.count <= limit else { throw FolderExpansion.LimitReached() }
+        }
+        return rows
     }
 
     func toggleExpanded(_ url: URL) {
@@ -357,7 +444,7 @@ final class PaneModel: Identifiable {
     func expand(_ url: URL) {
         let url = url.standardizedFileURL
         guard treeActive, !loadingFolders.contains(url), FileItem(url: url).expandable,
-              (tagFilter != nil || combinedTrash || isRecents ? sortedItems.contains { $0.url == url }
+              (tagFilter != nil || combinedTrash || isRecents || CloudPaths.current.isDrive(currentURL) ? sortedItems.contains { $0.url == url }
                                 : url.path.hasPrefix(currentURL.path == "/" ? "/" : currentURL.path + "/")) else { return }
         expanded.insert(url)
         loadingFolders.insert(url)
@@ -404,7 +491,7 @@ final class PaneModel: Identifiable {
         loadingFolders.removeAll()
         expanded.removeAll()
         children.removeAll()
-        if combinedTrash || isRecents { selection.formIntersection(items.map(\.url)) }
+        if combinedTrash || isRecents || CloudPaths.current.isDrive(currentURL) { selection.formIntersection(items.map(\.url)) }
         else if tagFilter == nil { selection = selection.filter { $0.deletingLastPathComponent() == currentURL } }
         else { selection.formIntersection(tagResults.map(\.url)) }
     }
@@ -418,7 +505,7 @@ final class PaneModel: Identifiable {
         if visible {
             lastRecordedDirectory = nil
             reload(keepSelection: true)
-            if searchActive { restartSearch() }
+            if searchActive { restartSearch(refresh: true) }
             if tagFilter != nil { startTagQuery() }
         }
         else { stop() }
@@ -438,6 +525,9 @@ final class PaneModel: Identifiable {
         sizeTask?.cancel()
         tagTask?.cancel()
         cancelExpansions()
+        // Background tabs keep navigation state but need no derived row arrays.
+        invalidateRoots()
+        tagDepths.removeAll()
     }
 
     private func cancelExpansions() {
@@ -481,8 +571,9 @@ final class PaneModel: Identifiable {
 
     func navigateSelecting(_ urls: Set<URL>) {
         let targets = Set(urls.map(\.standardizedFileURL))
-        guard let parent = targets.first?.deletingLastPathComponent(),
-              targets.allSatisfy({ $0.deletingLastPathComponent().path == parent.path }) else { return }
+        guard let first = targets.first else { return }
+        let parent = CloudPaths.current.parent(of: first)
+        guard targets.allSatisfy({ CloudPaths.current.parent(of: $0).path == parent.path }) else { return }
         let revealHidden = !showHidden && targets.contains { $0.lastPathComponent.hasPrefix(".") }
         let sameFolder = currentURL.path == parent.path
         if revealHidden { showHidden = true }
@@ -515,6 +606,7 @@ final class PaneModel: Identifiable {
     }
 
     func leaveVault(_ root: URL) {
+        privateViewModes.removeAll()
         let tree = FileOperationSafety.RelativeRoot(root)
         func inside(_ url: URL) -> Bool { url.isFileURL && tree.relative(url) != nil }
         if inside(currentURL) { navigate(to: FileManager.default.homeDirectoryForCurrentUser) }
@@ -573,7 +665,7 @@ final class PaneModel: Identifiable {
     func goUp() {
         guard canGoUp else { return }
         let child = currentURL
-        let parent = child.deletingLastPathComponent()
+        let parent = CloudPaths.current.parent(of: child)
         if let previous = backStack.last, previous.url.path == parent.path,
            previous.catalogTag == nil, previous.savedID == nil,
            previous.selection.contains(child) {
@@ -606,7 +698,14 @@ final class PaneModel: Identifiable {
 
     func toggleHidden() {
         showHidden.toggle()
-        load()
+        refreshListing()
+    }
+
+    /// Manual refresh should also rerun a healthy live smart folder query.
+    func refreshListing() {
+        if CloudPaths.current.isDrive(currentURL) { CloudSidebar.shared.refresh() }
+        if savedSearchID != nil { refreshSmartFolder() }
+        else { reloadKeepingSelection() }
     }
 
     func load() {
@@ -627,7 +726,7 @@ final class PaneModel: Identifiable {
     func reloadKeepingSelection() {
         reload(keepSelection: true)
         if tagFilter != nil && (savedSearchID == nil || smartFolderIssue != nil) { startTagQuery() }
-        if searchActive { restartSearch() }
+        if searchActive { restartSearch(refresh: true) }
     }
 
     // MARK: Tags
@@ -675,6 +774,7 @@ final class PaneModel: Identifiable {
         if let f = tagFilter, savedSearchID == nil {
             let store = TagStore.shared
             tagResults.removeAll { item in map[item.url] != nil && !item.tags.contains { store.matches($0, f) } }
+            retainVisibleSelection()
         }
     }
 
@@ -714,8 +814,8 @@ final class PaneModel: Identifiable {
         startTagQuery()
     }
 
-    func showTag(_ name: String) {
-        if savedSearchID != nil || (currentURL == Self.allTagsURL && tagFilter != name) {
+    func showTag(_ name: String, remember: Bool = true) {
+        if remember && (savedSearchID != nil || tagFilter != name) {
             backStack.append(location)
             forwardStack.removeAll()
         }
@@ -742,6 +842,8 @@ final class PaneModel: Identifiable {
         pendingHistory = nil
         switchQueryTree(entering: false)
         tagTask?.cancel()
+        selection.removeAll()
+        if hasSearchFilters { clearSearch() }
         tagFilter = nil
         savedSearchID = nil
         tagResults = []
@@ -809,7 +911,7 @@ final class PaneModel: Identifiable {
                     let rows = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
                     guard let self, !Task.isCancelled, self.savedSearchID == rule.id else { return }
                     self.tagResults = rows
-                    self.selection.formIntersection(rows.map(\.url))
+                    self.retainVisibleSelection()
                     self.smartFolderTruncated = batch.truncated
                     self.tagSearching = false
                     self.observeTags(rows)
@@ -842,6 +944,7 @@ final class PaneModel: Identifiable {
             return Self.withParentFolder(FileItem(url: canonical))
         }
         observeTags(tagResults)
+        retainVisibleSelection()
         if finished { tagSearching = false; finishHistory() }
     }
 
@@ -851,12 +954,13 @@ final class PaneModel: Identifiable {
         needsDirectoryRefresh = false
         cancelExpandAll()
         loadTask?.cancel()
+        sizeTask?.cancel()
         let generation = UUID()
         loadGeneration = generation
         if isAllTags {
             loading = false
             errorMessage = nil
-            trashAccessDenied = false
+            accessDenied = false
             items = []
             children = [:]
             selection.removeAll()
@@ -868,7 +972,12 @@ final class PaneModel: Identifiable {
         let isQuery = tagFilter != nil
         let combined = combinedTrash
         let recent = isRecents ? RecentItems.shared.items : nil
-        let openFolders = expanded.filter { recent != nil || isQuery || (combined ? TrashLocation.contains($0) : $0.path.hasPrefix(base)) }
+        let foldersFirst = UserDefaults.standard.object(forKey: "foldersFirst") as? Bool ?? true
+        let order = recent == nil && !isQuery && !hasSearchFilters && applicationSizes.isEmpty
+            ? FileRowOrder(sortOrder, foldersFirst: foldersFirst) : nil
+        let cloud = CloudPaths.current.isDrive(root)
+        let openFolders = expanded.filter { recent != nil || isQuery || (combined ? TrashLocation.contains($0) :
+            $0.path.hasPrefix(base) || (cloud && CloudPaths.current.appRoot(containing: $0) != nil)) }
         if !keepSelection {
             selection.removeAll()
             if !isQuery { items = [] }
@@ -876,7 +985,7 @@ final class PaneModel: Identifiable {
         }
         loading = true
         errorMessage = nil
-        trashAccessDenied = false
+        accessDenied = false
         loadTask = Task { [weak self] in
             let worker = Task.detached(priority: .userInitiated) {
                 let listing = combined ? try TrashLocation.read(roots: TrashLocation.mountedRoots(), hidden: hidden) : nil
@@ -896,20 +1005,27 @@ final class PaneModel: Identifiable {
                     try Task.checkCancellation()
                     if let list = try? Self.readDirectory(url, hidden: hidden) { descendants[url] = list }
                 }
-                return (items, descendants, listing)
+                try Task.checkCancellation()
+                let sorted = items.flatMap { rows in rows.count >= 512 ? order?.sorted(rows) : nil }
+                return (items, descendants, listing, sorted)
             }
             let result = await withTaskCancellationHandler { await worker.result } onCancel: { worker.cancel() }
             guard let self, !Task.isCancelled, self.loadGeneration == generation, self.currentURL == root else { return }
             self.loading = false
             defer { self.finishHistory(); if self.needsDirectoryRefresh { self.refreshVisibleDirectory() } }
             switch result {
-            case .success(let (items, descendants, listing)):
+            case .success(let (items, descendants, listing, sorted)):
                 if let listing {
                     self.syncTrashWatches(listing.roots)
-                    self.trashAccessDenied = listing.denied
+                    self.accessDenied = listing.denied
                     if !listing.issues.isEmpty { self.errorMessage = listing.issues.joined(separator: "\n") }
                 }
                 if let items { self.items = items }
+                // Sort preferences or bundle sizes can change while the disk is busy.
+                if let sorted, self.applicationSizes.isEmpty,
+                   order == FileRowOrder(self.sortOrder, foldersFirst: foldersFirst) {
+                    self.cachedRoots = (foldersFirst, sorted)
+                }
                 if recent == nil, !isQuery, self.isVisible && self.lastRecordedDirectory != root {
                     RecentItems.shared.record(root, directory: true)
                     self.lastRecordedDirectory = root
@@ -919,17 +1035,19 @@ final class PaneModel: Identifiable {
                 self.observeTags(descendants.values.flatMap { $0 })
                 self.children = descendants.filter { self.expanded.contains($0.key) }
                     .merging(completedMeanwhile) { _, newer in newer }
-                for url in Array(self.expanded) where (isQuery || url.path.hasPrefix(base)) && self.children[url] == nil && !self.loadingFolders.contains(url) {
+                for url in Array(self.expanded) where openFolders.contains(url) && self.children[url] == nil && !self.loadingFolders.contains(url) {
                     self.expand(url)
                 }
-                guard let items else { self.revision += 1; return }
+                guard let items else { self.retainVisibleSelection(); self.revision += 1; return }
                 self.observeTags(items)
-                let pending = self.pendingSelection.flatMap { $0.first?.deletingLastPathComponent().path == root.path ? $0 : nil }
+                let pending = self.pendingSelection.flatMap { targets in
+                    targets.first.map { CloudPaths.current.parent(of: $0).path == root.path } == true ? targets : nil
+                }
                 if pending != nil || (!self.selection.isEmpty && !isQuery && !self.searchActive) {
                     let wanted = pending ?? self.selection
                     var found = Set(items.lazy.map(\.url).filter(wanted.contains))
-                    for list in self.children.values where found.count < wanted.count {
-                        found.formUnion(list.lazy.map(\.url).filter(wanted.contains))
+                    if self.hasSearchFilters || (!self.expanded.isEmpty && found.count < wanted.count) {
+                        found = Set(self.sortedItems.lazy.map(\.url).filter(wanted.contains))
                     }
                     self.selection = found
                     if pending != nil {
@@ -942,11 +1060,10 @@ final class PaneModel: Identifiable {
             case .failure(let error):
                 self.items = []
                 self.children = [:]
+                self.pendingSelection = nil
+                self.selection.removeAll()
                 self.errorMessage = error.localizedDescription
-                self.trashAccessDenied = TrashLocation.contains(root)
-                    && ((error as? CocoaError)?.code == .fileReadNoPermission
-                        || (error as NSError).domain == NSPOSIXErrorDomain
-                        && [Int(EACCES), Int(EPERM)].contains((error as NSError).code))
+                self.accessDenied = FolderAccess.isReadDenied(error)
             }
         }
         if !keepSelection && searchActive { restartSearch() }
@@ -959,9 +1076,15 @@ final class PaneModel: Identifiable {
         searching = false
     }
 
-    func restartSearch() {
+    func restartSearch(refresh: Bool = false) {
         searchTask?.cancel()
-        searchResults = []
+        // A refresh of the same query keeps the old rows selectable until
+        // the replacement is ready. A new query must drop hidden targets.
+        let replacing = refresh && searchActive && !searchResults.isEmpty
+        if !replacing {
+            searchResults = []
+            if searchActive { selection.removeAll() }
+        }
         foldersScanned = 0
         searchTruncated = false
         guard searchActive else { searching = false; return }
@@ -979,16 +1102,22 @@ final class PaneModel: Identifiable {
                 }
                 cont.onTermination = { _ in worker.cancel() }
             }
+            var replacement: [FileItem] = []
             for await batch in stream {
                 guard let self, !Task.isCancelled else { return }
                 if !batch.items.isEmpty {
                     self.observeTags(batch.items)
-                    self.searchResults.append(contentsOf: batch.items)
+                    if replacing { replacement.append(contentsOf: batch.items) }
+                    else { self.searchResults.append(contentsOf: batch.items) }
                 }
                 self.foldersScanned = batch.folders
                 self.searchTruncated = batch.truncated
             }
             guard !Task.isCancelled else { return }
+            if replacing {
+                self?.searchResults = replacement
+                self?.retainVisibleSelection()
+            }
             self?.searching = false
             self?.finishHistory()
         }
@@ -999,11 +1128,15 @@ final class PaneModel: Identifiable {
         if !hidden { options.insert(.skipsHiddenFiles) }
         let matcher = criteria.matcher(name: query)
         let relativeRoot = FileOperationSafety.RelativeRoot(base)
-        var batch: [FileItem] = []
-        var folders = 0
-        var found = 0
+        let drive = CloudPaths.current.isDrive(base)
+        let apps = drive ? CloudPaths.current.publicFolders() : []
+        var batch = apps.filter { matcher.matches($0) }
+        var folders = apps.count
+        var found = batch.count
         var last = Date()
-        traversal: for root in roots {
+        traversal: for root in roots + apps.map(\.url) {
+            let app = apps.first { $0.url == root }
+            let appBase = app.map { FileOperationSafety.RelativeRoot($0.url) }
             guard let en = FileManager.default.enumerator(
                 at: root, includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey], options: options) else { continue }
             while let url = en.nextObject() as? URL {
@@ -1011,11 +1144,17 @@ final class PaneModel: Identifiable {
                 let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey, .fileSizeKey, .contentModificationDateKey])
                 let directory = values?.isDirectory == true && values?.isPackage != true
                 if directory { folders += 1 }
+                let name = drive && directory && url.deletingLastPathComponent().path == base.path
+                    ? CloudPaths.current.standardName(url) : nil
                 if matcher.matches(url: url, directory: directory, size: values?.fileSize.map(Int64.init),
-                                   modified: values?.contentModificationDate) {
+                                   modified: values?.contentModificationDate, fileName: name) {
                     let parent = url.deletingLastPathComponent()
-                    var item = FileItem(url: url)
-                    item.folder = relativeRoot.relative(parent) ?? parent.path
+                    var item = FileItem(url: url, presentedName: name)
+                    if let app, let relative = appBase?.relative(parent) {
+                        item.folder = relative.isEmpty ? app.name : "\(app.name)/\(relative)"
+                    } else {
+                        item.folder = relativeRoot.relative(parent) ?? parent.path
+                    }
                     batch.append(item)
                     found += 1
                     if found >= 5000 { break traversal }
@@ -1070,18 +1209,31 @@ final class PaneModel: Identifiable {
         guard isVisible, root != watchedURL else { return }
         stopWatching()
         watchedURL = root
-        watchID = DirectoryMonitor.shared.observe(root) { [weak self] paths in
+        let cloud = CloudPaths.current
+        let watchingDrive = cloud.isDrive(root)
+        watchID = DirectoryMonitor.shared.observe(watchingDrive ? cloud.mobile : root) { [weak self] paths in
             guard let self, self.isVisible, self.currentURL == root else { return }
             // Ignore unrelated changes deep inside collapsed folders (especially Home/Library).
-            let visible = Set(([self.currentURL] + Array(self.expanded)).map { $0.resolvingSymlinksInPath().path })
-            guard self.searchActive || paths.isEmpty || UserDefaults.standard.bool(forKey: "calculateFolderSizes") || paths.contains(where: {
-                let entry = $0 as NSString
-                if visible.contains($0) || visible.contains(entry.deletingLastPathComponent) { return true }
-                // macOS may report /private/var for a pane opened via /var. Resolve
-                // the parent, not a just-renamed entry or a link to a different folder.
-                let parent = URL(fileURLWithPath: entry.deletingLastPathComponent).resolvingSymlinksInPath()
-                return visible.contains(parent.path) || visible.contains(parent.appendingPathComponent(entry.lastPathComponent).path)
-            }) else { return }
+            if !self.searchActive && !paths.isEmpty && !UserDefaults.standard.bool(forKey: "calculateFolderSizes") {
+                let visible = Set(([root] + Array(self.expanded)).map { $0.resolvingSymlinksInPath().path })
+                var resolved = [String: String]()
+                guard paths.contains(where: { path in
+                    if visible.contains(path) { return true }
+                    let entry = path as NSString
+                    let parent = entry.deletingLastPathComponent
+                    if visible.contains(parent) { return true }
+                    if watchingDrive && (parent == cloud.mobile.path ||
+                        (entry.lastPathComponent == "Documents" && (parent as NSString).deletingLastPathComponent == cloud.mobile.path)) {
+                        return true
+                    }
+                    // A build or download can change thousands of siblings.
+                    // Resolve each parent only once, including /var aliases.
+                    let physical = resolved[parent] ?? URL(fileURLWithPath: parent, isDirectory: true).resolvingSymlinksInPath().path
+                    resolved[parent] = physical
+                    return visible.contains(physical) || (physical != parent &&
+                        visible.contains((physical as NSString).appendingPathComponent(entry.lastPathComponent)))
+                }) else { return }
+            }
             self.refreshVisibleDirectory()
         }
     }
@@ -1091,7 +1243,7 @@ final class PaneModel: Identifiable {
         let revision: Int
     }
 
-    @ObservationIgnored private var applicationSizes = [URL: Int64]() { didSet { invalidateRows() } }
+    @ObservationIgnored private var applicationSizes = [URL: Int64]() { didSet { invalidateRoots() } }
 
     private func withApplicationSize(_ item: FileItem) -> FileItem {
         guard let size = applicationSizes[item.url], item.isApplicationBundle else { return item }
@@ -1102,6 +1254,10 @@ final class PaneModel: Identifiable {
     }
 
     var applicationSizeRequest: ApplicationSizeRequest? {
+        _ = rowRevision
+        if let urls = cachedApplications {
+            return urls.isEmpty ? nil : .init(urls: urls, revision: revision)
+        }
         let roots = tagFilter != nil ? tagResults : searchActive ? searchResults : items
         var urls = Set(roots.lazy.filter(\.isApplicationBundle).map(\.url))
         if treeActive {
@@ -1109,6 +1265,7 @@ final class PaneModel: Identifiable {
                 if let list = children[folder] { urls.formUnion(list.lazy.filter(\.isApplicationBundle).map(\.url)) }
             }
         }
+        cachedApplications = urls
         return urls.isEmpty ? nil : .init(urls: urls, revision: revision)
     }
 
@@ -1126,12 +1283,18 @@ final class PaneModel: Identifiable {
                 else { missing.append(url) }
             }
             await self?.setApplicationSizes(indexed)
+            var lastUpdate = Date()
             for url in missing {
                 guard !Task.isCancelled else { return }
                 if let size = ApplicationBundleSize.measure(url) {
-                    await self?.setMeasuredApplicationSize(size, at: url)
+                    indexed[url] = size
+                    if Date().timeIntervalSince(lastUpdate) >= 0.15 {
+                        await self?.setApplicationSizes(indexed)
+                        lastUpdate = Date()
+                    }
                 }
             }
+            await self?.setApplicationSizes(indexed)
         }
         await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
     }
@@ -1140,31 +1303,43 @@ final class PaneModel: Identifiable {
         if !Task.isCancelled && sizes != applicationSizes { applicationSizes = sizes }
     }
 
-    private func setMeasuredApplicationSize(_ size: Int64, at url: URL) {
-        if !Task.isCancelled { applicationSizes[url] = size }
-    }
-
     @ObservationIgnored private var sizeTask: Task<Void, Never>?
 
     /// Calculates the total size of every folder in the background when "Calculate all folder sizes" is on.
     private func startFolderSizes() {
         sizeTask?.cancel()
         guard isVisible, UserDefaults.standard.bool(forKey: "calculateFolderSizes") else { return }
-        let folders = items.filter { $0.isDirectory && !$0.isApplicationBundle }.map(\.url)
-        guard !folders.isEmpty else { return }
-        let dir = currentURL
-        sizeTask = Task { [weak self] in
-            for url in folders {
-                if Task.isCancelled { return }
-                let worker = Task.detached(priority: .utility) { FileTools.size(of: url) }
-                let size = await withTaskCancellationHandler { await worker.value } onCancel: { worker.cancel() }
-                if Task.isCancelled { return }
-                guard let self, self.currentURL == dir,
-                      let i = self.items.firstIndex(where: { $0.url == url }) else { continue }
-                self.items[i].size = size
-                self.items[i].sizeCalculated = true
-            }
+        let folders = items.enumerated().compactMap { index, item in
+            item.isDirectory && !item.isApplicationBundle ? (index, item.url) : nil
         }
+        guard !folders.isEmpty else { return }
+        let generation = loadGeneration
+        sizeTask = Task.detached(priority: .utility) { [weak self] in
+            var pending: [(Int, URL, Int64)] = []
+            var lastUpdate = Date()
+            for (index, url) in folders {
+                guard !Task.isCancelled else { return }
+                let size = autoreleasepool { FileTools.size(of: url) }
+                pending.append((index, url, size))
+                if Date().timeIntervalSince(lastUpdate) >= 0.15 {
+                    await self?.applyFolderSizes(pending, generation: generation)
+                    pending.removeAll(keepingCapacity: true)
+                    lastUpdate = Date()
+                }
+            }
+            await self?.applyFolderSizes(pending, generation: generation)
+        }
+    }
+
+    private func applyFolderSizes(_ updates: [(Int, URL, Int64)], generation: UUID) {
+        guard !Task.isCancelled, generation == loadGeneration, !updates.isEmpty else { return }
+        // Apply to the live listing, preserving tag edits made during the walk.
+        var rows = items
+        for (index, url, size) in updates where rows.indices.contains(index) && rows[index].url == url {
+            rows[index].size = size
+            rows[index].sizeCalculated = true
+        }
+        items = rows
     }
 }
 

@@ -51,11 +51,11 @@ nonisolated struct SearchCriteria: Equatable, Sendable {
 
         func matches(_ item: FileItem) -> Bool {
             matches(url: item.url, directory: item.isDirectory && !item.isPackage,
-                    size: item.size, modified: item.modified)
+                    size: item.size, modified: item.modified, fileName: item.name)
         }
 
-        func matches(url: URL, directory: Bool, size: Int64?, modified: Date?) -> Bool {
-            if !name.isEmpty && url.lastPathComponent.range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
+        func matches(url: URL, directory: Bool, size: Int64?, modified: Date?, fileName: String? = nil) -> Bool {
+            if !name.isEmpty && (fileName ?? url.lastPathComponent).range(of: name, options: [.caseInsensitive, .diacriticInsensitive]) == nil { return false }
             let ext = kind.isEmpty && extensions.isEmpty ? "" : url.pathExtension.lowercased()
             if !extensions.isEmpty && (directory || !extensions.contains(ext)) { return false }
             switch kind {

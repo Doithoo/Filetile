@@ -1,5 +1,66 @@
 # Filetile 稳定性评估 / Stabilization
 
+## 工作区交互回归 / Workspace interaction checks
+
+| 操作 / Scenario | 应有结果 / Expected behavior |
+| --- | --- |
+| 两个窗格查看同一目录 / Same folder in two panes | 仅发起操作的窗格编辑名称；列表原位编辑，图标和画廊使用小窗口。Only the initiating pane renames. Return submits and Esc cancels. |
+| 刷新与筛选 / Refresh and filtering | 保留仍显示的选择；文件消失、失去标签或读取失败后不再对它执行快捷键。Only visible selections survive a completed refresh. |
+| 标签、最近项目、智能文件夹和递归搜索 / Virtual locations | 比较、同步、终端和目录扫描不能操作之前的文件夹。Folder tools never use an unrelated backing path. |
+| 右键、工具栏、命令面板 / Action entry points | 检查空选择、混合选择、无有效目标窗格；不支持的操作不可用。Check empty and mixed selections and missing destinations. |
+| 项目与报告 / Projects and reports | 新建项目不得随窗格切换而改写目标；显示报告结果时应滚动到并选中文件。Preserve creation scope and reveal the exact report item. |
+
+隔空投送还应检查：空选择时在访达中浏览设备；选中文件夹及其子项时只发送一次；拖放时不夹带其他选择；连续两次取消后仍能重新打开。使用两台设备另行确认传输和接收，自动测试不发送文件。AirDrop tests use an isolated service. Verify device discovery, repeat cancellation and real transfers separately.
+
+运行完整检查：<code>python3 scripts/build.py --test</code>。针对上述场景可单独运行：
+
+~~~sh
+python3 scripts/build.py --test --airdrop-only
+python3 scripts/build.py --test --cloud-only
+python3 scripts/build.py --test --polish-only
+python3 scripts/build.py --test --navigation-scene --rename-scene
+~~~
+
+在开启 Spotlight 的 Mac 上，还可运行以下两组实测。它们在「下载」中临时创建随机命名的测试目录，结束时移除。These checks use temporary Downloads fixtures to exercise live indexing.
+
+~~~sh
+python3 scripts/build.py --test --smart-folders-live
+python3 scripts/build.py --test --navigation-scene --global-search-live
+~~~
+
+全局搜索需要检查「在文件夹中显示 → 返回 → 立即重搜 → 回车打开」。本轮英文窗口联测曾在等待批量重命名窗口成为键盘输入窗口时超时一次，同一程序重跑通过。复测时关注弹窗焦点与前台窗口切换。Watch for sheet focus when switching windows: the combined run timed out once waiting for the batch rename sheet to become key, then passed on the same binary.
+
+窗口测试需要已登录的图形桌面。临时目录无法代替真实外接盘、断线的网络共享或完整的 Spotlight 索引；发布前请单独验证这些环境。Window checks require a desktop session. Verify removable media, interrupted network shares and live indexing separately.
+
+## 0.38.0 开发期间的工作区优化对照 / Local performance comparison
+
+同一台 Apple M1（16 GB），同一份基准脚本，对照修改前的工作区（Swift `-O`）和优化工作区（`-Osize`，链接时移除未用代码）。使用本机临时目录，4,937 个空白 TXT 文件和 63 个文件夹。每次预热一轮，表内为接下来五次的中位数。不同格式、外接盘、网络盘和冷缓存的结果会不同。
+
+| 模型操作 | 优化前 | 优化后 |
+| --- | ---: | ---: |
+| 读取 5,000 项及元数据 | 385.63 ms | 144.30 ms |
+| 名称自然排序 | 105.54 ms | 18.01 ms |
+| 修改日期降序 | 44.86 ms | 1.05 ms |
+| 从已排序列表筛选文件夹名称后清空筛选 | 113.04 ms | 3.40 ms |
+| 获取应用大小扫描请求 100 次（无应用包） | 7.00 ms | 0.54 ms |
+| 已准备的组合筛选条件 | 6.96 ms | 6.37 ms |
+| 准备 63 个同级文件夹的批量操作 | 6.06 ms | 6.37 ms |
+
+复测命令：
+
+```sh
+python3 scripts/build.py --benchmark
+/usr/bin/time -l .build/pro/BrowsingBenchmark --stress
+```
+
+第二条命令包含创建、预热、基准、100 轮读取/排序/筛选及清理。总耗时 61.73 → 18.70 秒，用户态与系统态 CPU 时间合计 60.21 → 18.57 秒；峰值 RSS 49,905,664 → 43,057,152 字节。优化后第 40～100 轮的四次采样均为 41,320,448 字节。RSS 不等同于独占内存，短时稳定也不能证明不存在泄漏。
+
+**完整应用。** 签名应用内普通文件合计 14,492,766 → 13,041,470 字节（不重复计算符号链接），主程序 5,579,840 → 4,128,544 字节。优化后的同一份模型代码使用速度优先构建时，读取和名称排序分别为 139.03 和 16.49 毫秒；体积优先构建在这两项各多花约 5 和 1.5 毫秒。保留完整图标、解压和更新组件。
+
+在本机恢复同一工作区，从发出打开命令到检测到首个窗口，普通重开各采一次为 819 → 779 毫秒，安装后首次启动为 1,565 毫秒，不据此判断冷启动有改善。工作区恢复后，进程物理内存占用约 102.1 → 101.9 MiB，短时空闲采样均约 0.18% CPU。主回归 965 项、英文窗口 69 项、中文专项 38 项、中文窗口 38 项通过。原生拖放测试先前在完整流程中超时，改为等待系统协商后释放鼠标，仍核对文件内容、移动结果和反馈次数。
+
+**English:** The table measures model work on a local, warm 5,000-entry text fixture, not time to render a window. Common types avoid redundant system lookups. Stable sorts move indices and reuse ordered roots while filtering. Large directory reads prepare common orders in the background; changed sort options or newer loads invalidate those results. The stress run includes setup and cleanup. It does not model network volumes, media decoding or a full day of use. The signed app shrank from 14.49 to 13.04 MB. Idle footprint remained around 102 MiB in the restored workspace.
+
 ## 0.36.0 工作区与搜索 · 2026-12-12
 
 使用本机临时目录中的 4,937 个文件和 63 个文件夹，运行优化构建 `python3 scripts/build.py --benchmark`。预热后取五次中位数，以下是本次采样，不与旧版可执行文件跨版本比较。

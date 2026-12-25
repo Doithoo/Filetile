@@ -44,18 +44,20 @@ enum FolderAccess {
     /// terminal's permissions with the installed application's privacy grants.
     /// Records no filenames, folder contents, or private TCC database contents.
     static func recordDiagnostics() {
-        let fullDiskAccess = hasFullDiskAccess
+        guard !checking else { return }
+        checking = true
         let trash = TrashLocation.home
         Task {
+            defer { checking = false }
             let result = await Task.detached(priority: .utility) {
-                Result { _ = try FileManager.default.contentsOfDirectory(at: trash, includingPropertiesForKeys: nil) }
+                Result { try probeDirectory(trash) }
             }.value
             var report: [String: Any] = [
                 "checkedAt": ISO8601DateFormatter().string(from: Date()),
                 "applicationPath": Bundle.main.bundleURL.path,
                 "version": ProductInfo.version,
                 "pid": ProcessInfo.processInfo.processIdentifier,
-                "fullDiskAccessProbe": fullDiskAccess
+                "fullDiskAccessProbe": hasFullDiskAccess
             ]
             switch result {
             case .success: report["homeTrashReadable"] = true
@@ -79,56 +81,65 @@ enum FolderAccess {
         }
     }
 
-    private static let askedKey = "folderAccessAsked"
+    private static var checking = false
 
-    /// Shows the notice once, and only when the access is not on yet.
-    @MainActor static func askOnFirstLaunch(_ app: AppModel) {
-        guard refreshStatus() != .on, !UserDefaults.standard.bool(forKey: askedKey) else { return }
-        UserDefaults.standard.set(true, forKey: askedKey)
-        Task {
-            try? await Task.sleep(for: .seconds(0.7))
-            app.showFolderAccess = true
+    /// Request one entry only. An empty directory is readable too; surface any
+    /// enumeration error rather than treating a failed read as an empty Trash.
+    nonisolated static func probeDirectory(_ url: URL) throws {
+        var failure: Error?
+        let entries = FileManager.default.enumerator(at: url, includingPropertiesForKeys: [],
+            options: [.skipsSubdirectoryDescendants], errorHandler: { _, error in failure = error; return false })
+        _ = entries?.nextObject()
+        if let failure { throw failure }
+        if entries == nil { throw CocoaError(.fileReadUnknown) }
+    }
+
+    nonisolated static func isReadDenied(_ error: Error) -> Bool {
+        let ns = error as NSError
+        return (error as? CocoaError)?.code == .fileReadNoPermission
+            || (ns.domain == NSPOSIXErrorDomain && [Int(EACCES), Int(EPERM)].contains(ns.code))
+    }
+
+    static var folderAccessExplanation: String {
+        L10n.tr("Check Filetile in System Settings → Privacy & Security → Files and Folders. If this location isn’t listed, check the folder’s permissions in Finder.")
+    }
+
+    static func openFilesAndFolders() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders") {
+            NSWorkspace.shared.open(url)
         }
     }
 }
 
 /// Status and button, shown in Settings.
 struct FolderAccessBox: View {
-    let scale: CGFloat
     @State private var status: FolderAccess.Status = .off
 
     var body: some View {
-        let s = scale
-        VStack(alignment: .leading, spacing: 6 * s) {
-            HStack(spacing: 7 * s) {
-                Circle().fill(status == .on ? Color.green : Color.orange).frame(width: 8 * s, height: 8 * s)
-                Text(title)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Circle().fill(status == .on ? Color.green : Color.orange).frame(width: 8, height: 8)
+                Text(title).fontWeight(.medium)
             }
-            Text(detail)
-                .foregroundStyle(.secondary)
-                .frame(width: 400 * s, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-            if let action {
-                Text(action)
-                    .fontWeight(.semibold)
-                    .frame(width: 400 * s, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(detail).foregroundStyle(.secondary)
+            if let action { Text(action) }
+            ViewThatFits(in: .horizontal) {
+                HStack { actions }.fixedSize()
+                VStack(alignment: .leading) { actions }
             }
-            if status != .on {
-                HStack {
-                    Button(L10n.tr("Open Privacy Settings")) { FolderAccess.openPrivacySettings() }
-                    Button(L10n.tr("Reveal Current App")) { FolderAccess.revealCurrentApplication() }
-                }
-                .buttonStyle(PathsButtonStyle(scale: s))
-                .padding(.top, 4 * s)
-            }
+            .padding(.top, 4)
         }
-        .padding(12 * s)
-        .background(RoundedRectangle(cornerRadius: 8 * s).strokeBorder(Color.primary.opacity(0.12)))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refresh()
         }
+    }
+
+    @ViewBuilder private var actions: some View {
+        Button(L10n.tr("Open Privacy Settings")) { FolderAccess.openPrivacySettings() }
+        Button(L10n.tr("Reveal Current App")) { FolderAccess.revealCurrentApplication() }
     }
 
     private func refresh() {
@@ -146,7 +157,7 @@ struct FolderAccessBox: View {
 
     private var detail: String {
         switch status {
-        case .on: return L10n.tr("\(ProductInfo.name) passed the Full Disk Access probe. File permissions and disk availability still apply.")
+        case .on: return L10n.tr("Filetile can open protected locations, including Trash. File permissions still apply.")
         case .lost: return L10n.tr("\(ProductInfo.name) previously had access, but macOS is not applying it to this running copy. Older temporary signatures can leave a stale enabled entry.")
         case .off: return L10n.tr("Full Disk Access allows access to privacy-protected locations, including Trash. It does not override file permissions.")
         }
@@ -158,41 +169,5 @@ struct FolderAccessBox: View {
         case .lost: return L10n.tr("Open Privacy Settings, remove \(ProductInfo.name) from the list, use Reveal Current App to add this exact copy again and restart \(ProductInfo.name).")
         case .off: return L10n.tr("Open Privacy Settings, add this exact copy using Reveal Current App and restart \(ProductInfo.name).")
         }
-    }
-}
-
-/// Notice shown once on the first launch.
-struct FolderAccessPrompt: View {
-    @Environment(\.closePanel) private var dismiss
-    @AppStorage("textSize") private var textSize = 1
-    private var s: CGFloat { UIScale.value(textSize) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12 * s) {
-            Text(L10n.tr("Allow access to your folders")).font(.system(size: 22 * s))
-            Text(L10n.tr("macOS may request permission when \(ProductInfo.name) opens Desktop, Documents, Downloads, an external disk or a network disk."))
-            Text(L10n.tr("To stop the prompts, add \(ProductInfo.name) to **Full Disk Access**: click Open Privacy Settings, add this exact copy using Reveal Current App and restart \(ProductInfo.name)."))
-            Button(L10n.tr("Reveal Current App")) { FolderAccess.revealCurrentApplication() }
-                .buttonStyle(PathsButtonStyle(scale: s))
-            Text(L10n.tr("Your files stay on your Mac. Update checks contact GitHub; file contents are not uploaded. You can change folder access later in Settings."))
-                .foregroundStyle(.secondary)
-            HStack(spacing: 12) {
-                Spacer()
-                Button(L10n.tr("Not now")) { dismiss() }
-                    .buttonStyle(PathsButtonStyle(scale: s))
-                    .keyboardShortcut(.cancelAction)
-                Button(L10n.tr("Open Privacy Settings")) {
-                    FolderAccess.openPrivacySettings()
-                    dismiss()
-                }
-                .buttonStyle(PathsButtonStyle(scale: s, prominent: true))
-                .keyboardShortcut(.defaultAction)
-            }
-            .padding(.top, 10 * s)
-        }
-        .font(.system(size: 13 * s))
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(28)
-        .frame(width: 460 * s)
     }
 }

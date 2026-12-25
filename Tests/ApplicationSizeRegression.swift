@@ -24,6 +24,30 @@ extension Regression {
         try Data(repeating: 0, count: 1).write(to: data)
         await pane.loadApplicationSizes(pane.applicationSizeRequest)
         try check(pane.sortedItems.filter(\.isApplicationBundle).map(\.size) == [5, 4], "refresh replaces bundle sizes and reorders the rows")
+        let savedPreference = UserDefaults.standard.object(forKey: "calculateFolderSizes")
+        do {
+            UserDefaults.standard.set(true, forKey: "calculateFolderSizes")
+            let counts = PaneModel(url: dir)
+            defer {
+                counts.stop()
+                UserDefaults.standard.set(savedPreference, forKey: "calculateFolderSizes")
+            }
+            let target = try folder(root, "folder-size-batch")
+            for i in 0..<40 {
+                _ = try file(try folder(target, String(i)), "size.txt", String(repeating: "x", count: i + 1))
+            }
+            counts.setVisible(true)
+            counts.navigate(to: target)
+            counts.sortOrder = [KeyPathComparator(\FileItem.size, order: .reverse)]
+            try await until("all folder totals including the final partial batch") {
+                counts.items.count == 40 && counts.items.allSatisfy(\.sizeCalculated)
+            }
+            try check(counts.sortedItems.map(\.size) == (1...40).reversed().map(Int64.init) && counts.applicationSizeRequest == nil,
+                      "folder-size batches retain numeric order after navigation")
+            counts.navigate(to: dir)
+            try await until("application request rebuilt after navigation") { !counts.loading }
+            try check(counts.applicationSizeRequest?.urls == [small, big], "an empty application cache cannot hide newly listed apps")
+        }
 
         // Use a temporary unindexed volume-like directory so the native list
         // regression does not depend on a developer's Spotlight index.

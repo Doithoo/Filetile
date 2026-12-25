@@ -58,9 +58,22 @@ extension Regression {
                   "mixed-depth selections still exclude a child of a selected folder")
         try check(FileOperationSafety.topLevel([URL(filePath: "/"), URL(filePath: "/Users")]) == [URL(filePath: "/")],
                   "the filesystem root never qualifies as a sibling of its child")
-        for name in ["File 2", "File 10", "éclair", "文件 3", "file 1"] { _ = try file(tree, name) }
+        for name in ["File 2", "File 10", "éclair", "文件 3", "file 1", "File 02", ".hidden", "100% #?.txt", "📂.rtf"] {
+            _ = try file(tree, name)
+        }
         let sorting = PaneModel(url: tree)
         sorting.items = try PaneModel.readDirectory(tree, hidden: true)
+        let original = try fm.contentsOfDirectory(at: tree, includingPropertiesForKeys: nil)
+        try check(Set(sorting.items.map(\.url)) == Set(original.map(\.standardizedFileURL)),
+                  "batch paths match normalized file, directory, escaped name and symlink identities")
+        let uncommon = tree.appending(path: "📂.rtf")
+        let systemKind = try uncommon.resourceValues(forKeys: [.localizedTypeDescriptionKey]).localizedTypeDescription
+        try check(sorting.items.first { $0.url == uncommon }?.kind == systemKind,
+                  "a type outside the translated catalog retains its system description")
+        try FolderAccess.probeDirectory(adjacent)
+        try FolderAccess.probeDirectory(tree)
+        let missing = tree.appending(path: "missing")
+        try check((try? FolderAccess.probeDirectory(missing)) == nil, "a missing directory is not an empty readable directory")
         let grouped = UserDefaults.standard.object(forKey: "foldersFirst")
         defer { if let grouped { UserDefaults.standard.set(grouped, forKey: "foldersFirst") } else { UserDefaults.standard.removeObject(forKey: "foldersFirst") } }
         for direction: SortOrder in [.forward, .reverse] {
@@ -70,8 +83,26 @@ extension Regression {
                 UserDefaults.standard.set(first, forKey: "foldersFirst")
                 let expected = first ? reference.filter(\.isDirectory) + reference.filter { !$0.isDirectory } : reference
                 try check(sorting.sortedItems == expected, "natural name ordering matches Foundation (\(direction), foldersFirst: \(first))")
+                for comparator in [KeyPathComparator(\FileItem.modified, order: direction),
+                                   KeyPathComparator(\FileItem.added, order: direction),
+                                   KeyPathComparator(\FileItem.created, order: direction),
+                                   KeyPathComparator(\FileItem.lastOpened, order: direction),
+                                   KeyPathComparator(\FileItem.size, order: direction)] {
+                    let rows = sorting.items.sorted(using: [comparator])
+                    let groupedRows = first ? rows.filter(\.isDirectory) + rows.filter { !$0.isDirectory } : rows
+                    try check(FileRowOrder([comparator], foldersFirst: first)?.sorted(sorting.items) == groupedRows,
+                              "numeric and date ordering preserve equal keys and folder grouping")
+                }
             }
         }
+        let mixed = [KeyPathComparator(\FileItem.size), KeyPathComparator(\FileItem.name, comparator: .localizedStandard)]
+        sorting.sortOrder = mixed
+        try check(sorting.sortedItems == sorting.items.sorted(using: mixed), "compound sorts honor every comparator")
+        let all = sorting.sortedItems
+        sorting.filter = "FILE"
+        try check(sorting.sortedItems == all.filter { $0.name.lowercased().contains("file") }, "filter preserves compound order")
+        sorting.filter = ""
+        try check(sorting.sortedItems == all, "clearing filter recovers the complete sorted directory")
         try check(sorting.folders(in: [sub, child]) == [sub], "folder commands use the displayed metadata")
         sorting.items.removeAll { $0.url == sub }
         try check(sorting.folders(in: [sub]).isEmpty, "refresh invalidates folder metadata used by the menu")

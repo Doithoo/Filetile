@@ -35,9 +35,9 @@ extension Regression {
         pane.collapseAll(); pane.expandAll(); pane.filter = "top"
         try await Task.sleep(for: .milliseconds(100))
         try check(!pane.expandingAll && pane.expanded.isEmpty && !pane.canExpandAll, "entering a search cancels expansion and disables tree actions")
-        pane.filter = ""; pane.expandAll(); pane.viewMode = 1
+        pane.filter = ""; pane.expandAll(); pane.mode = .icons
         try check(!pane.expandingAll && !pane.canExpandAll && !pane.canCollapseAll, "icon view cancels expansion and disables both actions")
-        pane.viewMode = 0; pane.expandAll(); pane.showTag("Fixture")
+        pane.mode = .list; pane.expandAll(); pane.showTag("Fixture")
         try check(!pane.expandingAll && !pane.canExpandAll, "tag view cancels bulk expansion")
         pane.clearTag(); pane.expandAll(); pane.navigate(to: empty)
         try await until("navigate during expansion") { !pane.loading }
@@ -107,6 +107,12 @@ extension Regression {
         tagsPane.filter = "中文"
         try check(!tagsPane.treeActive && tagsPane.sortedItems.map(\.url) == [b], "filtering a tag keeps matches flat")
         tagsPane.filter = ""
+        tagsPane.criteria = SearchCriteria(kind: "images")
+        try check(tagsPane.sortedItems.isEmpty && tagsPane.tagFilter != nil,
+                  "criteria filter the current tag without opening the previous directory")
+        tagsPane.clearSearch()
+        try check(tagsPane.tagFilter != nil && tagsPane.sortedItems.contains { $0.url == b },
+                  "clearing criteria keeps the tag and restores its matches")
         tagsPane.clearTag()
         try check(tagsPane.expanded.isEmpty, "leaving a tag restores the directory tree")
 
@@ -119,7 +125,8 @@ extension Regression {
         let toolbar = ToolbarModel(defaults: defaults)
         try check(toolbar.entries == entries.filter { $0.kind != "enclosing" } && !toolbar.showLabels,
                   "migration removes only Enclosing Folder, preserving toolbar IDs, order and labels")
-        toolbar.drop("new:enclosing", before: nil)
+        try check(ToolbarPlacement.end.applying(ToolbarEntry(kind: "enclosing"), to: toolbar.entries) == nil,
+                  "the editor refuses to insert a retired enclosing folder button")
         toolbar.toggle("expandAll"); toolbar.toggle("collapseAll")
         try check(!toolbar.contains("enclosing") && toolbar.contains("expandAll") && toolbar.contains("collapseAll"), "customize rejects retired control and accepts both new actions")
         toolbar.toggle("expandAll")
@@ -173,12 +180,12 @@ extension Regression {
         try click("Collapse All Folders")
         try await until("toolbar collapses") { active.expanded.isEmpty }
         try check(active.sortedItems.allSatisfy { $0.url.deletingLastPathComponent() == dir }, "native collapse button returns to root rows")
-        active.viewMode = 1
+        active.mode = .icons
         try await Task.sleep(for: .milliseconds(100))
         try check(helpViews(host).filter { $0.toolTip?.contains("Use List View without search filters") == true }.count == 2,
                   "disabled icon-only controls explain how to enable folder expansion")
 
-        active.viewMode = 0
+        active.mode = .list
         active.showTag("Filetile-disclosure-" + UUID().uuidString)
         try await until("tag view query ends") { !active.tagSearching }
         active.showTagResults([b], finished: true)

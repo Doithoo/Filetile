@@ -38,8 +38,10 @@ nonisolated struct FileItem: Identifiable, Hashable, Sendable {
     /// Tag names as one text, used for sorting the Tags column.
     var tagsText: String { tags.joined(separator: " ") }
 
+    // Prefetch file metadata in bulk. A system type description is expensive
+    // and unused for folders, links, apps and types with our own translation.
     static let keys: [URLResourceKey] = [
-        .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey, .localizedTypeDescriptionKey,
+        .isDirectoryKey, .isPackageKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey,
         .creationDateKey, .addedToDirectoryDateKey, .contentAccessDateKey, .tagNamesKey
     ]
 
@@ -55,21 +57,28 @@ nonisolated struct FileItem: Identifiable, Hashable, Sendable {
         "dmg": L10n.tr("Disk image")
     ]
 
-    init(url: URL, displayedURL: URL? = nil) {
+    init(url: URL, listingParent: URL? = nil, presentedName: String? = nil) {
         let v = try? url.resourceValues(forKeys: Self.keySet)
-        self.url = (displayedURL ?? url).standardizedFileURL
-        self.name = url.lastPathComponent
+        let name = url.lastPathComponent
+        self.name = presentedName ?? name
+        // A listed child has a single component. Normalize its parent once per
+        // listing, keeping the displayed path even when the parent is a link.
+        if let listingParent, v?.isSymbolicLink == false {
+            self.url = listingParent.appendingPathComponent(name, isDirectory: url.hasDirectoryPath)
+        } else {
+            let child = listingParent?.appendingPathComponent(name, isDirectory: url.hasDirectoryPath) ?? url
+            self.url = child.standardizedFileURL
+        }
         self.isDirectory = v?.isDirectory ?? false
         self.isPackage = v?.isPackage ?? false
         self.isSymbolicLink = v?.isSymbolicLink ?? false
         self.size = Int64(v?.fileSize ?? 0)
         self.modified = v?.contentModificationDate ?? .distantPast
-        let fallback = v?.localizedTypeDescription ?? ""
         if isSymbolicLink { kind = L10n.tr("Symbolic link") }
         else if isDirectory && !isPackage { kind = L10n.tr("Folder") }
         else if isPackage && url.pathExtension.lowercased() == "app" { kind = L10n.tr("Application") }
-        else if isDirectory { kind = fallback }
-        else { kind = Self.commonKinds[url.pathExtension.lowercased()] ?? fallback }
+        else if !isDirectory, let known = Self.commonKinds[url.pathExtension.lowercased()] { kind = known }
+        else { kind = (try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey]).localizedTypeDescription) ?? "" }
         self.created = v?.creationDate ?? .distantPast
         self.added = v?.addedToDirectoryDate ?? .distantPast
         self.lastOpened = v?.contentAccessDate ?? .distantPast

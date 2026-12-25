@@ -38,8 +38,20 @@ extension Regression {
         let localFS = try fm.attributesOfFileSystem(forPath: root.path)
         try check(local != nil && local?.total == (localFS[.systemSize] as? NSNumber)?.int64Value,
                   "a subdirectory reports the capacity of its containing volume")
-        let catalogKeys = SettingsView.Page.allCases.map(\.rawValue)
-            + HelpState.Page.allCases.map(\.rawValue)
+        let settingItems = SettingsView.Page.allCases.flatMap(\.groups).flatMap(\.items)
+        try check(settingItems.count == SettingsView.Item.allCases.count && Set(settingItems) == Set(SettingsView.Item.allCases)
+                  && settingItems.allSatisfy { item in SettingsView.Item.results(for: item.title).flatMap(\.items).contains(item) },
+                  "every setting is reachable once and searchable by its displayed label")
+        try check(SettingsView.Item.results(for: " 斑马纹 ").flatMap(\.items) == [.stripes]
+                  && SettingsView.Item.results(for: "列表图标").flatMap(\.items) == [.rowHeight]
+                  && SettingsView.Item.results(for: "图标视图").flatMap(\.items) == [.iconSize]
+                  && SettingsView.Item.results(for: "DROP stack").flatMap(\.items) == [.stack]
+                  && SettingsView.Item.results(for: "  ").isEmpty
+                  && SettingsView.Item.results(for: "NoSuchPreference").isEmpty
+                  && SettingsView.Page.restored("About") == .updates, "bilingual settings search and legacy About selection")
+        let settingsKeys = SettingsView.Page.allCases.map(\.titleKey)
+            + SettingsView.Item.allCases.map(\.rawValue)
+        let catalogKeys = settingsKeys + HelpState.Page.allCases.map(\.rawValue)
             + Shortcuts.groups.flatMap { [$0.title] + $0.entries.map(\.name) }
             + ToolCatalog.special.values.map(\.title)
             + SearchGroup.all.map(\.title)
@@ -73,7 +85,7 @@ extension Regression {
         let directory = try folder(root, "Copy")
         _ = try file(directory, "原始{1}%@.txt")
         app.groups.forEach { $0.current.navigate(to: directory) }
-        app.toolbarModel.entries = ["goTo", "info", "flex", "view"].map { ToolbarEntry(kind: $0) }
+        app.toolbarModel.entries = ["search", "info", "flex", "view"].map { ToolbarEntry(kind: $0) }
         app.toolbarModel.showLabels = false
         let entries = app.toolbarModel.entries
         try check(app.favorites.place(for: directory).name == "Copy", "ordinary folder names are not translated")

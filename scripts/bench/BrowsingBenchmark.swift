@@ -19,7 +19,10 @@ struct BrowsingBenchmark {
             }
         }
         let pane = PaneModel(url: root)
-        var samples: [[Double]] = [[], [], [], [], []]
+        let labels = ["read_5000", "sort_5000", "prepare_63_sibling_folders", "filter_per_item_5000",
+                      "filter_prepared_5000", "sort_modified_5000", "app_request_100", "filter_and_clear_5000"]
+        var samples = Array(repeating: [Double](), count: labels.count)
+        let byName = pane.sortOrder
         let criteria = SearchCriteria(extensions: ".txt，md, pdf", days: 7)
         let now = Date()
         func timed(_ action: () throws -> Void) rethrows -> Double {
@@ -41,14 +44,27 @@ struct BrowsingBenchmark {
                     let matcher = criteria.matcher(name: "File", now: now)
                     precondition(items.filter { matcher.matches($0) }.count == 5000 - folders.count)
                 }
+                let requests = timed {
+                    for _ in 0..<100 { precondition(pane.applicationSizeRequest == nil) }
+                }
+                let changeFilter = timed {
+                    pane.filter = "目录"
+                    precondition(pane.sortedItems.count == folders.count)
+                    pane.filter = ""
+                    precondition(pane.sortedItems.count == 5000)
+                }
+                pane.sortOrder = [KeyPathComparator(\FileItem.modified, order: .reverse)]
+                let modified = timed { precondition(pane.sortedItems.count == 5000) }
+                pane.sortOrder = byName
                 if trial > 0 {
-                    for (i, ms) in [read, sort, select, perItem, prepared].enumerated() { samples[i].append(ms) }
+                    for (i, ms) in [read, sort, select, perItem, prepared, modified, requests, changeFilter].enumerated() { samples[i].append(ms) }
                 }
             }
         }
-        for (label, values) in zip(["read_5000", "sort_5000", "prepare_63_sibling_folders", "filter_per_item_5000", "filter_prepared_5000"], samples) {
+        for (label, values) in zip(labels, samples) {
             print("\(label) median_ms=\(String(format: "%.2f", values.sorted()[2])) samples_ms=\(values.map { String(format: "%.2f", $0) }.joined(separator: ","))")
         }
+        precondition(pane.sortedItems.count == 5000)
         let cached = timed {
             for _ in 0..<10000 { precondition(pane.sortedItems.count == 5000) }
         }

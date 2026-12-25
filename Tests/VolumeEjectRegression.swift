@@ -29,32 +29,48 @@ extension Regression {
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: SidebarView(app: app))
+        NSApp.activate(ignoringOtherApps: true)
         window.contentView = host; window.makeKeyAndOrderFront(nil)
         defer { window.orderOut(nil); window.contentView = nil; window.close() }
         func target(_ view: NSView) -> ToolbarHelpView? {
             if let v = view as? ToolbarHelpView, v.toolTip == "Eject " + name { return v }
             return view.subviews.lazy.compactMap(target).first
         }
-        func click() throws {
+        func click() async throws {
             guard let v = target(host), !v.bounds.isEmpty else { throw FileOperationSafety.failure("Missing fixture eject control") }
+            try await hoverSidebarRow(v, in: window)
+            try await hoverSidebarRow(v, in: window, overButton: true)
+            guard v === target(host), !v.visibleRect.isEmpty else { throw FileOperationSafety.failure("Disk row moved") }
+            if ProcessInfo.processInfo.environment["FILETILE_CAPTURE_SCREENSHOTS"] == "1" {
+                snapshotLocalization(window, name: "sidebar-eject")
+            }
             let point = v.convert(NSPoint(x: v.bounds.midX, y: v.bounds.midY), to: nil)
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                 window.sendEvent(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
                     timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
                     context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!)
             }
+            try check(VolumeEjection.shared.isPending(volume), "the revealed button requests ejection of the test disk")
         }
-        try await until("fixture disk row") { target(host) != nil }
+        try await until("fixture disk row") { window.isKeyWindow && target(host)?.visibleRect.isEmpty == false }
+        try await Task.sleep(for: .milliseconds(300))
+        let original = NSEvent.mouseLocation
+        defer { CGWarpMouseCursorPosition(CGPoint(x: original.x, y: NSScreen.screens[0].frame.maxY - original.y)) }
+        let eject = try toolbarItem("Eject " + name, in: window)
+        let buttons = try ["Connect to Server", "New Smart Folder…", "New Tag…"].map { try toolbarItem($0, in: window) }
+        let axis = eject.convert(eject.bounds, to: host).midX
+        try check(buttons.allSatisfy { abs($0.convert($0.bounds, to: host).midX - axis) < 0.5 },
+                  "eject and the three section actions share one sidebar axis")
         let handle = try FileHandle(forWritingTo: held)
         defer { try? handle.close() }
-        try click()
+        try await click()
         try await until("busy volume error") { app.alert != nil }
         try check(app.alert?.contains(name) == true && fm.fileExists(atPath: held.path)
                   && otherPane.currentURL.path == volume.path && pane.currentURL.path == root.path,
                   "clicking eject on a busy device reports its error without navigating either window")
         try handle.close(); app.alert = nil
         try await until("eject enabled again") { !VolumeEjection.shared.isPending(volume) }
-        try click()
+        try await click()
         try await until("fixture unmounted and system eject completed") {
             !VolumeEjection.shared.isPending(volume) && !fm.fileExists(atPath: volume.path) && target(host) == nil
         }

@@ -5,7 +5,101 @@ struct Place: Identifiable, Hashable {
     let name: String
     let icon: String
     let url: URL
+    var sync: CloudSync = .unknown
     var id: URL { url }
+}
+
+private enum SidebarAction {
+    case command(String, symbol: String, busy: Bool = false, perform: () -> Void)
+    case iCloud(CloudSync)
+}
+
+/// Reserve the same trailing slot for cloud, devices and section headings. Keep hover
+/// state local so moving between rows never refreshes the mounted volume list.
+private struct SidebarActionRow<Content: View>: View {
+    let scale: CGFloat
+    let action: SidebarAction?
+    @ViewBuilder var content: () -> Content
+
+    @State private var hovered = false
+    @State private var showingSync = false
+    @FocusState private var focused: Bool
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private func button<Label: View>(_ title: String, busy: Bool = false,
+                                     perform: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
+        let visible = hovered || focused || voiceOver || busy || showingSync
+        return Button(action: perform) {
+            label().frame(width: 24 * scale, height: 24 * scale).contentShape(Rectangle())
+        }
+        .buttonStyle(AccessoryButtonStyle())
+        .focused($focused)
+        .disabled(busy)
+        .accessibilityLabel(title)
+        .toolbarHelp(title)
+        .opacity(visible ? 1 : 0)
+        .allowsHitTesting(visible)
+        .animation(reduceMotion || busy ? nil : .easeOut(duration: 0.1), value: visible)
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            content()
+            switch action {
+            case let .command(title, symbol, busy, perform):
+                button(title, busy: busy, perform: perform) {
+                    if busy {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: symbol).font(.system(size: 11 * scale, weight: .medium))
+                    }
+                }
+                .padding(.trailing, 6)
+            case let .iCloud(sync):
+                button(L10n.tr("Show iCloud sync status"), perform: {
+                    showingSync.toggle()
+                    if showingSync { CloudSidebar.shared.refresh() }
+                }) {
+                    Image(systemName: sync.badge?.symbol ?? "questionmark.circle")
+                        .font(.system(size: 13 * scale))
+                        .foregroundStyle(sync == .problem ? Color.orange : Color.secondary)
+                }
+                .accessibilityValue(sync.badge?.label ?? L10n.tr("Sync status unavailable"))
+                .popover(isPresented: $showingSync, arrowEdge: .trailing) {
+                    CloudSyncDetails()
+                }
+                .padding(.trailing, 6)
+            case nil:
+                EmptyView()
+            }
+        }
+        .contentShape(Rectangle())
+        .onHover { if action != nil { hovered = $0 } }
+    }
+}
+
+private struct CloudSyncDetails: View {
+    var body: some View {
+        let store = CloudSidebar.shared
+        let sync = store.locations.first { CloudPaths.current.isDrive($0.url) }?.sync ?? .unknown
+        VStack(alignment: .leading, spacing: 4) {
+            Text(sync.badge?.label ?? L10n.tr("Sync status unavailable"))
+                .font(.system(size: 15, weight: .semibold))
+            Group {
+                if sync == .current || sync == .syncing, let date = store.driveCheckedAt {
+                    Text(L10n.tr("Root folder checked at \(date.formatted(date: .omitted, time: .shortened))"))
+                } else {
+                    Text(L10n.tr("Check iCloud Drive in Finder."))
+                }
+            }
+            .font(.body)
+            .foregroundStyle(.secondary)
+        }
+        .fixedSize()
+        .padding(.horizontal, 18)
+        .padding(.vertical, 15)
+    }
 }
 
 struct SidebarView: View {
@@ -33,7 +127,7 @@ struct SidebarView: View {
         collapsedRaw = set.joined(separator: ",")
     }
 
-    @AppStorage("sidebarOrder") private var orderRaw = "Devices,Cloud,Shared,Favorites"
+    @AppStorage("sidebarOrder") private var orderRaw = "Favorites,Devices,Cloud,Shared,Searches,Tags"
     @State private var draggingSection: String?
     /// Order while dragging; a plain @State so moves animate (the saved order follows).
     @State private var liveOrder: [String]?
@@ -96,7 +190,7 @@ struct SidebarView: View {
             section("Devices", devices, ejectable: true)
                 .onDrop(of: [.text], delegate: sectionDelegate("Devices"))
         case "Cloud":
-            if !cloud.isEmpty {
+            if !CloudSidebar.shared.locations.isEmpty {
                 section("Cloud", cloud)
                     .onDrop(of: [.text], delegate: sectionDelegate("Cloud"))
             }
@@ -130,8 +224,7 @@ struct SidebarView: View {
 
     /// iCloud Drive and cloud providers (Google Drive, Dropbox, OneDrive) that exist on this Mac.
     private var cloud: [Place] {
-        _ = tick
-        return CloudLocation.all().map { Place(name: $0.name, icon: $0.icon, url: $0.url) }
+        CloudSidebar.shared.visible.map { Place(name: $0.name, icon: $0.icon, url: $0.url, sync: $0.sync) }
     }
 
     private var s: CGFloat { UIScale.value(textSize) }
@@ -150,41 +243,84 @@ struct SidebarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollContentBackground(.hidden)
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in tick += 1 }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in tick += 1 }
+        .onAppear { CloudSidebar.shared.start() }
+        .onDisappear { CloudSidebar.shared.stop() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in CloudSidebar.shared.refresh() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in tick += 1; CloudSidebar.shared.refresh() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in tick += 1; CloudSidebar.shared.refresh() }
     }
 
-    private func sectionHeader(_ title: String) -> some View {
-        HStack(spacing: 4) {
-            Text(title == "Searches" ? L10n.tr("Smart Folders") : L10n.key(title))
-                .font(.system(size: 11.5 * s, weight: .semibold))
-            Image(systemName: isCollapsed(title) ? "chevron.right" : "chevron.down")
-                .font(.system(size: 8 * s, weight: .bold))
-            Spacer(minLength: 0)
+    private func sectionHeader(_ title: String, addTitle: String? = nil,
+                               add: @escaping () -> Void = {}) -> some View {
+        let label = title == "Searches" ? L10n.tr("Smart Folders") : L10n.key(title)
+        let collapsed = isCollapsed(title)
+        return SidebarActionRow(scale: s, action: addTitle.map { .command($0, symbol: "plus", perform: add) }) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { toggleCollapsed(title) }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(label).font(.system(size: 11.5 * s, weight: .semibold))
+                    Image(systemName: collapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 8 * s, weight: .bold))
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(.secondary)
+                .frame(minHeight: 20 * s)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+            .accessibilityValue(collapsed ? L10n.tr("Collapsed") : L10n.tr("Expanded"))
+            .onDrag {
+                draggingSection = title
+                watchDragEnd()
+                return NSItemProvider(object: title as NSString)
+            } preview: { dragCard(label) }
+            .padding(.leading, 8)
         }
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 8)
         .padding(.bottom, 2 * s)
-        .contentShape(Rectangle())
-        .onTapGesture { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { toggleCollapsed(title) } }
-        .onDrag {
-            draggingSection = title
-            watchDragEnd()
-            return NSItemProvider(object: title as NSString)
-        } preview: {
-            dragCard(title == "Searches" ? L10n.tr("Smart Folders") : L10n.key(title))
+    }
+
+    @ViewBuilder private var cloudMenu: some View {
+        let store = CloudSidebar.shared
+        ForEach(store.locations, id: \.url) { location in
+            Toggle(location.name, isOn: Binding(
+                get: { !store.hidden.contains(location.url.path) },
+                set: { visible in
+                    if visible { store.restore(location.url) }
+                    else { store.hide(location.url) }
+                }))
         }
+        Divider()
+        Button(L10n.tr("Refresh")) { store.refresh() }
     }
 
     private func section(_ title: String, _ places: [Place], ejectable: Bool = false, isFavorites: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2 * s) {
-            sectionHeader(title)
-            if isFavorites && !isCollapsed(title) { SidebarRecents(app: app, scale: s) }
+            if title == "Cloud" {
+                sectionHeader(title)
+                    .contextMenu { cloudMenu }
+                    .help(L10n.tr("Right-click to show or hide cloud drives"))
+                if places.isEmpty && !isCollapsed(title) {
+                    Menu { cloudMenu } label: {
+                        Text(L10n.tr("Show Cloud Drives…")).font(.system(size: 12 * s))
+                    }
+                    .menuStyle(.borderlessButton)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                }
+            } else {
+                sectionHeader(title)
+            }
+            if isFavorites && !isCollapsed(title) {
+                SidebarRecents(app: app, scale: s)
+                SidebarAirDrop(app: app, scale: s)
+            }
             ForEach(isCollapsed(title) ? [] : places) { p in
                 let pane = app.active
                 let on = pane.currentURL.isFileURL && pane.tagFilter == nil
                     && pane.currentURL.standardizedFileURL.path == p.url.standardizedFileURL.path
-                HStack(spacing: 0) {
+                SidebarActionRow(scale: s, action: sidebarAction(for: p, in: title, ejectable: ejectable)) {
                     Button { app.active.navigate(to: p.url) } label: {
                         HStack(spacing: 8 * s) {
                             Image(systemName: p.icon)
@@ -195,38 +331,33 @@ struct SidebarView: View {
                                 .font(.system(size: 13 * s))
                                 .foregroundStyle(Color.primary)
                                 .lineLimit(1)
+                                .truncationMode(.middle)
+                                .toolbarHelp(p.name)
                             Spacer(minLength: 0)
                         }
                         .padding(.leading, 8)
                         .padding(.vertical, 5 * s)
                         .contentShape(Rectangle())
                     }
-                    if ejectable && p.url.path != "/" {
-                        let busy = VolumeEjection.shared.isPending(p.url)
-                        Button { app.eject(p.url) } label: {
-                            ZStack {
-                                if busy { ProgressView().controlSize(.mini) }
-                                else {
-                                    Image(systemName: "eject.fill")
-                                        .font(.system(size: 10 * s))
-                                        .foregroundStyle(Color.primary.opacity(0.55))
-                                }
-                            }
-                            .frame(width: 28 * s, height: 24 * s)
-                            .contentShape(Rectangle())
-                        }
-                        .disabled(busy)
-                        .accessibilityLabel(L10n.tr("Eject \(p.name)"))
-                        .toolbarHelp(L10n.tr("Eject \(p.name)"))
-                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .background { SidebarSelection(selected: on) }
                 .modifier(FavoriteRowModifier(enabled: isFavorites, url: p.url, app: app, dragging: $draggingFavorite,
                                               card: dragCard(p.name), onDragStart: watchDragEnd))
+                .contextMenu {
+                    FolderActions(app: app, pane: pane, url: p.url,
+                                  origin: isFavorites ? .favorite : ejectable ? .device : .cloud)
+                }
             }
             if isFavorites && !isCollapsed(title) { trashRow }
         }
+    }
+
+    private func sidebarAction(for place: Place, in section: String, ejectable: Bool) -> SidebarAction? {
+        if section == "Cloud", CloudPaths.current.isDrive(place.url) { return .iCloud(place.sync) }
+        guard ejectable, place.url.path != "/" else { return nil }
+        return .command(L10n.tr("Eject \(place.name)"), symbol: "eject.fill",
+                        busy: VolumeEjection.shared.isPending(place.url), perform: { app.eject(place.url) })
     }
 
     private var trashRow: some View {
@@ -270,20 +401,10 @@ struct SidebarView: View {
     private var searchesSection: some View {
         let store = SavedSearchStore.shared
         return VStack(alignment: .leading, spacing: 2 * s) {
-            sectionHeader("Searches")
+            sectionHeader("Searches", addTitle: L10n.tr("New Smart Folder…")) {
+                app.savedSearchDialog = SavedSearch.draft(in: app.active)
+            }
             if !isCollapsed("Searches") {
-                HStack(spacing: 8 * s) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 12.5 * s))
-                        .foregroundStyle(Color.filetile)
-                        .frame(width: 20 * s)
-                    Text(L10n.tr("New Smart Folder…")).font(.system(size: 13 * s))
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5 * s)
-                .contentShape(Rectangle())
-                .onTapGesture { app.savedSearchDialog = SavedSearch.draft(in: app.active) }
                 ForEach(store.items) { search in
                     let on = app.active.savedSearchID == search.id
                     HStack(spacing: 8 * s) {
@@ -305,6 +426,11 @@ struct SidebarView: View {
                         app.active.showSaved(search)
                     }
                     .contextMenu {
+                        Button(L10n.tr("Open in New Tab")) {
+                            app.activeGroup.newTab(at: app.active.currentURL)
+                            app.active.showSaved(search, remember: false)
+                        }
+                        Divider()
                         Button(L10n.tr("Edit Smart Folder")) { app.savedSearchDialog = search }
                         Button(L10n.tr("Remove Smart Folder")) {
                             store.remove(search.id)
@@ -321,7 +447,7 @@ struct SidebarView: View {
     private var tagsSection: some View {
         let store = TagStore.shared
         return VStack(alignment: .leading, spacing: 2 * s) {
-            sectionHeader("Tags")
+            sectionHeader("Tags", addTitle: L10n.tr("New Tag…")) { creatingTag = true }
             if !isCollapsed("Tags") {
                 ForEach(store.sidebar) { tag in
                     let on = app.active.tagFilter == tag.name && app.active.savedSearchID == nil
@@ -348,7 +474,12 @@ struct SidebarView: View {
                         }
                     }
                     .contextMenu {
+                        Button(L10n.tr("Open in New Tab")) {
+                            app.activeGroup.newTab(at: app.active.currentURL)
+                            app.active.showTag(tag.name, remember: false)
+                        }
                         if !store.isStandard(tag.name) {
+                            Divider()
                             Button(L10n.tr("Tag Color…")) { editingTag = tag }
                             Button(L10n.tr("Delete Tag…"), role: .destructive) { app.pendingTagDeletion = tag.name }
                         }
@@ -357,7 +488,12 @@ struct SidebarView: View {
                 tagAction(L10n.tr("All Tags"), icon: "tag", selected: app.active.isAllTags) {
                     app.active.navigate(to: PaneModel.allTagsURL)
                 }
-                tagAction(L10n.tr("New Tag…"), icon: "plus") { creatingTag = true }
+                .contextMenu {
+                    Button(L10n.tr("Open in New Tab")) { app.activeGroup.newTab(at: PaneModel.allTagsURL) }
+                    Button(L10n.tr("Open in New Window")) { app.openWindow?(PaneModel.allTagsURL) }
+                    Divider()
+                    Button(L10n.tr("New Tag…")) { creatingTag = true }
+                }
             }
         }
         .sheet(item: $editingTag) { EditTagColorSheet(tag: $0) }
@@ -387,35 +523,30 @@ struct SidebarView: View {
 
     private var shared: some View {
         VStack(alignment: .leading, spacing: 2 * s) {
-            sectionHeader("Shared")
-            if !isCollapsed("Shared") {
-            HStack(spacing: 8 * s) {
-                Image(systemName: "plus")
-                    .font(.system(size: 12.5 * s))
-                    .foregroundStyle(Color.filetile)
-                    .frame(width: 20 * s)
-                Text(L10n.tr("Connect to Server")).font(.system(size: 13 * s))
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5 * s)
-            .contentShape(Rectangle())
-            .onTapGesture { app.showConnect = true }
-            ForEach(app.network.servers) { server in
-                HStack(spacing: 8 * s) {
-                    Image(systemName: "desktopcomputer")
-                        .font(.system(size: 12.5 * s))
-                        .foregroundStyle(Color.filetile)
-                        .frame(width: 20 * s)
-                    Text(server.name).font(.system(size: 13 * s)).lineLimit(1)
-                    Spacer(minLength: 0)
+            sectionHeader("Shared", addTitle: L10n.tr("Connect to Server")) { app.showConnect = true }
+                .task(id: isCollapsed("Shared")) {
+                    if !isCollapsed("Shared") { app.network.start() }
                 }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5 * s)
-                .contentShape(Rectangle())
-                .help(L10n.tr("Connect to \(server.name)"))
-                .onTapGesture { app.network.connect(server) }
-            }
+            if !isCollapsed("Shared") {
+                ForEach(app.network.servers) { server in
+                    HStack(spacing: 8 * s) {
+                        Image(systemName: "desktopcomputer")
+                            .font(.system(size: 12.5 * s))
+                            .foregroundStyle(Color.filetile)
+                            .frame(width: 20 * s)
+                        Text(server.name).font(.system(size: 13 * s)).lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5 * s)
+                    .contentShape(Rectangle())
+                    .help(L10n.tr("Connect to \(server.name)"))
+                    .onTapGesture { app.network.connect(server) }
+                    .contextMenu {
+                        Button(L10n.tr("Connect to \(server.name)")) { app.network.connect(server) }
+                        Button(L10n.tr("Connect to Server")) { app.showConnect = true }
+                    }
+                }
             }
         }
     }
@@ -450,7 +581,7 @@ struct SidebarView: View {
                     DropStackList(urls: app.dropStack, scale: s) { removed in
                         app.dropStack.removeAll { removed.contains($0) }
                     }
-                    .frame(height: DropStackList.rowHeight(s) * CGFloat(app.dropStack.count))
+                    .frame(height: DropStackList.rowHeight(s) * CGFloat(min(app.dropStack.count, 5)))
                     Button(L10n.tr("Clear")) { app.dropStack.removeAll() }
                         .buttonStyle(.plain)
                         .font(.system(size: 11.5 * s))
@@ -477,7 +608,7 @@ struct SidebarView: View {
     }
 }
 
-/// Drag to reorder (live, with animation), drop folders to add, right-click to remove (Favorites only).
+/// Drag to reorder (live, with animation), drop folders to add (Favorites only).
 struct FavoriteRowModifier<Card: View>: ViewModifier {
     let enabled: Bool
     let url: URL
@@ -497,9 +628,6 @@ struct FavoriteRowModifier<Card: View>: ViewModifier {
                     card
                 }
                 .onDrop(of: [.fileURL], delegate: FavoriteRowDropDelegate(url: url, dragging: $dragging, app: app))
-                .contextMenu {
-                    Button(L10n.tr("Remove from Favorites")) { app.favorites.remove(url) }
-                }
         } else {
             content
         }
