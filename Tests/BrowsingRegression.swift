@@ -305,7 +305,6 @@ extension Regression {
         try await snapshot(SettingsView(app: app, page: .browsing), name: "settings-narrow", size: NSSize(width: 600, height: 500))
         try await snapshot(CustomToolbar(app: app), name: "toolbar-narrow", size: NSSize(width: 500, height: 64))
         try await snapshot(SearchPopup(app: app, pane: app.active), name: "local-search", size: NSSize(width: 700, height: 660))
-        try await snapshot(GoToFolderPopup(app: app, pane: app.active), name: "path-completion", size: NSSize(width: 700, height: 600))
         NSApp.appearance = NSAppearance(named: .darkAqua)
         try await snapshot(SettingsView(app: app), name: "settings-general-dark", size: NSSize(width: 850, height: 680))
         try await snapshot(SettingsView(app: app, page: .browsing), name: "settings-browsing-dark", size: NSSize(width: 800, height: 650))

@@ -123,7 +123,6 @@ final class AppModel {
 
     func activateGlobalSearch() {
         showPalette = false
-        showGoToFolder = false
         showSearchPopup = false
         globalSearch.present(in: active)
     }
@@ -131,17 +130,9 @@ final class AppModel {
     func activateSearch() {
         globalSearch.dismiss()
         showPalette = false
-        showGoToFolder = false
         showSearchPopup = true
     }
     var showSearchPopup = false
-    var showGoToFolder = false
-    func activateGoToFolder() {
-        globalSearch.dismiss()
-        showPalette = false
-        showSearchPopup = false
-        showGoToFolder = true
-    }
     var showPalette = false
     var showConnect = false
     var encryptedCopyRequest: EncryptedCopyRequest?

@@ -44,7 +44,6 @@
 "Actions…" = "操作…";
 "Add" = "添加";
 "Add Text" = "添加文字";
-"Add folders to Favorites in the sidebar." = "将文件夹添加到侧边栏的个人收藏。";
 "Add to Favorites" = "添加到个人收藏";
 "After name" = "名称之后";
 "AirDrop" = "隔空投送";
@@ -70,7 +69,6 @@
 "Back" = "后退";
 "Back " = "后退 ";
 "Back (alternative)" = "后退（备用快捷键）";
-"Back in folder browser" = "返回上一个浏览位置";
 "Back — No previous folder" = "后退 — 没有上一个文件夹";
 "Back/Forward" = "后退／前进";
 "Before name" = "名称之前";
@@ -79,8 +77,6 @@
 "Both panes show the same folder." = "两个窗格显示的是同一文件夹。";
 "Both ways" = "双向";
 "Browse and find files" = "浏览和查找文件";
-"Browse parent folder" = "浏览上级文件夹";
-"Browse subfolders of " = "浏览子文件夹：";
 "Browsing" = "浏览";
 "CSV Document (.csv)" = "CSV 文档 (.csv)";
 "Calculate all folder sizes" = "计算所有文件夹大小";
@@ -108,7 +104,6 @@
 "Choose…" = "选择…";
 "Clear" = "清除";
 "Clear Search" = "清除搜索";
-"Click a name to open. Click › to browse inside." = "点击名称打开文件夹，点击 › 浏览下一级。";
 "Click a name to rename, drag to reorder." = "点击名称可重命名，拖动可调整顺序。";
 "Click to edit the full path" = "点击编辑完整路径";
 "Close" = "关闭";
@@ -117,7 +112,6 @@
 "Close Shortcuts" = "关闭快捷键";
 "Close Tab" = "关闭标签页";
 "Close Window" = "关闭窗口";
-"Close folder browser" = "关闭文件夹浏览器";
 "Cloud" = "云盘";
 "Collapse " = "收拢 ";
 "Collapse All" = "全部收拢";
@@ -274,7 +268,6 @@
 "Folder path" = "文件夹路径";
 "Folders" = "文件夹";
 "Folders to create" = "将创建的文件夹";
-"Folders you open will appear here." = "打开过的文件夹将显示在这里。";
 "Follow System" = "跟随系统";
 "Format" = "格式";
 "Forward" = "前进";
@@ -287,8 +280,6 @@
 "General" = "通用";
 "Get Info" = "显示简介";
 "Go" = "前往";
-"Go to Folder" = "前往文件夹";
-"Go to Folder…" = "前往文件夹…";
 "Green" = "绿色";
 "Grey" = "灰色";
 "Guides and shortcuts for everyday file management." = "日常文件管理的使用指南与快捷键。";
@@ -349,10 +340,8 @@
 "Loading folder…" = "正在载入文件夹…";
 "Loading…" = "正在载入…";
 "Location" = "位置";
-"Locations" = "位置";
 "Make sub-folder" = "设为子文件夹";
 "Markdown Document (.md)" = "Markdown 文档 (.md)";
-"Matching paths" = "匹配的路径";
 "Merge" = "合并";
 "Missing ZIP64 compressed size." = "缺少 ZIP64 压缩后大小。";
 "Missing ZIP64 file size." = "缺少 ZIP64 文件大小。";
@@ -407,8 +396,6 @@
 "No folders. Only the project folder is created." = "没有子文件夹，仅创建项目文件夹。";
 "No matching commands" = "没有匹配的操作";
 "No matching files or folders" = "没有匹配的文件或文件夹";
-"No matching paths" = "没有匹配的路径";
-"No subfolders" = "没有子文件夹";
 "No visible items. Hidden items may be present." = "没有可见项目，可能存在隐藏项目。";
 "Not a complete ZIP archive." = "不是完整的 ZIP 压缩包。";
 "Numbering" = "编号";
@@ -429,7 +416,6 @@
 "Open in Other Pane" = "在其他窗格中打开";
 "Open in Terminal" = "在终端中打开";
 "Open new windows with two panes" = "新窗口默认显示两个窗格";
-"Open this folder" = "打开此文件夹";
 "Open this folder in Filetile" = "在 Filetile 中打开此文件夹";
 "Open with" = "打开方式";
 "Opening…" = "正在打开…";
@@ -474,8 +460,6 @@
 "Reading" = "阅读";
 "Reading ZIP directory…" = "正在读取 ZIP 目录…";
 "Reading file…" = "正在读取文件…";
-"Recent" = "最近使用";
-"Recently opened folders" = "最近打开的文件夹";
 "Recover {0} to {1}: {2}" = "将 {0} 恢复到 {1}：{2}";
 "Red" = "红色";
 "Redo" = "重做";
@@ -657,7 +641,6 @@
 "Turbo" = "超大";
 "Two files would get the same name." = "两个文件将使用相同的名称。";
 "Two folders have the same name." = "两个文件夹的名称相同。";
-"Type or paste a path" = "输入或粘贴路径";
 "Unable to read folder · Check permissions and refresh" = "无法读取文件夹 · 请检查权限后刷新";
 "Undo" = "撤销";
 "Undo " = "撤销 ";
@@ -668,7 +651,7 @@
 "Updates and feedback" = "更新与反馈";
 "Updates download in the background and install when you quit. You can also check and install now." = "更新在后台下载，并在退出应用时安装。你也可以立即检查并安装更新。";
 "Updates from the Filetile release channel." = "从 Filetile 官方发布渠道获取更新。";
-"Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Press ⇧⌘G to browse subfolders, Favorites and recent locations; click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button." = "使用侧栏可打开收藏夹、磁盘和废纸篓。点击当前文件夹名称，可直接跳转到任一上级文件夹。在“前往”菜单中可以导航当前窗格。按 ⇧⌘G 可浏览子文件夹、个人收藏和最近访问的位置；点击窗格标题栏空白处可输入完整路径。路径输入支持中文名称和 Tab 补全。点击工具栏放大镜或按 ⌘F，可在 Spotlight 已编入索引的位置按名称查找文件和文件夹。按 Esc 收起。点击窗格标题栏的放大镜或按 ⇧⌘F，可只在该窗格中按条件筛选。将指针移到“共享”或“标签”标题上，点击右侧出现的＋可连接服务器或新建标签。将指针移到外置磁盘上可显示推出按钮。";
+"Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button." = "使用侧栏可打开收藏夹、磁盘和废纸篓。点击当前文件夹名称，可直接跳转到任一上级文件夹。在“前往”菜单中可以导航当前窗格。点击窗格标题栏空白处可输入完整路径。路径输入支持中文名称和 Tab 补全。点击工具栏放大镜或按 ⌘F，可在 Spotlight 已编入索引的位置按名称查找文件和文件夹。按 Esc 收起。点击窗格标题栏的放大镜或按 ⇧⌘F，可只在该窗格中按条件筛选。将指针移到“共享”或“标签”标题上，点击右侧出现的＋可连接服务器或新建标签。将指针移到外置磁盘上可显示推出按钮。";
 "User Guide" = "使用指南";
 "Version {0} is available." = "版本 {0} 已发布。";
 "Video" = "视频";
@@ -685,7 +668,6 @@
 "Windows, tabs and panes" = "窗口、标签页与窗格";
 "Work with files and archives" = "文件与压缩包操作";
 "Yesterday, " = "昨天，";
-"Your sidebar favorites" = "侧边栏中的个人收藏";
 "ZIP contents" = "ZIP 内容";
 "ZIP directory extends beyond the archive." = "ZIP 目录超出压缩包范围。";
 "ZIP directory not found. The archive may be incomplete or encrypted." = "未找到 ZIP 目录，压缩包可能不完整或已加密。";

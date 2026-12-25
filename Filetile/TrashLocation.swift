@@ -80,7 +80,6 @@ enum TrashLocation {
 
 extension AppModel {
     func openTrash(at url: URL = TrashLocation.home) {
-        showGoToFolder = false
         showSearchPopup = false
         active.clearSearch()
         if active.tagFilter == nil && active.currentURL.standardizedFileURL == url.standardizedFileURL { active.load() }

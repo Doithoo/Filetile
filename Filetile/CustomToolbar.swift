@@ -261,9 +261,6 @@ struct CustomToolbar: View {
         .modifier(GlobalSearchOverlay(app: app, scale: s))
         .background(WindowDragArea())
         .background(Color(nsColor: .windowBackgroundColor))
-        .popover(isPresented: Binding(get: { app.showGoToFolder }, set: { app.showGoToFolder = $0 }), arrowEdge: .bottom) {
-            GoToFolderPopup(app: app, pane: app.active)
-        }
         .contextMenu {
             Button(L10n.tr("Customize Toolbar…")) { app.showCustomize = true }
             Button(model.showLabels ? L10n.tr("Icon Only") : L10n.tr("Icon and Text")) {

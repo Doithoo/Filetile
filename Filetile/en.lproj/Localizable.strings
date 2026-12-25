@@ -44,7 +44,6 @@
 "Actions…" = "Actions…";
 "Add" = "Add";
 "Add Text" = "Add Text";
-"Add folders to Favorites in the sidebar." = "Add folders to Favorites in the sidebar.";
 "Add to Favorites" = "Add to Favorites";
 "After name" = "After name";
 "AirDrop" = "AirDrop";
@@ -70,7 +69,6 @@
 "Back" = "Back";
 "Back " = "Back ";
 "Back (alternative)" = "Back (alternative)";
-"Back in folder browser" = "Back in folder browser";
 "Back — No previous folder" = "Back — No previous folder";
 "Back/Forward" = "Back/Forward";
 "Before name" = "Before name";
@@ -79,8 +77,6 @@
 "Both panes show the same folder." = "Both panes show the same folder.";
 "Both ways" = "Both ways";
 "Browse and find files" = "Browse and find files";
-"Browse parent folder" = "Browse parent folder";
-"Browse subfolders of " = "Browse subfolders of ";
 "Browsing" = "Browsing";
 "CSV Document (.csv)" = "CSV Document (.csv)";
 "Calculate all folder sizes" = "Calculate all folder sizes";
@@ -108,7 +104,6 @@
 "Choose…" = "Choose…";
 "Clear" = "Clear";
 "Clear Search" = "Clear Search";
-"Click a name to open. Click › to browse inside." = "Click a name to open. Click › to browse inside.";
 "Click a name to rename, drag to reorder." = "Click a name to rename, drag to reorder.";
 "Click to edit the full path" = "Click to edit the full path";
 "Close" = "Close";
@@ -117,7 +112,6 @@
 "Close Shortcuts" = "Close Shortcuts";
 "Close Tab" = "Close Tab";
 "Close Window" = "Close Window";
-"Close folder browser" = "Close folder browser";
 "Cloud" = "Cloud";
 "Collapse " = "Collapse ";
 "Collapse All" = "Collapse All";
@@ -274,7 +268,6 @@
 "Folder path" = "Folder path";
 "Folders" = "Folders";
 "Folders to create" = "Folders to create";
-"Folders you open will appear here." = "Folders you open will appear here.";
 "Follow System" = "Follow System";
 "Format" = "Format";
 "Forward" = "Forward";
@@ -287,8 +280,6 @@
 "General" = "General";
 "Get Info" = "Get Info";
 "Go" = "Go";
-"Go to Folder" = "Go to Folder";
-"Go to Folder…" = "Go to Folder…";
 "Green" = "Green";
 "Grey" = "Grey";
 "Guides and shortcuts for everyday file management." = "Guides and shortcuts for everyday file management.";
@@ -349,10 +340,8 @@
 "Loading folder…" = "Loading folder…";
 "Loading…" = "Loading…";
 "Location" = "Location";
-"Locations" = "Locations";
 "Make sub-folder" = "Make sub-folder";
 "Markdown Document (.md)" = "Markdown Document (.md)";
-"Matching paths" = "Matching paths";
 "Merge" = "Merge";
 "Missing ZIP64 compressed size." = "Missing ZIP64 compressed size.";
 "Missing ZIP64 file size." = "Missing ZIP64 file size.";
@@ -407,8 +396,6 @@
 "No folders. Only the project folder is created." = "No folders. Only the project folder is created.";
 "No matching commands" = "No matching commands";
 "No matching files or folders" = "No matching files or folders";
-"No matching paths" = "No matching paths";
-"No subfolders" = "No subfolders";
 "No visible items. Hidden items may be present." = "No visible items. Hidden items may be present.";
 "Not a complete ZIP archive." = "Not a complete ZIP archive.";
 "Numbering" = "Numbering";
@@ -429,7 +416,6 @@
 "Open in Other Pane" = "Open in Other Pane";
 "Open in Terminal" = "Open in Terminal";
 "Open new windows with two panes" = "Open new windows with two panes";
-"Open this folder" = "Open this folder";
 "Open this folder in Filetile" = "Open this folder in Filetile";
 "Open with" = "Open with";
 "Opening…" = "Opening…";
@@ -474,8 +460,6 @@
 "Reading" = "Reading";
 "Reading ZIP directory…" = "Reading ZIP directory…";
 "Reading file…" = "Reading file…";
-"Recent" = "Recent";
-"Recently opened folders" = "Recently opened folders";
 "Recover {0} to {1}: {2}" = "Recover {0} to {1}: {2}";
 "Red" = "Red";
 "Redo" = "Redo";
@@ -657,7 +641,6 @@
 "Turbo" = "Turbo";
 "Two files would get the same name." = "Two files would get the same name.";
 "Two folders have the same name." = "Two folders have the same name.";
-"Type or paste a path" = "Type or paste a path";
 "Unable to read folder · Check permissions and refresh" = "Unable to read folder · Check permissions and refresh";
 "Undo" = "Undo";
 "Undo " = "Undo ";
@@ -668,7 +651,7 @@
 "Updates and feedback" = "Updates and feedback";
 "Updates download in the background and install when you quit. You can also check and install now." = "Updates download in the background and install when you quit. You can also check and install now.";
 "Updates from the Filetile release channel." = "Updates from the Filetile release channel.";
-"Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Press ⇧⌘G to browse subfolders, Favorites and recent locations; click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button." = "Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Press ⇧⌘G to browse subfolders, Favorites and recent locations; click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button.";
+"Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button." = "Use the sidebar to open favorites, disks and Trash. Click the current folder name to jump to a parent folder. Use the Go menu to navigate the active pane. Click empty space in the pane header to enter a full path. Path entry supports Chinese names and Tab completion. Click the toolbar magnifying glass or press ⌘F to find files and folders by name across locations indexed by Spotlight. Press Esc to close. Use the pane magnifying glass or ⇧⌘F to filter just that pane by criteria. Hover over Shared or Tags and click + to connect to a server or create a tag. Hover over a drive to show its eject button.";
 "User Guide" = "User Guide";
 "Version {0} is available." = "Version {0} is available.";
 "Video" = "Video";
@@ -685,7 +668,6 @@
 "Windows, tabs and panes" = "Windows, tabs and panes";
 "Work with files and archives" = "Work with files and archives";
 "Yesterday, " = "Yesterday, ";
-"Your sidebar favorites" = "Your sidebar favorites";
 "ZIP contents" = "ZIP contents";
 "ZIP directory extends beyond the archive." = "ZIP directory extends beyond the archive.";
 "ZIP directory not found. The archive may be incomplete or encrypted." = "ZIP directory not found. The archive may be incomplete or encrypted.";

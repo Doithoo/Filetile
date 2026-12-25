@@ -41,8 +41,7 @@ nonisolated struct PathCandidate: Identifiable, Equatable, Sendable {
         return URL(fileURLWithPath: value, relativeTo: URL(fileURLWithPath: base.path, isDirectory: true)).standardizedFileURL
     }
 
-    nonisolated static func list(_ text: String, base: URL, limit: Int? = 12,
-                                foldersOnly: Bool = false, showHidden: Bool = false) throws -> [PathCandidate] {
+    nonisolated static func list(_ text: String, base: URL, showHidden: Bool = false) throws -> [PathCandidate] {
         var value = try input(text)
         // Split incomplete input before standardizing: URL normalization removes
         // a trailing dot, which is also the prefix for hidden-file completion.
@@ -64,14 +63,13 @@ nonisolated struct PathCandidate: Identifiable, Equatable, Sendable {
             guard prefix.isEmpty || url.lastPathComponent.range(of: prefix, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil else { continue }
             let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
             let directory = values?.isDirectory == true && values?.isPackage != true
-            if foldersOnly && !directory { continue }
             results.append(PathCandidate(url: url.standardizedFileURL, directory: directory))
         }
         results.sort {
             if $0.directory != $1.directory { return $0.directory }
             return $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending
         }
-        return limit.map { Array(results.prefix($0)) } ?? results
+        return Array(results.prefix(12))
     }
 
     func update(showHidden: Bool = false) {

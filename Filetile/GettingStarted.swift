@@ -156,7 +156,7 @@ struct WorkspaceTips: View {
     private var context: WorkspaceTip? {
         guard active, guide.tipsEnabled, !guide.welcomePending, guide.window == nil,
               !app.showPalette, !app.showShortcuts, !app.showSearchPopup, !app.showCustomize,
-              !app.showGoToFolder, app.report == nil, app.largeFiles == nil, app.sync == nil,
+              app.report == nil, app.largeFiles == nil, app.sync == nil,
               app.pendingPaneChoice == nil, app.paneDrag == nil, app.renameTarget == nil,
               app.alert == nil, app.notice == nil else { return nil }
         let targets = app.visibleGroups.compactMap { $0.current.dropHint }

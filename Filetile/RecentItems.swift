@@ -15,7 +15,6 @@ nonisolated struct RecentItem: Codable, Equatable, Identifiable, Sendable {
     private static let legacyKey = "recentFolders.v1"
     private let defaults: UserDefaults
     private(set) var items: [RecentItem] = []
-    var folders: [URL] { items.lazy.filter(\.directory).prefix(20).map(\.url) }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -40,7 +39,6 @@ nonisolated struct RecentItem: Codable, Equatable, Identifiable, Sendable {
         save()
     }
 
-    func clearFolders() { items.removeAll(where: \.directory); save() }
     func clear() { items.removeAll(); save() }
 
     private func save() {

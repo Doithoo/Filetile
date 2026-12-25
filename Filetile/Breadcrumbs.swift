@@ -73,7 +73,6 @@ struct PaneHeader: View {
         .onChange(of: pane.id) { _, _ in editing = false; browsing = nil }
         .onChange(of: pane.columnLocation) { _, _ in editing = false; browsing = nil }
         .onChange(of: app.active.id) { _, _ in if !active { editing = false; browsing = nil } }
-        .onChange(of: app.showGoToFolder) { _, open in if open { editing = false; browsing = nil } }
         .onChange(of: app.globalSearch.isPresented) { _, open in if open { editing = false; browsing = nil } }
         .onChange(of: app.showSearchPopup) { _, open in if open { editing = false; browsing = nil } }
     }
@@ -124,7 +123,6 @@ struct PaneHeader: View {
                     group.selected = index
                     app.activate(tab)
                 } else if disclosure {
-                    app.showGoToFolder = false
                     app.showSearchPopup = false
                     app.activate(tab)
                     DispatchQueue.main.async {
@@ -251,7 +249,6 @@ struct PaneHeader: View {
 
     private func editPath() {
         browsing = nil
-        app.showGoToFolder = false
         app.showSearchPopup = false
         let target = pane
         app.activate(target)
@@ -315,7 +312,7 @@ struct FolderActions: View {
     }
 }
 
-/// The title menu walks up the path. Only Go to Folder browses directory contents.
+/// The title menu lists only ancestors of the current folder.
 private struct ParentFolderMenu: View {
     let app: AppModel
     let pane: PaneModel

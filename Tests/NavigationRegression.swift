@@ -46,50 +46,21 @@ extension Regression {
         let dir = try folder(root, "Navigation 中文")
         let nested = try folder(dir, "Projects")
         let target = try folder(nested, "设计 资料")
-        for i in 0..<18 { _ = try folder(dir, "Folder \(i)") }
-        _ = try folder(dir, ".private")
-        _ = try folder(dir, "Example.app")
         let file = try file(dir, "report.txt")
-        let model = FolderNavigationModel(base: dir, showHidden: false)
-        model.refresh()
-        try await until("folder dropdown load") { !model.loading }
-        try check(model.entries.count == 19 && model.entries.allSatisfy(\.directory), "folder dropdown lists all subfolders beyond twelve and excludes packages, files and hidden folders")
         let recent = RecentItems(defaults: defaults)
-        model.browse(nested)
-        try await until("nested folder dropdown") { !model.loading }
-        try check(model.directory == nested && model.entries.map(\.url) == [target] && recent.folders.isEmpty, "browsing inside a dropdown does not record a visited folder")
-        model.back()
-        try await until("folder browser back") { !model.loading }
-        try check(model.directory == dir && !model.canGoBack, "folder browser back restores its previous browsing location")
-        model.edit(dir.path + "/report")
-        try await until("typed file completion") { !model.loading }
-        try check(model.entries.map(\.url) == [file], "typing a path still offers matching files")
-        model.browse(nested); model.browse(dir)
-        try await until("latest browsed directory") { !model.loading }
-        try check(model.entries.contains { $0.url == nested } && !model.entries.contains { $0.url == target }, "rapid mouse browsing discards superseded directory results")
-        model.browse(dir.appending(path: "Missing"))
-        try await until("missing folder") { !model.loading }
-        try check(model.error != nil && model.entries.isEmpty, "unavailable folders show an error without stale entries")
-        model.browse(dir); model.stop()
-        try await Task.sleep(for: .milliseconds(140))
-        try check(!model.loading && model.entries.isEmpty, "closing folder navigation cancels pending reads")
         recent.record(dir, directory: true); recent.record(nested, directory: true); recent.record(dir, directory: true)
-        try check(recent.folders == [dir, nested] && RecentItems(defaults: defaults).folders == [dir, nested], "recent folders deduplicate and persist in most-recent order")
-        for i in 0..<25 { recent.record(dir.appending(path: "Folder \(i)"), directory: true) }
-        try check(recent.folders.count == 20, "recent folder history has a bounded size")
+        try check(recent.items.map(\.url) == [dir, nested] && RecentItems(defaults: defaults).items == recent.items, "recent folders deduplicate and persist in most-recent order")
         recent.clear()
-        try check(RecentItems(defaults: defaults).folders.isEmpty, "clearing recent folders persists")
+        try check(RecentItems(defaults: defaults).items.isEmpty, "clearing recent folders persists")
 
         defaults.set([nested.path, dir.path, nested.path], forKey: "recentFolders.v1")
         defaults.removeObject(forKey: "recentItems.v1")
         let mixed = RecentItems(defaults: defaults)
-        try check(mixed.folders == [nested, dir], "upgrading imports existing recent folders in order without duplicates")
+        try check(mixed.items.map(\.url) == [nested, dir] && mixed.items.allSatisfy(\.directory), "upgrading imports existing recent folders in order without duplicates")
         mixed.record(file, directory: false); mixed.record(dir, directory: true)
         mixed.record(TrashLocation.home.appending(path: "private.txt"), directory: false)
         try check(mixed.items.map(\.path) == [dir.path, file.path, nested.path]
                   && RecentItems(defaults: defaults).items == mixed.items, "file and folder opens share a persistent history, excluding Trash")
-        mixed.clearFolders()
-        try check(mixed.items.map(\.path) == [file.path], "clearing Go To folders preserves recent files")
         for i in 0..<60 { mixed.record(dir.appending(path: "file-\(i)"), directory: false) }
         try check(mixed.items.count == 50, "sidebar history stays bounded")
         mixed.clear()
@@ -135,17 +106,25 @@ extension Regression {
         window.contentView = host
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        defer { app.showGoToFolder = false; window.orderOut(nil); window.contentView = nil; window.close(); app.stop() }
+        defer { window.orderOut(nil); window.contentView = nil; window.close(); app.stop() }
         try await Task.sleep(for: .milliseconds(600))
         host.layoutSubtreeIfNeeded()
         if let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
             host.cacheDisplay(in: host.bounds, to: bitmap)
             try bitmap.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appending(path: "navigation-workspace.png"))
         }
-        app.activateGoToFolder()
-        try await Task.sleep(for: .milliseconds(400))
-        try check(app.showGoToFolder && NSApp.windows.contains { $0 !== window && $0.isVisible && String(describing: type(of: $0)).contains("Popover") },
-                  "Go To opens from the complete workspace with a customized toolbar")
+        let locations = app.groups.map { $0.current.currentURL }
+        guard let search = CommandCatalog.all.first(where: { $0.id == "globalSearch" }) else {
+            throw FileOperationSafety.failure("Missing global search in the command palette")
+        }
+        search.run(app)
+        try await until("palette opens the global search editor") {
+            let editor = window.firstResponder as? NSTextView
+            return (editor?.delegate as? NSTextField)?.identifier?.rawValue == "global-search"
+        }
+        try check(!app.showSearchPopup && app.groups.map { $0.current.currentURL } == locations,
+                  "searching from the palette preserves both panes and leaves criteria closed")
+        app.globalSearch.dismiss()
     }
 
     static func navigationUITests(_ app: AppModel, root: URL, nested: URL, target: URL) async throws {
@@ -164,7 +143,7 @@ extension Regression {
         window.contentView = host
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        defer { app.showGoToFolder = false; window.orderOut(nil); window.contentView = nil; window.close() }
+        defer { window.orderOut(nil); window.contentView = nil; window.close() }
         func click(_ window: NSWindow, x: CGFloat, fromTop: CGFloat) {
             let location = NSPoint(x: x, y: window.contentLayoutRect.height - fromTop)
             for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -178,37 +157,13 @@ extension Regression {
         }
         host.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(350))
-        app.activateGoToFolder()
-        try await until("folder browser opens") { app.showGoToFolder && popover() != nil }
-        try check(app.showGoToFolder, "Go to Folder works without a dedicated button")
-        try await Task.sleep(for: .milliseconds(350))
-        try snapshotNavigationWindow(name: "go-to-popover")
-        guard let browser = popover() else { throw FileOperationSafety.failure("Missing folder popover") }
-        click(browser, x: 142, fromTop: 109)
-        try await Task.sleep(for: .milliseconds(150))
-        try snapshotNavigationWindow(name: "go-to-favorites")
-        click(browser, x: 223, fromTop: 109)
-        try await Task.sleep(for: .milliseconds(150))
-        try snapshotNavigationWindow(name: "go-to-recent")
-        click(browser, x: 65, fromTop: 109)
-        // The fixture has one child; the right-hand disclosure browses without opening it.
-        click(browser, x: 410, fromTop: 201)
-        try await Task.sleep(for: .milliseconds(300))
-        try check(left.currentURL == nested, "mouse disclosure leaves the current pane location unchanged")
-        try snapshotNavigationWindow(name: "go-to-browsed")
-        NSApp.appearance = NSAppearance(named: .darkAqua)
-        try await Task.sleep(for: .milliseconds(100))
-        try snapshotNavigationWindow(name: "go-to-dark")
-        NSApp.appearance = NSAppearance(named: .aqua)
-        app.showGoToFolder = false
-        try await until("toolbar popover closed") { popover() == nil }
         // The location of a disclosure depends on which ancestors fit.
         let id = NSUserInterfaceItemIdentifier("breadcrumb-" + right.id.uuidString + ":" + nested.path)
         func disclosure(_ view: NSView) -> ToolbarHelpView? {
             if let tip = view as? ToolbarHelpView, tip.identifier == id, !tip.visibleRect.isEmpty { return tip }
             return view.subviews.lazy.compactMap(disclosure).first
         }
-        try await until("right disclosure layout after popover closes") {
+        try await until("right disclosure layout") {
             host.layoutSubtreeIfNeeded()
             guard let tip = disclosure(host) else { return false }
             let frame = tip.convert(tip.bounds, to: nil)

@@ -103,6 +103,12 @@ struct NavigationRegressionScene: App {
             try await Task.sleep(for: .milliseconds(300))
             track(file)
             track(go)
+            let oldBinding = go.items.contains {
+                $0.keyEquivalent.lowercased() == "g" && $0.keyEquivalentModifierMask.contains([.command, .shift])
+            }
+            try Regression.check(!oldBinding && !CommandCatalog.all.contains { $0.keys == "⇧ ⌘ G" }
+                                 && !Shortcuts.groups.flatMap(\.entries).contains { $0.keys == "⇧ ⌘ G" },
+                                 "the retired path shortcut is absent from navigation, commands and help")
             try await Regression.toolbarSceneTests(app: app, window: window)
             try await Regression.globalSearchTests(window: window, app: app, root: root)
             try await Regression.fieldFocusTests(window: window, app: app, root: root)
@@ -113,7 +119,7 @@ struct NavigationRegressionScene: App {
                 return
             }
             try Regression.check(file.item(withTitle: L10n.tr("Rename…")) != nil && file.item(withTitle: L10n.tr("Move to…")) != nil
-                                 && menu(containing: L10n.tr("Go to Folder…")) === go, "file actions and navigation live in their native menus")
+                                 && menu(containing: L10n.tr("Search This Mac")) === go, "file actions and navigation live in their native menus")
             let pane = app.active
             let other = app.groups.last!.current
             let otherURL = other.currentURL
@@ -136,7 +142,7 @@ struct NavigationRegressionScene: App {
             try await Regression.until("Go is disabled in Settings") {
                 let current = NSApp.mainMenu?.item(withTitle: goTitle)?.submenu
                 current?.update()
-                return current?.item(withTitle: L10n.tr("Go to Folder…"))?.isEnabled == false
+                return current?.item(withTitle: L10n.tr("Search This Mac"))?.isEnabled == false
             }
             settings.show(for: app)
             try Regression.check(settings.window === settingsWindow, "opening settings twice reuses the same window")
@@ -231,58 +237,25 @@ struct NavigationRegressionScene: App {
                 return
             }
 
-            func popover() -> NSWindow? {
-                NSApp.windows.first { $0 !== window && $0.isVisible && String(describing: type(of: $0)).contains("Popover") }
-            }
-            func assertOpen(_ message: String) async throws {
-                try await Regression.until(message) { app.showGoToFolder && popover() != nil }
-                try await Task.sleep(for: .milliseconds(300))
-                try Regression.check(app.showGoToFolder && popover() != nil, message)
-            }
-            func close() async throws {
-                app.showGoToFolder = false
-                try await Regression.until("scene popover closes") { popover() == nil }
-                try await Task.sleep(for: .milliseconds(100))
-            }
-
             // SwiftUI rebuilds menu items when Settings gives focus back to the workspace.
-            func openFolderBrowser() async throws {
-                let title = L10n.tr("Go to Folder…")
-                try await Regression.until("workspace regains keyboard focus") { window.isKeyWindow }
-                guard let current = menu(containing: title) else {
-                    throw FileOperationSafety.failure("Missing Go to Folder command")
-                }
-                track(current)
-                try await Regression.until("Go to Folder is enabled in the workspace") {
-                    current.update()
-                    return current.item(withTitle: title)?.isEnabled == true
-                }
-                current.performActionForItem(at: current.indexOfItem(withTitle: title))
+            try await Regression.until("workspace regains keyboard focus") { window.isKeyWindow }
+            let title = L10n.tr("Search This Mac")
+            guard let current = menu(containing: title) else {
+                throw FileOperationSafety.failure("Missing search command after closing Settings")
             }
-            try await openFolderBrowser()
-            try await assertOpen("real WindowGroup keeps Go to Folder open from the menu")
-            if let browser = popover(), let editor = browser.firstResponder as? NSTextView,
-               let path = editor.delegate as? NSTextField {
-                let value = path.stringValue
-                let y = path.convert(path.bounds, to: nil).midY
-                try await Regression.clickFieldArea(in: browser, at: NSPoint(x: 12, y: y))
-                try Regression.check(path.currentEditor() == nil && path.stringValue == value && app.showGoToFolder,
-                                     "Clicking beside the folder path ends editing and preserves the open browser")
-            } else { throw FileOperationSafety.failure("Missing Go to Folder editor") }
-            try Regression.check(window.toolbar?.isVisible != true, "system toolbar stays hidden while Go To is open")
-            try Regression.snapshotNavigationWindow(name: "go-to-scene")
-            if let browser = popover() { click(browser, x: 428, fromTop: 40) }
-            try await Regression.until("mouse closes scene popover") { !app.showGoToFolder && popover() == nil }
-            try await openFolderBrowser()
-            try await assertOpen("Go To can reopen after clicking its close button")
-            try await close()
-
+            track(current)
+            try await Regression.until("workspace search is enabled again") {
+                current.update()
+                return current.item(withTitle: title)?.isEnabled == true
+            }
+            current.performActionForItem(at: current.indexOfItem(withTitle: title))
+            try await Regression.until("workspace search opens after closing Settings") { app.globalSearch.isPresented }
+            try Regression.check(app.active.currentURL == currentFolder && !app.showSearchPopup,
+                                 "opening global search after Settings preserves the active folder")
+            app.globalSearch.dismiss()
             app.sidebarVisibility = .all
             try await Task.sleep(for: .milliseconds(500))
-            app.activateGoToFolder()
-            try await assertOpen("Go To stays open with the sidebar visible")
             try Regression.check(window.toolbar?.isVisible != true, "showing the sidebar does not restore the system toolbar")
-            try await close()
 
             app.sidebarVisibility = .detailOnly
             app.showInfo = false

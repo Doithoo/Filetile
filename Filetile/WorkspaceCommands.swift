@@ -37,9 +37,6 @@ struct WorkspaceCommands: Commands {
                 .keyboardShortcut(.upArrow, modifiers: .command)
                 .disabled(focusedWorkspace?.active.canGoUp != true)
             Divider()
-            Button(L10n.tr("Go to Folder…")) { focusedWorkspace?.activateGoToFolder() }
-                .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(focusedWorkspace == nil)
             Button(L10n.tr("AirDrop")) { focusedWorkspace?.airDrop.showNearbyDevices() }
                 .disabled(focusedWorkspace == nil)
             Divider()

@@ -22,7 +22,6 @@ enum Shortcuts {
             ("Show or Hide Hidden Files", "⇧ ⌘ ."),
             ("Search This Mac", "⌘ F"),
             ("Search by Criteria", "⇧ ⌘ F"),
-            ("Go to Folder", "⇧ ⌘ G"),
         ]),
         ShortcutGroup(title: "Files", entries: [
             ("Open", "⌘ O"),

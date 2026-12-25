@@ -46,7 +46,6 @@ struct AppCommand: Identifiable {
         AppCommand(id: "copyPath", title: L10n.tr("Copy Path"), keys: "⌥ ⌘ C", isEnabled: { $0.active.canCopyPath }) { $0.copyPath() },
         AppCommand(id: "reload", title: L10n.tr("Reload"), keys: "⌥ ⌘ R") { $0.active.refreshListing() },
         AppCommand(id: "hidden", title: L10n.tr("Show or Hide Hidden Files"), keys: "⇧ ⌘ .") { $0.active.toggleHidden() },
-        AppCommand(id: "goToFolder", title: L10n.tr("Go to Folder…"), keys: "⇧ ⌘ G") { $0.activateGoToFolder() },
         AppCommand(id: "globalSearch", title: L10n.tr("Search This Mac"), keys: "⌘ F") { $0.activateGlobalSearch() },
         AppCommand(id: "search", title: L10n.tr("Search by Criteria…"), keys: "⇧ ⌘ F") { $0.activateSearch() },
         AppCommand(id: "newTab", title: L10n.tr("New Tab"), keys: "⌘ T") { $0.newTab() },
