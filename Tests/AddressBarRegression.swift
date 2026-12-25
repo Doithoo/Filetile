@@ -8,13 +8,8 @@ extension Regression {
         left.navigate(to: root); right.navigate(to: root)
         let target = try folder(root, "设计 资料")
         let document = try file(root, "report.txt")
-        func click(_ x: CGFloat, _ y: CGFloat) {
-            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                window.sendEvent(NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: window.frame.height - y),
-                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                    context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0)!)
-            }
-        }
+        // Route table clicks through the same application monitor as status bar clicks.
+        let tablePoint = NSPoint(x: 750, y: window.frame.height - 450)
         func field(in view: NSView? = nil) -> NSTextField? {
             guard let view = view ?? window.contentView else { return nil }
             if let field = view as? NSTextField, field.identifier?.rawValue == "breadcrumb-address" { return field }
@@ -96,7 +91,7 @@ extension Regression {
         try await type(root.path + "/Missing")
         key(36, "\r")
         try await Task.sleep(for: .milliseconds(150))
-        click(750, 450)
+        try await clickFieldArea(in: window, at: tablePoint)
         try await until("outside click closes an invalid address") { field() == nil }
         try check(right.currentURL == target, "an invalid address can also be dismissed by clicking outside")
 
@@ -143,7 +138,7 @@ extension Regression {
         try clickToolbarItem("edit-path-" + right.id.uuidString, in: window, byID: true)
         try await until("blank breadcrumb space edits") { field()?.currentEditor() != nil }
         try check(field()?.stringValue == "/", "clicking blank breadcrumb space edits the full root path")
-        click(750, 450)
+        try await clickFieldArea(in: window, at: tablePoint)
         try await until("clicking table closes address") { field() == nil }
         try check(right.currentURL.path == "/", "clicking outside dismisses address suggestions without navigating")
 
