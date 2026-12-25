@@ -82,7 +82,7 @@ Click a section heading to collapse or expand it. Drag headings such as Favorite
 
 ### Browse without typing
 
-Click the current folder name to jump to any parent folder. With multiple tabs, click once to select a tab and again to see its parent folders. Choose **Go → Go to Folder…** or press <kbd>⇧⌘G</kbd> to browse subfolders, Favorites and recent folders. Click an arrow to look inside, or click a name to open that location. Right-click a folder in the file list to open it in a new tab or window.
+Click the current folder name to jump to any parent folder. With multiple tabs, click once to select a tab and again to see its parent folders. Right-click a folder in the file list to open it in a new tab or window.
 
 Use **View → Expand Selected Folders** for just a few folders, or **Collapse All Folders** to start over. If triangles are missing, switch to List View and clear the search filters. Apps and symbolic links don’t expand like regular folders. In a very large tree, open a subfolder to continue past the display limit.
 
@@ -365,7 +365,6 @@ Press <kbd>⌥⌘K</kbd> for the complete shortcut reference. If you forget a sh
 | Split left and right / top and bottom | <kbd>⌃⌘V</kbd> / <kbd>⌃⌘H</kbd> |
 | Close / reopen tab | <kbd>⌘W</kbd> / <kbd>⇧⌘T</kbd> |
 | Back / forward / enclosing folder | <kbd>⌘[</kbd> / <kbd>⌘]</kbd> / <kbd>⌘↑</kbd> |
-| Go to folder | <kbd>⇧⌘G</kbd> |
 | Search This Mac / Search by Criteria in a pane | <kbd>⌘F</kbd> / <kbd>⇧⌘F</kbd> |
 | Copy path / reload | <kbd>⌥⌘C</kbd> / <kbd>⌥⌘R</kbd> |
 | New folder / rename | <kbd>⇧⌘N</kbd> / <kbd>Return</kbd> |

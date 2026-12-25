@@ -43,7 +43,7 @@
       <a href="../#compare">比较</a></div>
       <div class="utilities">
         <a class="language" lang="en" href="../../guide/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>English</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">下载</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.1/Filetile-arm64.dmg">下载</a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="菜单"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -112,7 +112,7 @@
 <h2><a href="#install">安装与首次打开</a></h2>
 <p>打开苹果菜单中的「关于本机」，确认你的 Mac 搭载 Apple 芯片，运行 macOS 26 或更高版本。目前没有 Intel 版。</p>
 <ol type="1">
-<li><a href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">下载 Filetile 安装映像</a>，双击打开 DMG。</li>
+<li><a href="https://github.com/Doithoo/Filetile/releases/download/v0.38.1/Filetile-arm64.dmg">下载 Filetile 安装映像</a>，双击打开 DMG。</li>
 <li>将 Filetile 拖入「应用程序」，拷贝完成后推出安装映像。从「应用程序」启动 Filetile，之后也从这里打开。</li>
 <li>如果 macOS 提示无法验证开发者，确认下载来源可信后，前往「系统设置 → 隐私与安全性」，找到 Filetile，点击「仍要打开」并确认。这个选项在尝试打开后才会出现。</li>
 </ol>
@@ -157,7 +157,7 @@
 <p><strong>按文件夹调整列。</strong> 默认在名称旁显示标签，修改日期和大小随窗格宽度调整。右键点击表头，可显示「标签」或隐藏不需要的列。拖动表头调整顺序，拖动列边界改变宽度。每个标签页分别记住各文件夹的布局，两个窗格打开同一目录也互不影响。没有手动设置时，窄窗格会优先给文件名留出空间。</p>
 <p>「前往 → 后退」会恢复选择、滚动位置、排序、展开项和筛选条件。每个标签页在内存里最多保留 64 步后退记录，关闭标签页后清除。想找刚刚打开的文件或文件夹，可点侧栏「最近」。</p>
 <h3 id="不输入路径也能逐层查找">不输入路径也能逐层查找</h3>
-<p>点击当前文件夹名称，可直接跳转到任一上级文件夹。有多个标签页时，先点击切换，再点当前标签页即可查看上级路径。选择「前往 → 前往文件夹…」或按 <kbd>⇧⌘G</kbd>，可浏览子文件夹、个人收藏和最近打开的目录。点箭头继续往下找，点名称直接前往。右键点击列表里的文件夹，可以选择在新标签页或新窗口中打开。</p>
+<p>点击当前文件夹名称，可直接跳转到任一上级文件夹。有多个标签页时，先点击切换，再点当前标签页即可查看上级路径。右键点击列表里的文件夹，可以选择在新标签页或新窗口中打开。</p>
 <p>只想看几棵目录树时，多选后使用「显示 → 展开所选文件夹」，看完用「收拢所有文件夹」。看不到小三角时，请先切换到列表视图并清除搜索筛选。应用程序包和符号链接不会像普通目录一样展开。目录树达到显示上限时，进入子文件夹继续浏览。</p>
 </section>
 <section id="preview" tabindex="-1">
@@ -412,10 +412,6 @@
 <td><kbd>⌘[</kbd> / <kbd>⌘]</kbd> / <kbd>⌘↑</kbd></td>
 </tr>
 <tr>
-<td>前往文件夹</td>
-<td><kbd>⇧⌘G</kbd></td>
-</tr>
-<tr>
 <td>搜索这台 Mac / 窗格内按条件搜索</td>
 <td><kbd>⌘F</kbd> / <kbd>⇧⌘F</kbd></td>
 </tr>
@@ -542,16 +538,16 @@
   <section id="install-help" aria-labelledby="install-title" tabindex="-1" hidden>
     <button class="dismiss" aria-label="关闭">×</button>
     <h2 id="install-title">感谢下载 Filetile</h2>
-    <span class="build-info">v0.38.0 · 7.58 MB</span>
+    <span class="build-info">v0.38.1 · 7.59 MB</span>
     <ol>
       <li>在 Mac 上打开 <span>Filetile-arm64.dmg</span>。</li>
       <li>将 Filetile 拖入「应用程序」。</li>
       <li>从「应用程序」打开 Filetile。</li>
     </ol>
     <p>Filetile 尚未经过 Apple 公证。首次打开时若 macOS 无法验证开发者，请仅在信任下载来源时，前往「系统设置 → 隐私与安全性」点击「仍要打开」。</p>
-    <details><summary>SHA-256</summary><code id="digest">de83270c4d5e5b597a250267554940371e4c61673e75ddca2f553af9f5ecfbe5</code></details>
+    <details><summary>SHA-256</summary><code id="digest">fbb4ba68acdf58c38d2d5345952ab775b9376706c669c02c70029a5af0e53d03</code></details>
     <div><a href="../guide/#install">安装指南</a>
-      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.38.0/Filetile-arm64.dmg">重新下载</a>
+      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.38.1/Filetile-arm64.dmg">重新下载</a>
       <button data-copy aria-live="polite">复制 Mac 下载链接</button></div>
   </section>
 </body>

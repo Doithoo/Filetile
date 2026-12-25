@@ -32,8 +32,9 @@ source of a finding and prepare again; do not edit signed assets in place.
 3. Run `python3 scripts/build.py --test`. For updater changes, also run `python3 scripts/test-updater.py`.
 4. Commit the intended source changes with an English Conventional Commit, then push the branch to `origin` (`Doithoo/Filetile`). Do not create an upstream pull request.
 5. Run `python3 scripts/release.py`. It requires a clean checkout, runs regression checks, builds, verifies the application signature, creates the signed ZIP and appcast, builds a compressed read-only DMG from that same ZIP, mounts it to verify the application signature, contents and Applications shortcut, and records the source commit plus checksums under `.build/releases/<version>/`.
-6. Run `python3 scripts/release.py --publish`. It verifies the prepared files, signing key, pushed source commit and increasing build; uploads to a draft release; checks the uploaded assets; then makes the release public and latest. Interrupted uploads leave a draft that can be retried. Published versions are immutable: use a new version for any correction.
-7. Add the published version to the website history and rebuild the reading pages as described below.
+6. When updating the local installation, quit Filetile normally, keep a backup and install the app from the prepared archive. Verify the signature, version and build, then relaunch it before publishing.
+7. Run `python3 scripts/release.py --publish`. It verifies the prepared files, signing key, pushed source commit and increasing build; uploads to a draft release; checks the uploaded assets; then makes the release public and latest. Interrupted uploads leave a draft that can be retried. Published versions are immutable: use a new version for any correction.
+8. Check the public downloads against the prepared checksums and confirm the update feed points to the published build. Add the published version to the website history and rebuild the reading pages as described below.
 
 Git commits alone do not create installable updates. Complete the release steps after each improvement that should reach the installed app. Publishing never needs access to the upstream repository and creates no pull request there.
 
@@ -52,7 +53,7 @@ Each homepage demo lasts 15 seconds and uses one lossless WebP per language
 and appearance. Use sample files and addresses. Keep the picker, `#demo-…`
 anchors, feature links and localized step templates in both home pages in
 sync. Link each walkthrough to the corresponding guide chapter. Test all
-20 topics in both languages and appearances. Keep new topic names in
+topics in both languages and appearances. Keep new topic names in
 `metrics/worker.mjs` in sync and run `node metrics/test.mjs` before publishing.
 
 For the demos under `docs/images/demos/`, stack 1160 × 680 frames vertically

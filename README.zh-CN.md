@@ -61,7 +61,7 @@
 
 初次使用可在「帮助 → 快速上手…」重播引导，按 <kbd>⌘K</kbd> 输入操作名称就能查找命令。
 
-[全部 20 段演示](https://doithoo.github.io/Filetile/zh/#tour) · [组合工具栏按钮](https://doithoo.github.io/Filetile/zh/#demo-toolbar) · [快捷键速查](https://doithoo.github.io/Filetile/zh/guide/#shortcuts)
+[全部 19 段演示](https://doithoo.github.io/Filetile/zh/#tour) · [组合工具栏按钮](https://doithoo.github.io/Filetile/zh/#demo-toolbar) · [快捷键速查](https://doithoo.github.io/Filetile/zh/guide/#shortcuts)
 
 ## 常见问题
 

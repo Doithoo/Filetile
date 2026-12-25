@@ -134,7 +134,6 @@
   // are full workspace frames.
   const sheets = {
     toolbar: [[920, 680], [920, 680]],
-    browse: [null, [480, 520], [480, 520]],
     preview: [null, [840, 564]],
     'smart-folders': Array(3).fill([600, 590]),
     tags: Array(3).fill([400, 288]),
@@ -322,8 +321,20 @@
     syncLocation();
   }
 
+  function topicForHash(hash) {
+    // Keep existing bookmarks useful after retiring the old navigation demo.
+    if (hash === '#demo-browse') {
+      hash = '#demo-search';
+      if (location.hash === '#demo-browse') {
+        history.replaceState(history.state, '', hash);
+        document.getElementById('demo-search').scrollIntoView();
+      }
+    }
+    return topics.find(link => link.hash === hash);
+  }
+
   function fromLocation() {
-    const link = topics.find(link => link.hash === location.hash);
+    const link = topicForHash(location.hash);
     if (link) choose(link);
     else if (location.hash === '#tour') choose(topics[0]);
   }
@@ -388,7 +399,7 @@
     });
   });
   window.addEventListener('hashchange', fromLocation);
-  choose(topics.find(link => link.hash === (homeState?.demo || location.hash)) ?? topics[0]);
+  choose(topicForHash(homeState?.demo || location.hash) ?? topics[0]);
   if (homeState?.demo) {
     if (['.75', '1', '1.5'].includes(homeState.speed)) speed.value = homeState.speed;
     if (homeState.elapsed >= 0 && homeState.elapsed <= duration) time = homeState.elapsed;

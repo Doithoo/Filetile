@@ -61,7 +61,7 @@ Split a window into up to [**16 panes**](https://doithoo.github.io/Filetile/#dem
 
 Replay **Help → Quick Start** or press <kbd>⌘K</kbd> to find an action by name.
 
-[All 20 demos](https://doithoo.github.io/Filetile/#tour) · [Group toolbar buttons](https://doithoo.github.io/Filetile/#demo-toolbar) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
+[All 19 demos](https://doithoo.github.io/Filetile/#tour) · [Group toolbar buttons](https://doithoo.github.io/Filetile/#demo-toolbar) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
 
 ## Common questions
 
