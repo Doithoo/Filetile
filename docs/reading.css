@@ -49,6 +49,14 @@ html { scroll-behavior: auto }
   border-radius: 20px; background: var(--sky) center/cover, var(--soft); overflow: hidden;
 }
 .reading img { display: block; width: 100%; height: auto; border-radius: 1.24% / 2.25%; box-shadow: var(--shadow) }
+.copy-panes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 24px 0 }
+.copy-panes figure { margin: 0; min-width: 0 }
+.copy-panes picture { margin: 0; padding: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 12px }
+.copy-panes img { border-radius: 0; box-shadow: none }
+.copy-panes figcaption { text-align: center; padding: 8px 0 0; color: var(--sub); font-size: 14px; font-weight: 500 }
+@media (max-width: 650px), (min-width: 801px) and (max-width: 1020px) {
+  .copy-panes { grid-template-columns: minmax(0, 440px); justify-content: center }
+}
 /* Keep the sidebar legible when there isn't room for the adjacent pane. */
 #drop-stack img { min-height: 248px; object-fit: cover; object-position: left top }
 .reading blockquote { margin: 22px 0; padding: 16px 20px; background: var(--wash); border-radius: 14px; font-size: 15px }
@@ -74,6 +82,8 @@ footer.wrap { max-width: 1040px; border-top: 1px solid var(--line) }
 .changelog .reading section:is(:first-of-type,:target)::before { background: var(--blue); box-shadow: 0 0 0 6px var(--wash) }
 .version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px }
 .version h2 { font-size: 24px; font-variant-numeric: tabular-nums }
+.changelog .reading section h3 { margin-top: 10px; font-size: 18px; font-weight: 580 }
+.changelog .reading section p { margin-top: 6px; color: var(--sub) }
 .version time { margin-left: auto; font-size: 14px; color: var(--sub) }
 .latest { color: var(--blue); background: var(--wash); border-radius: 20px; font-size: 12px; padding: 3px 11px; font-weight: 600 }
 .related { display: inline-block; margin-top: 9px; font-size: 14px; font-weight: 500 }

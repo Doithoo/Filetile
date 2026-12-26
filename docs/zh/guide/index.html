@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filetile 使用指南</title>
-<meta name="description" content="从第一次整理下载文件开始，学习多窗格浏览、批量操作和自定义 Filetile。">
+<meta name="description" content="从第一次跨窗格拷贝文件开始，学习多窗格浏览、批量操作和自定义 Filetile。">
 <link rel="canonical" href="https://doithoo.github.io/Filetile/zh/guide/">
 <link rel="alternate" hreflang="en" href="https://doithoo.github.io/Filetile/guide/">
 <link rel="alternate" hreflang="zh-Hans" href="https://doithoo.github.io/Filetile/zh/guide/">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Filetile">
 <meta property="og:url" content="https://doithoo.github.io/Filetile/zh/guide/">
 <meta property="og:title" content="Filetile 使用指南">
-<meta property="og:description" content="从第一次整理下载文件开始，学习多窗格浏览、批量操作和自定义 Filetile。">
+<meta property="og:description" content="从第一次跨窗格拷贝文件开始，学习多窗格浏览、批量操作和自定义 Filetile。">
 <meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-zh-Hans.png?v=blue-folder">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,10 +23,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../../images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../site.css?v=handoff">
 <link rel="stylesheet" href="../../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="../../appearance.js"></script>
-<link rel="stylesheet" href="../../reading.css">
+<link rel="stylesheet" href="../../reading.css?v=handoff">
 <script src="../../navigation.js" defer></script>
 <script src="../../metrics.js" defer></script>
 <script src="../../reading.js" defer></script>
@@ -36,15 +36,19 @@
   <nav aria-label="主导航">
     <div class="bar wrap">
       <a href="../" class="brand"><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/icon-dark.webp?v=blue-folder"><img class="icon" src="../../images/icon.webp?v=blue-folder" alt="" width="26" height="26"></picture>Filetile</a>
-      <div id="links"><a href="../#features">多窗格</a>
-      <a href="../#tour">演示</a>
-      <a href="../#tools">功能一览</a>
-      <a href="../guide/" aria-current="page">使用指南</a>
-      <a href="../changelog/">更新记录</a>
-      <a href="../#compare">比较</a></div>
+      <div id="links">
+        <a href="../#features">多窗格</a>
+        <a href="../#tour">演示</a>
+        <a href="../#try">互动体验</a>
+        <a href="../#tools">功能</a>
+        <a href="../guide/" aria-current="page">使用指南</a>
+        <a href="../changelog/">更新记录</a>
+        <a class="github" href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer" aria-label="GitHub（在新标签页打开）">GitHub ↗</a>
+      </div>
       <div class="utilities">
+        <a class="github" href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer" aria-label="GitHub（在新标签页打开）">GitHub ↗</a>
         <a class="language" lang="en" href="../../guide/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>English</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.3/Filetile-arm64.dmg">下载</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.3/Filetile-arm64.dmg"><span>下载</span><span>获取 Mac 版</span></a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="菜单"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -100,14 +104,14 @@
       </header>
 <section id="start" tabindex="-1">
 <h2><a href="#start">第一次整理文件</a></h2>
-<p>先试试把下载的照片挑出来，拷贝到一个新文件夹。两个位置并排打开，原图和副本就能随时对照。</p>
-<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-two.webp"><img src="../../images/zh-Hans-two.webp" width="1680" height="945" alt="项目与照片并排打开，左上角的暂存区已收集 Brief.pdf 和 Alpine.jpg" loading="lazy"></picture>
+<p>先试着拷贝一份文件，保留原件。可以用 Mac 上任意两个文件夹。这里以把 <strong>Atlas</strong> 里的 <strong>Brief.pdf</strong> 拷贝到 <strong>Exports</strong> 为例。</p>
+<div class="copy-panes"><figure><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-origin.webp"><img src="../../images/zh-Hans-origin.webp" width="480" height="344" alt="来源在左侧：在 Atlas 里选中 Brief.pdf" loading="lazy"></picture><figcaption>左侧来源 · 选中 Brief.pdf</figcaption></figure><figure><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-destination.webp"><img src="../../images/zh-Hans-destination.webp" width="480" height="344" alt="目的地在右侧：把文件拖到 Exports 列表下方的空白处" loading="lazy"></picture><figcaption>右侧目的地 · 拖到列表下方</figcaption></figure></div>
 <ol type="1">
-<li><strong>打开来源。</strong> 点左边的窗格，在侧栏选择「下载」。选中一张照片，按 <kbd>空格</kbd> 预览，再按一次关闭。</li>
-<li><strong>准备目的地。</strong> 点击右边的窗格，打开「图片」。右键点击空白处，新建一个名为「旅行精选」的文件夹，双击进入。只有一个窗格时，先右键点击空白处，选择「垂直分割（左右）」。</li>
-<li><strong>保留原图。</strong> 回到左侧，按住 <kbd>⌘</kbd> 点选几张照片。按住 <kbd>⌥</kbd> 拖到右侧，确认提示为拷贝后松开鼠标，再松开按键。</li>
+<li><strong>并排打开两个文件夹。</strong> 如果只有一个窗格，右键点击空白处，选择「垂直分割（左右）」。左边打开来源文件夹，右边打开目的地。</li>
+<li><strong>确认文件。</strong> 在左边选中文件，按 <kbd>空格</kbd> 预览，再按一次关闭。</li>
+<li><strong>保留原件，拷贝到右边。</strong> 按住 <kbd>⌥</kbd>，把文件拖到右侧列表下方的空白处。确认显示拷贝提示后，先松开鼠标，再松开按键。现在两边应该都能看到这个文件。</li>
 </ol>
-<p>选中右侧的副本，就可以试试<a href="#rename">批量重命名</a>或<a href="#images">裁剪图片</a>。还没安装？从<a href="#install">安装与首次打开</a>开始。</p>
+<p><a href="../#demo-files">看拷贝与撤销演示</a> · <a href="#install">安装 Filetile</a></p>
 </section>
 <section id="install" tabindex="-1">
 <h2><a href="#install">安装与首次打开</a></h2>
@@ -152,7 +156,7 @@
 <p><strong>切换视图。</strong> 点击工具栏中带上下小箭头的视图图标，或打开菜单栏的「显示」，选择图标视图（<kbd>⌘1</kbd>）、列表视图（<kbd>⌘2</kbd>）或画廊视图（<kbd>⌘4</kbd>）。勾选项跟随当前窗格。每个标签页分别记住各文件夹的视图，同一目录也可以一边用列表，一边用画廊。</p>
 <p><strong>挑选照片。</strong> 选中一张照片，按 <kbd>⌘4</kbd>，点击底部缩略图或用 <kbd>←</kbd>、<kbd>→</kbd> 逐张浏览。大图按原比例完整显示。空间充足时，支持的照片下方会显示原图像素尺寸和文件大小。按住 Shift 连选，或按住 ⌘ 点选多张缩略图，再将选中项拖到另一个窗格或暂存区。按空格键可快速查看，包括系统支持的文档和视频。</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-gallery.webp"><img src="../../images/zh-Hans-gallery.webp" width="1160" height="680" alt="画廊显示 Bay.jpg 大图与缩略图，左侧保留项目列表" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/zh/#demo-gallery">观看画廊选片演示</a></p>
+<p><a href="../#demo-gallery">观看画廊选片演示</a></p>
 <p><strong>知道路径时</strong>，点击窗格标题栏空白处，就能复制或改写完整路径。输入中文、带空格的路径或相对路径，按方向键选择候选，按 <kbd>Tab</kbd> 补全，按回车前往。也可以右键点击当前文件夹名称，选择「编辑路径」。</p>
 <p><strong>逐层查看时</strong>，在列表视图点击文件夹左侧的小三角，或用左右方向键收拢、展开。「显示 → 展开所有文件夹」作用于当前窗格。目录很大时可停止展开。要看应用内部的文件，右键点击该应用，选择「显示包内容」。</p>
 <p><strong>按文件夹调整列。</strong> 默认在名称旁显示标签，修改日期和大小随窗格宽度调整。右键点击表头，可显示「标签」或隐藏不需要的列。拖动表头调整顺序，拖动列边界改变宽度。每个标签页分别记住各文件夹的布局，两个窗格打开同一目录也互不影响。没有手动设置时，窄窗格会优先给文件名留出空间。</p>
@@ -234,7 +238,7 @@
 <h2><a href="#smart-folders">搜索与智能文件夹</a></h2>
 <p><strong>搜索这台 Mac。</strong> 点击顶部工具栏的放大镜或按 <kbd>⌘F</kbd>，输入文件名或文件夹名的一部分。搜索覆盖 Spotlight 已编入索引的位置，不限于已打开的文件夹。结果下方会显示所在路径。点击结果即可打开，也可以按 <kbd>↑</kbd> / <kbd>↓</kbd> 选择后按 <kbd>回车</kbd> 打开。点击结果右侧的文件夹图标，可在当前窗格中定位并选中原件。按 <kbd>Esc</kbd> 或点击外部即可收起搜索，保留原有窗格内容。</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-search.webp"><img src="../../images/zh-Hans-search.webp" width="526" height="268" alt="全局搜索结果显示 Atlas 和所在路径" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/zh/#demo-search">观看全局搜索演示</a></p>
+<p><a href="../#demo-search">观看全局搜索演示</a></p>
 <p><strong>只搜索一个窗格。</strong> 点击窗格标题栏的放大镜或按 <kbd>⇧⌘F</kbd>，按名称、类型、扩展名、日期或大小筛选。可以选择包含子文件夹，也可以把常用条件保存到侧栏。</p>
 <h3 id="例子收集下载的-pdf">例子：收集下载的 PDF</h3>
 <ol type="1">
@@ -295,7 +299,7 @@
 <h3 id="用隔空投送把照片发到-iphone">用隔空投送把照片发到 iPhone</h3>
 <p>在当前窗格选中照片，点击「个人收藏」里的「隔空投送」。如果照片分散在多个文件夹，先把它们收集到暂存区，再从暂存区多选并拖到「隔空投送」上。此时只投送拖入的项目。最后在 macOS 弹出的窗口中选择你的 iPhone。取消投送不会移动原件，也不会清空暂存区。</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-airdrop.webp"><img src="../../images/zh-Hans-airdrop.webp" width="600" height="324" alt="暂存区已选中两份文件，下方是隔空投送入口" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/zh/#demo-airdrop">观看隔空投送演示</a></p>
+<p><a href="../#demo-airdrop">观看隔空投送演示</a></p>
 <p>选择「前往 → 隔空投送」可直接在访达查看附近设备。经常使用时，可通过「自定义工具栏」添加「隔空投送」，也可以按 <kbd>⌘K</kbd> 搜索它。</p>
 <p>右键点击「隔空投送」，可以另选文件，或在保留当前选择的同时前往访达查看附近设备。找不到设备时，请检查双方的无线局域网、蓝牙及接收方的隔空投送设置。隐藏入口后，可到「设置 → 窗口与工具栏」重新开启「在侧边栏显示隔空投送」。</p>
 <h3 id="其他共享和打开方式">其他共享和打开方式</h3>
@@ -365,7 +369,7 @@
 <h3 id="自由组合工具栏按钮">自由组合工具栏按钮</h3>
 <p>右键点击工具栏，选择「自定义工具栏…」。顶部会实时预览调整效果。点击「可用项目」里的图标可添加或移除按钮。</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../../images/zh-Hans-dark-toolbar.webp"><img src="../../images/zh-Hans-toolbar.webp" width="880" height="660" alt="自定义工具栏预览中，快速查看与隔空投送共用一组" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/zh/#demo-toolbar">观看工具栏分组演示</a></p>
+<p><a href="../#demo-toolbar">观看工具栏分组演示</a></p>
 <ul>
 <li>把一个图标拖到另一个上面即可组合，每组最多五个按钮。组内拖动可以调整顺序，拖到组间空隙可以单独显示。</li>
 <li>点击或右键点击编辑区的图标，可以与左侧或右侧组合、单独显示或解散整组。后退与前进、菜单、搜索、标题和间隔独立显示。信息面板按钮固定在最右侧。</li>
@@ -488,7 +492,7 @@
 <p>文件操作在本机执行。检查更新会连接 GitHub，更新组件不会上传文件内容或发送系统配置报告。</p>
 <p>离线时可查看「帮助 → Filetile 帮助」。如果遇到可重复的问题，选择「帮助 → 报告问题…」，写清所在视图、操作步骤、预期和实际结果。草稿包含应用和系统版本，确认提交后才会发送。</p>
 <h3 id="评价与匿名统计">评价与匿名统计</h3>
-<p>选择「帮助 → 评价 Filetile…」<a href="https://doithoo.github.io/Filetile/zh/#feedback">分享使用感受</a>。评分可以跳过。链接会打开可编辑的 GitHub 草稿，提交后你的 GitHub 账号与评价会公开显示。请先移除私人信息。是否同意官网引用，另行勾选。</p>
+<p>选择「帮助 → 评价 Filetile…」<a href="../#feedback">分享使用感受</a>。展开「分享使用体验」，可选填星级。点击「写下评价」会打开可编辑的 GitHub 草稿，提交后你的 GitHub 账号与评价会公开显示。请先移除私人信息。是否同意官网引用，另行勾选。</p>
 <p>「设置 → 隐私与权限 → 分享匿名使用统计」默认关闭。开启后，应用在进入前台时每个 UTC 日最多发送一次计数，区分首次开启、普通活跃、首次开启后第 7 天或第 30 天回访。为避免重复统计，关闭后仍在本机保留日期，但会停止发送。不发送文件操作、路径或设备标识。</p>
 <p>官网按语言统计页面加载次数、来源大类、演示选择、下载与反馈入口点击。统计服务不接收来源网址或星级。点击页脚「网站统计」可在当前浏览器关闭；若浏览器启用「请勿跟踪」或全局隐私控制，官网也会停用统计。网站和应用的开关相互独立。</p>
 <p>Cloudflare 处理网络请求时会接触 IP 地址。Filetile 在 D1 中只保存 UTC 日期、事件名称和总次数，最多保留 400 天。汇总快照可长期保留以观察趋势。计数无法识别个人或确认安装成功。</p>

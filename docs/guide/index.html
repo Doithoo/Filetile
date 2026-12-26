@@ -23,10 +23,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../site.css?v=handoff">
 <link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="../appearance.js"></script>
-<link rel="stylesheet" href="../reading.css">
+<link rel="stylesheet" href="../reading.css?v=handoff">
 <script src="../navigation.js" defer></script>
 <script src="../metrics.js" defer></script>
 <script src="../reading.js" defer></script>
@@ -36,15 +36,19 @@
   <nav aria-label="Main">
     <div class="bar wrap">
       <a href="../" class="brand"><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/icon-dark.webp?v=blue-folder"><img class="icon" src="../images/icon.webp?v=blue-folder" alt="" width="26" height="26"></picture>Filetile</a>
-      <div id="links"><a href="../#features">Workspace</a>
-      <a href="../#tour">Demos</a>
-      <a href="../#tools">Features</a>
-      <a href="../guide/" aria-current="page">User guide</a>
-      <a href="../changelog/">What’s new</a>
-      <a href="../#compare">Compare</a></div>
+      <div id="links">
+        <a href="../#features">Workspace</a>
+        <a href="../#tour">Demos</a>
+        <a href="../#try">Try it</a>
+        <a href="../#tools">Features</a>
+        <a href="../guide/" aria-current="page">User guide</a>
+        <a href="../changelog/">What’s new</a>
+        <a class="github" href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
+      </div>
       <div class="utilities">
+        <a class="github" href="https://github.com/Doithoo/Filetile" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub ↗</a>
         <a class="language" lang="zh-CN" href="../zh/guide/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>简体中文</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.3/Filetile-arm64.dmg">Download</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.3/Filetile-arm64.dmg"><span>Download</span><span>Get for Mac</span></a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Menu"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -100,14 +104,14 @@
       </header>
 <section id="start" tabindex="-1">
 <h2><a href="#start">Organize your first folder</a></h2>
-<p>Pick a few photos in Downloads and copy them into an album. With both folders open side by side, you can check the copies against the originals as you go.</p>
-<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-two.webp"><img src="../images/en-two.webp" width="1680" height="945" alt="Drop Stack holds Brief.pdf and Alpine.jpg beside the Projects and Landscapes panes" loading="lazy"></picture>
+<p>Try copying one file without moving the original. Use any two folders on your Mac. Here, we’ll copy <strong>Brief.pdf</strong> from <strong>Atlas</strong> to <strong>Exports</strong>.</p>
+<div class="copy-panes"><figure><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-origin.webp"><img src="../images/en-origin.webp" width="480" height="344" alt="Source on the left: Brief.pdf selected in Atlas" loading="lazy"></picture><figcaption>Select Brief.pdf on the left</figcaption></figure><figure><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-destination.webp"><img src="../images/en-destination.webp" width="480" height="344" alt="Destination on the right: empty space below the files in Exports" loading="lazy"></picture><figcaption>Drop below the list in Exports</figcaption></figure></div>
 <ol type="1">
-<li><strong>Find the originals.</strong> Click the left pane, then Downloads in the sidebar. Select a photo and press <kbd>Space</kbd> to preview it. Press again to close.</li>
-<li><strong>Make room for the album.</strong> Click the right pane and open Pictures. Right-click empty space, create a folder called Trip Picks and double-click it. If you only have one pane, right-click empty space first and choose <strong>Split Vertically (Left / Right)</strong>.</li>
-<li><strong>Keep the originals.</strong> Hold <kbd>⌘</kbd> and click a few photos on the left. Hold <kbd>⌥</kbd> while dragging them to the right. Check that the hint says Copy, then release the mouse before releasing the key.</li>
+<li><strong>Open both folders.</strong> If you have one pane, right-click empty space and choose <strong>Split Vertically (Left / Right)</strong>. Open the source folder on the left and the destination on the right.</li>
+<li><strong>Check the original.</strong> Select a file on the left. Press <kbd>Space</kbd> to preview it, then press it again to close.</li>
+<li><strong>Copy it across.</strong> Hold <kbd>⌥</kbd> and drag the file to empty space below the list on the right. Check for the copy indicator, then release the mouse before releasing the key. The file should now appear on both sides.</li>
 </ol>
-<p>Try <a href="#rename">renaming the copies</a> or <a href="#images">cropping a cover photo</a>. Still need to install Filetile? Start with <a href="#install">installation</a>.</p>
+<p><a href="../#demo-files">Watch the copy and undo demo</a> · <a href="#install">Install Filetile</a></p>
 </section>
 <section id="install" tabindex="-1">
 <h2><a href="#install">Install and open Filetile</a></h2>
@@ -152,7 +156,7 @@
 <p><strong>Choose a view.</strong> Click the view icon with the two small chevrons in the toolbar, or open <strong>View</strong> in the menu bar. Choose <strong>Icon View</strong> (<kbd>⌘1</kbd>), <strong>List View</strong> (<kbd>⌘2</kbd>) or <strong>Gallery View</strong> (<kbd>⌘4</kbd>). The checkmark follows the active pane. Each tab remembers your choice for each folder, so you can use a list and a gallery side by side, even for the same folder.</p>
 <p><strong>Pick a set of photos.</strong> Select a photo and press <kbd>⌘4</kbd>. Click a thumbnail or use <kbd>←</kbd> and <kbd>→</kbd> to compare images. The large preview fits the whole image. When space allows, you’ll see the original pixel dimensions and file size for supported photos. Hold Shift to select a range, or ⌘-click individual thumbnails. Drag the selection into another pane or Drop Stack. Press Space for Quick Look, including supported documents and videos.</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-gallery.webp"><img src="../images/en-gallery.webp" width="1160" height="680" alt="Bay.jpg in Gallery with the project list on the left" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/#demo-gallery">Watch the Gallery demo</a></p>
+<p><a href="../#demo-gallery">Watch the Gallery demo</a></p>
 <p><strong>Go straight to a path.</strong> Click empty space in the pane header to copy or edit the full path. Spaces, Chinese characters and relative paths work too. Use the arrow keys to select a suggestion, <kbd>Tab</kbd> to complete it and Return to go. You can also right-click the current folder name and choose <strong>Edit path</strong>.</p>
 <p><strong>Browse a folder tree.</strong> In List View, click a folder’s triangle or use the left and right arrow keys. Choose <strong>View → Expand All Folders</strong> for the active pane. You can stop expansion in a large tree. To inspect an app’s internal files, right-click it and choose <strong>Show Package Contents</strong>.</p>
 <p><strong>Choose columns for this folder.</strong> Tags appear next to names by default. Right-click a heading to show Tags or hide other columns. Drag headings to reorder them and edges to resize. Each tab remembers a layout for each folder, even with the same folder open in two panes. Without a saved layout, narrow panes give names priority.</p>
@@ -234,7 +238,7 @@
 <h2><a href="#smart-folders">Search and Smart Folders</a></h2>
 <p><strong>Search This Mac.</strong> Click the toolbar magnifying glass or press <kbd>⌘F</kbd> and type part of a file or folder name. Matches come from locations indexed by Spotlight, even outside your open folders. Each match shows its parent path. Click a match or use <kbd>↑</kbd> / <kbd>↓</kbd> and <kbd>Return</kbd> to open it. Click the folder icon beside a match to select the original in the active pane. Press <kbd>Esc</kbd> or click outside to close the search without changing your panes.</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-search.webp"><img src="../images/en-search.webp" width="526" height="268" alt="Atlas in the toolbar search results with its parent path" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/#demo-search">Watch the Search This Mac demo</a></p>
+<p><a href="../#demo-search">Watch the Search This Mac demo</a></p>
 <p><strong>Search one pane.</strong> Click the magnifying glass in the pane header or press <kbd>⇧⌘F</kbd> to filter by name, kind, extension, date or size. You can include subfolders and save the search in the sidebar.</p>
 <h3 id="example-keep-track-of-downloaded-pdfs">Example: keep track of downloaded PDFs</h3>
 <ol type="1">
@@ -295,7 +299,7 @@
 <h3 id="send-photos-to-your-iphone-with-airdrop">Send photos to your iPhone with AirDrop</h3>
 <p>Select the photos in the active pane and click <strong>AirDrop</strong> in Favorites. To send items from several folders together, collect them in Drop Stack, select them there and drag them onto AirDrop. Only the dragged items are shared. Choose your iPhone in the macOS window. Cancelling leaves the originals and Drop Stack untouched.</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-airdrop.webp"><img src="../images/en-airdrop.webp" width="600" height="324" alt="Two files selected in Drop Stack above the AirDrop shortcut" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/#demo-airdrop">Watch the AirDrop demo</a></p>
+<p><a href="../#demo-airdrop">Watch the AirDrop demo</a></p>
 <p>Choose <strong>Go → AirDrop</strong> to browse nearby devices in Finder. To share from the toolbar, add AirDrop in <strong>Customize Toolbar</strong>. You can also press <kbd>⌘K</kbd> and search for AirDrop.</p>
 <p>Right-click <strong>AirDrop</strong> to choose other files or view nearby devices in Finder without clearing your selection. If a device is missing, check Wi-Fi, Bluetooth and the receiving device’s AirDrop settings. To bring back a hidden shortcut, turn on <strong>Show AirDrop in sidebar</strong> in <strong>Settings → Window &amp; Toolbar</strong>.</p>
 <h3 id="other-ways-to-share-and-open-items">Other ways to share and open items</h3>
@@ -365,7 +369,7 @@
 <h3 id="group-toolbar-buttons">Group toolbar buttons</h3>
 <p>Right-click the toolbar and choose <strong>Customize Toolbar…</strong>. The preview shows how your buttons will look. Click an available item to add or remove it.</p>
 <picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/en-dark-toolbar.webp"><img src="../images/en-toolbar.webp" width="880" height="660" alt="Quick Look and AirDrop grouped in the toolbar preview" loading="lazy"></picture>
-<p><a href="https://doithoo.github.io/Filetile/#demo-toolbar">Watch the toolbar grouping demo</a></p>
+<p><a href="../#demo-toolbar">Watch the toolbar grouping demo</a></p>
 <ul>
 <li>Drag one button onto another to share a background. Each group holds up to five actions. Drag within a group to reorder it, or drop in a gap to keep a button separate.</li>
 <li>Click or right-click a button in the editing strip to join a neighboring group, show it separately or ungroup a whole set. Back/Forward, menus, Search, the title and spacers stay separate. The info panel button stays on the right.</li>
@@ -488,7 +492,7 @@
 <p>File operations run locally. Update checks contact GitHub. The updater doesn’t upload file contents or send a system profile.</p>
 <p>Offline? Open <strong>Help → Filetile Help</strong>. To report a reproducible problem, choose <strong>Help → Report an Issue…</strong> and describe the view, steps, expected result and actual result. The editable draft includes app and macOS versions. Nothing is sent until you submit it.</p>
 <h3 id="reviews-and-anonymous-counts">Reviews and anonymous counts</h3>
-<p>Choose <strong>Help → Review Filetile…</strong> to <a href="https://doithoo.github.io/Filetile/#feedback">share your experience</a>. Stars are optional. The link opens an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.</p>
+<p>Choose <strong>Help → Review Filetile…</strong> to <a href="../#feedback">share your experience</a>. Expand <strong>Share your experience</strong>, optionally select a rating, then choose <strong>Write a review</strong> to open an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.</p>
 <p><strong>Settings → Privacy &amp; Access → Share anonymous usage counts</strong> is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.</p>
 <p>The website counts page loads by language, broad referrer categories, demo selections and download or feedback clicks. It sends neither the referring URL nor your rating to the counter. Use <strong>Site counts</strong> in the footer to opt out in this browser. Do Not Track and Global Privacy Control also disable counting. The site and app settings are independent.</p>
 <p>Cloudflare processes network requests, including IP addresses. Filetile stores only UTC dates, event names and totals in D1 for up to 400 days. Aggregate snapshots may be retained longer for trends. Counts cannot identify individual users or confirm installations.</p>

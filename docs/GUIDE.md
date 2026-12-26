@@ -4,15 +4,17 @@
 
 ## <a id="start"></a>Organize your first folder
 
-Pick a few photos in Downloads and copy them into an album. With both folders open side by side, you can check the copies against the originals as you go.
+Try copying one file without moving the original. Use any two folders on your Mac. Here, we’ll copy **Brief.pdf** from **Atlas** to **Exports**.
 
-![Drop Stack holds Brief.pdf and Alpine.jpg beside the Projects and Landscapes panes](images/en-two.webp)
+![Source on the left: Brief.pdf selected in Atlas](images/en-origin.webp)
 
-1. **Find the originals.** Click the left pane, then Downloads in the sidebar. Select a photo and press <kbd>Space</kbd> to preview it. Press again to close.
-2. **Make room for the album.** Click the right pane and open Pictures. Right-click empty space, create a folder called Trip Picks and double-click it. If you only have one pane, right-click empty space first and choose **Split Vertically (Left / Right)**.
-3. **Keep the originals.** Hold <kbd>⌘</kbd> and click a few photos on the left. Hold <kbd>⌥</kbd> while dragging them to the right. Check that the hint says Copy, then release the mouse before releasing the key.
+![Destination on the right: empty space below the files in Exports](images/en-destination.webp)
 
-Try [renaming the copies](#rename) or [cropping a cover photo](#images). Still need to install Filetile? Start with [installation](#install).
+1. **Open both folders.** If you have one pane, right-click empty space and choose **Split Vertically (Left / Right)**. Open the source folder on the left and the destination on the right.
+2. **Check the original.** Select a file on the left. Press <kbd>Space</kbd> to preview it, then press it again to close.
+3. **Copy it across.** Hold <kbd>⌥</kbd> and drag the file to empty space below the list on the right. Check for the copy indicator, then release the mouse before releasing the key. The file should now appear on both sides.
+
+[Watch the copy and undo demo](https://doithoo.github.io/Filetile/#demo-files) · [Install Filetile](#install)
 
 ## <a id="install"></a>Install and open Filetile
 
@@ -402,7 +404,7 @@ Offline? Open **Help → Filetile Help**. To report a reproducible problem, choo
 
 ### Reviews and anonymous counts
 
-Choose **Help → Review Filetile…** to [share your experience](https://doithoo.github.io/Filetile/#feedback). Stars are optional. The link opens an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.
+Choose **Help → Review Filetile…** to [share your experience](https://doithoo.github.io/Filetile/#feedback). Expand **Share your experience**, optionally select a rating, then choose **Write a review** to open an editable GitHub draft. Submitting it publishes your GitHub profile and review. Remove private details first. The separate checkbox allows a quotation on this site.
 
 **Settings → Privacy & Access → Share anonymous usage counts** is off by default. If enabled, the app sends a single event at most once per UTC day when activated. It marks the first opt-in and returns exactly 7 or 30 days later. Dates are kept on your Mac, including after disabling, to avoid duplicates. No file activity, paths or device identifiers are included. Turning it off stops future requests.
 

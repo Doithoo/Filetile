@@ -69,6 +69,10 @@ pointer positions and highlights in `docs/tours.js` to those frames. Start
 the three steps at 0, 5 and 10 seconds. Check the sheet bounds in
 `docs/story.js` at phone and desktop widths, in both appearances.
 
+The opening guide illustrations show the left and right panes of the
+second frame of the files demo. Crop 480 × 344 at (200, 745) and (680, 745)
+in each strip for the origin and destination images respectively.
+
 Drop Stack uses a compact sprite instead. Capture five 1160 × 640 states:
 empty stack, brief added, photo added, Exports selected, and both files
 copied. In the 1640 × 1280 sprite, put the first and last states at
@@ -78,8 +82,10 @@ If the layout changes, check pointer positions in `docs/story.js` and
 patch offsets in `docs/story.css`. Preview the demo at phone width too.
 
 After publishing, prepend a row to `scripts/site-releases.csv` with the version
-without the v prefix, the UTC publication date, a guide anchor, and concise
-Chinese and English summaries. Put the main changes in two or three short
+without the v prefix, the UTC publication date, an optional guide anchor,
+Chinese and English summaries, then short Chinese and English titles.
+Describe the actual change in each title. Leave the guide field empty
+when no chapter applies. Put the main changes in two or three short
 sentences for the homepage. Quote fields containing commas. This index
 contains public releases only; the app still uses `docs/releases/<version>.md`.
 

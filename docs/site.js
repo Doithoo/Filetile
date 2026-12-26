@@ -53,6 +53,24 @@ function introduceHeadline() {
 
 introduceHeadline();
 
+// Keep the installer in the navigation. On phones offer a link to revisit on a Mac.
+const shareMobile = document.querySelector('.share-mobile');
+shareMobile.hidden = document.querySelector('.try-mobile').hidden = false;
+shareMobile.onclick = async () => {
+  const demo = activeDemo();
+  const shareDemo = location.hash === '#tour' || location.hash.startsWith('#demo-') || demo !== '#demo-drop-stack';
+  const url = location.origin + location.pathname + (shareDemo ? demo : '');
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Filetile', url });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  await copySiteLink(shareMobile, url);
+};
+
 const motionObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     entry.target.classList.toggle('running', entry.isIntersecting);
@@ -190,7 +208,16 @@ const move = samples.querySelector('.move-demo');
 const archive = samples.querySelector('.archive-art');
 const zip = samples.querySelector('.zip-demo');
 const printButton = samples.querySelector('.packing button');
+const heading = samples.querySelector('.archive h3');
+const description = samples.querySelector('.archive p');
+const initialHeading = heading.textContent;
+const initialDescription = description.textContent;
+const ratios = [...samples.querySelectorAll('.ratios input')];
+const search = samples.querySelector('.sample-search');
+const [type, period] = search.querySelectorAll('select');
+const translateSample = (en, zh) => zhSamples ? zh : en;
 let selectedPhoto;
+let appliedNames;
 
 function inspect(file) {
   selectedPhoto = file;
@@ -198,13 +225,14 @@ function inspect(file) {
     button.setAttribute('aria-pressed', String(button === file));
   }
   const name = file.dataset.preview;
-  inspector.setAttribute('aria-label', (zhSamples ? '快速查看：' : 'Quick Look: ') + name);
+  inspector.setAttribute('aria-label', translateSample('Preview photo: ', '点按预览：') + name);
   for (const img of samples.querySelectorAll('.transfer img, .landscape img, .packing img')) {
     img.src = file.querySelector('img').src;
   }
-  printButton.querySelector('span').textContent = name;
-  printButton.setAttribute('aria-label', zhSamples ? '添加到压缩包：' + name : 'Add to archive: ' + name);
   photoPicker.querySelector('output').textContent = (sampleFiles.indexOf(file) + 1) + ' / ' + sampleFiles.length;
+  for (const button of search.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.photo === name));
+  }
   showTransfer('undo');
   pack(false, true);
 }
@@ -248,18 +276,37 @@ dialog.addEventListener('keydown', event => {
 const pattern = document.querySelector('.pattern');
 const prefix = pattern.querySelector('input');
 const digits = pattern.querySelector('select');
-const names = document.querySelectorAll('.rename strong');
-function showNames() {
+const names = [...samples.querySelectorAll('.rename strong')];
+const applyNames = samples.querySelector('[data-apply]');
+const undoNames = samples.querySelector('.rename [data-undo]');
+const renameStatus = samples.querySelector('.rename-status');
+function proposedNames() {
   const base = prefix.value.trim();
-  names.forEach((name, index) => {
-    const counter = String(index + 1).padStart(Number(digits.value), '0');
-    name.textContent = (base ? base + '_' : '') + counter + '.jpg';
+  return names.map((_, i) => {
+    const counter = String(i + 1).padStart(Number(digits.value), '0');
+    return (base ? base + '_' : '') + counter + '.jpg';
   });
 }
-prefix.disabled = digits.disabled = false;
+function showNames() {
+  const proposed = proposedNames();
+  const applied = appliedNames && proposed.every((name, i) => name === appliedNames[i]);
+  names.forEach((name, i) => { name.textContent = proposed[i]; });
+  applyNames.disabled = !!applied;
+  undoNames.disabled = !appliedNames;
+  renameStatus.textContent = applied ? translateSample('Names applied to all three copies.', '三张副本已改名。')
+    : appliedNames ? translateSample('Preview only. Apply to update the copies.', '仅预览，确认后才会更改副本名称。') : '';
+}
+function setNames(next) {
+  appliedNames = next;
+  showNames();
+  updateCover();
+}
+prefix.disabled = digits.disabled = applyNames.parentElement.hidden = false;
 prefix.addEventListener('input', showNames);
 digits.addEventListener('change', showNames);
-showNames();
+applyNames.onclick = () => setNames(proposedNames());
+undoNames.onclick = () => setNames(null);
+for (const input of ratios) input.onchange = updateCover;
 
 const filters = document.querySelector('.filters');
 const groups = document.querySelectorAll('[data-group]');
@@ -287,30 +334,6 @@ allTools.onclick = () => {
   if (!expanded) filters.scrollIntoView({ block: 'start' });
 };
 
-// The full, accessible feature list lives in the catalog below the tour.
-const ribbon = document.querySelector('.ribbon');
-const toggle = ribbon.querySelector('button');
-const rows = [document.createElement('div'), document.createElement('div')];
-document.querySelectorAll('.catalog [data-example]').forEach((feature, index) => {
-  const chip = document.createElement('span');
-  chip.append(feature.querySelector('svg').cloneNode(true), feature.dataset.example);
-  rows[index % 2].append(chip);
-});
-for (const row of rows) {
-  const track = document.createElement('div');
-  track.className = 'track';
-  // Three identical sets keep even the widest view filled while one set slides past.
-  track.append(row, row.cloneNode(true), row.cloneNode(true));
-  ribbon.querySelector('.tracks').append(track);
-}
-const pauseLabel = toggle.getAttribute('aria-label');
-toggle.onclick = () => {
-  const paused = ribbon.classList.toggle('paused');
-  toggle.setAttribute('aria-label', paused ? toggle.dataset.resume : pauseLabel);
-};
-ribbon.hidden = false;
-motionObserver.observe(ribbon);
-
 // Closing a long answer above the new one can pull its question behind the nav.
 for (const item of document.querySelectorAll('.faq details')) {
   const summary = item.querySelector('summary');
@@ -328,7 +351,7 @@ for (const item of document.querySelectorAll('.faq details')) {
 const homeSections = [...document.querySelectorAll('#features, main > section, #footer')];
 const homeLanguage = document.querySelector('.language');
 const homeKey = 'filetile.return';
-const activeDemo = () => document.querySelector('[data-demo][aria-current]')?.hash;
+const activeDemo = () => '#demo-' + document.querySelector('.tour-picker select').value;
 function readingSection() {
   return homeSections.findLast(el => el.getBoundingClientRect().top <= 110);
 }
@@ -351,7 +374,7 @@ function syncLocation() {
   if (homeLanguage.hash !== hash) homeLanguage.hash = hash;
   if (lastSection === section) return;
   lastSection = section;
-  const id = section?.id === 'try' ? 'tour' : section?.id;
+  const id = section?.id;
   document.dispatchEvent(new CustomEvent('sectionchange', { detail: id }));
 }
 window.addEventListener('scroll', syncLocation, { passive: true });
@@ -369,6 +392,11 @@ document.addEventListener('click', event => {
     at: Date.now(), section: section?.id,
     offset: section ? (80 - section.getBoundingClientRect().top) / section.offsetHeight : 0,
     demo: activeDemo(), cover: selectedPhoto.dataset.preview,
+    sample: {
+      ratio: ratios.find(input => input.checked).value, prefix: prefix.value, digits: digits.value,
+      names: appliedNames, type: type.value, period: period.value, transfer: transfer.dataset.result,
+      packed: archive.classList.contains('included'), canUndo: !zip.querySelector('[data-undo]').disabled
+    },
     speed: document.querySelector('.demo-options select').value,
     elapsed: document.querySelector('.transport input').valueAsNumber,
     paused: document.querySelector('[data-play]').dataset.action !== 'pause',
@@ -410,8 +438,6 @@ const homeState = restoreHome();
 
 // The six examples use only bundled samples. No file picker or file reads.
 function setupSmartFolder() {
-  const search = document.querySelector('.sample-search');
-  const [type, period] = search.querySelectorAll('select');
   const files = [['Brief.pdf', 1], ['Invoice.pdf', 5], ['Notes.pdf', 16],
     ['Alpine.jpg', 2], ['Bay.jpg', 9], ['Dunes.jpg', 20]];
   type.disabled = period.disabled = false;
@@ -421,18 +447,26 @@ function setupSmartFolder() {
     search.querySelector('ul').replaceChildren(...hits.map(([name, age]) => {
       const li = document.createElement('li');
       const match = sampleFiles.find(file => file.dataset.preview === name);
-      if (match) li.append(match.querySelector('img').cloneNode());
-      else li.classList.add('pdf');
       const date = document.createElement('span');
       date.textContent = zhSamples ? age + ' 天前' : age + (age === 1 ? ' day ago' : ' days ago');
-      li.append(name, date);
+      if (match) {
+        const button = document.createElement('button');
+        button.dataset.photo = name;
+        button.setAttribute('aria-pressed', String(match === selectedPhoto));
+        button.append(match.querySelector('img').cloneNode(), name, date);
+        button.onclick = () => { if (match !== selectedPhoto) inspect(match); };
+        li.append(button);
+      } else {
+        li.classList.add('pdf');
+        li.append(name, date);
+      }
       return li;
     }));
   }
   search.onchange = matchFiles;
-  matchFiles();
+  return matchFiles;
 }
-setupSmartFolder();
+const refreshMatches = setupSmartFolder();
 
 function showTransfer(action) {
   const name = selectedPhoto.dataset.preview;
@@ -443,14 +477,47 @@ function showTransfer(action) {
   move.querySelector('[data-undo]').disabled = action === 'undo';
 }
 
+function coverName() {
+  return appliedNames?.[sampleFiles.indexOf(selectedPhoto)] ?? selectedPhoto.dataset.preview;
+}
+
+// Prints stay original. Only the selected copy takes the crop into the ZIP.
+function updateCover() {
+  const ratio = ratios.find(input => input.checked).value;
+  samples.dataset.ratio = ratio;
+  const i = sampleFiles.indexOf(selectedPhoto);
+  names.forEach((name, index) => name.parentElement.classList.toggle('cover', index === i));
+  const name = coverName();
+  const label = selectedPhoto.dataset.preview + ' · ' + ratio;
+  samples.querySelector('.landscape').setAttribute('aria-label', translateSample('Crop preview: ', '裁剪预览：') + label);
+  printButton.querySelector('span').textContent = name;
+  printButton.setAttribute('aria-label', translateSample('Add to archive: ', '添加到压缩包：') + name + ' · ' + ratio);
+  showArchive(name);
+}
+
+function showArchive(filename) {
+  const included = archive.classList.contains('included');
+  const output = zip.querySelector('output');
+  output.textContent = 'Atlas.zip · Brief.pdf';
+  heading.textContent = included ? translateSample('The cover is in.', '封面也装进去了。') : initialHeading;
+  description.textContent = included ? translateSample(
+    'Your cover is in Atlas.zip alongside the brief. Remove it to try another photo. The original stays put.',
+    '封面已和项目说明一起放进 Atlas.zip。想换一张？直接移除，原图还在。'
+  ) : initialDescription;
+  if (included) {
+    const name = document.createElement('strong');
+    name.textContent = filename;
+    output.append(' + ', name, ' · ' + samples.dataset.ratio);
+  }
+}
+
 function pack(included, reset = false) {
-  const name = selectedPhoto.dataset.preview;
   printButton.draggable = !included;
   printButton.disabled = included;
   zip.querySelector('[data-undo]').disabled = reset;
-  zip.querySelector('[data-add]').textContent = included ? (zhSamples ? '移除照片' : 'Remove photo') : (zhSamples ? '添加照片' : 'Add photo');
+  zip.querySelector('[data-add]').textContent = included ? translateSample('Remove photo', '移除照片') : translateSample('Add photo', '添加照片');
   archive.classList.toggle('included', included);
-  zip.querySelector('output').textContent = 'Atlas.zip · Brief.pdf' + (included ? ' + ' + name : '');
+  updateCover();
 }
 
 move.hidden = zip.hidden = false;
@@ -463,7 +530,7 @@ zip.querySelector('[data-undo]').onclick = () => pack(!archive.classList.contain
 
 // Only the on-page print can be dropped here, never a file from the computer.
 const sampleType = 'application/x-filetile-sample';
-printButton.ondragstart = event => event.dataTransfer.setData(sampleType, selectedPhoto.dataset.preview);
+printButton.ondragstart = event => event.dataTransfer.setData(sampleType, coverName());
 archive.ondragover = event => {
   if (!event.dataTransfer.types.includes(sampleType)) return;
   event.preventDefault();
@@ -473,9 +540,28 @@ archive.ondragleave = printButton.ondragend = () => archive.classList.remove('ov
 archive.ondrop = event => {
   event.preventDefault();
   archive.classList.remove('over');
-  if (event.dataTransfer.getData(sampleType) === selectedPhoto.dataset.preview) pack(true);
+  if (event.dataTransfer.getData(sampleType) === coverName()) pack(true);
 };
-inspect(selectedPhoto ?? sampleFiles[0]);
+function restoreSamples(file, state = {}) {
+  type.value = state.type ?? 'JPG';
+  period.value = state.period ?? '30';
+  refreshMatches();
+  prefix.value = state.prefix ?? prefix.defaultValue;
+  digits.value = state.digits ?? '2';
+  const ratio = ratios.find(input => input.value === state.ratio) ?? ratios.find(input => input.defaultChecked);
+  ratio.checked = true;
+  appliedNames = state.names;
+  showNames();
+  inspect(file);
+  if (state.transfer) showTransfer(state.transfer);
+  if (state.packed || state.canUndo) pack(state.packed, !state.canUndo);
+}
+restoreSamples(selectedPhoto ?? sampleFiles[0], homeState?.sample);
+zip.querySelector('.restart').onclick = () => {
+  restoreSamples(sampleFiles[0]);
+  inspector.focus({ preventScroll: true });
+  samples.scrollIntoView({ block: 'start' });
+};
 
 // Drafts are editable on GitHub. Neither selecting a star nor opening a
 // draft counts as a review; only the submitted issue is used for ratings.

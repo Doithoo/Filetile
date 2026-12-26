@@ -12,13 +12,24 @@
   const playback = transport.querySelector('button');
   const scrubber = transport.querySelector('input');
   const timer = transport.querySelector('output');
-  const steps = document.querySelectorAll('.instructions button');
+  const list = tour.querySelector('.instructions ol');
+  const steps = [...list.querySelectorAll('button')];
+  // Keep the player and title steady when descriptions wrap to different heights.
+  const descriptions = steps.map(step => step.nextElementSibling);
+  let activeStep = 0;
+  let slack = [];
+  const measureSteps = new ResizeObserver(() => {
+    const heights = descriptions.map(p => p.getBoundingClientRect().height);
+    const tallest = Math.max(...heights);
+    slack = heights.map(height => (tallest - height) + 'px');
+    list.style.paddingBottom = slack[activeStep];
+  });
+  descriptions.forEach(p => measureSteps.observe(p));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = Number(scrubber.max);
   const picker = tour.querySelector('.tour-picker');
-  const categories = [...picker.querySelectorAll('button')];
-  const lists = [...picker.querySelectorAll('.tour-topics')];
-  const topics = [...picker.querySelectorAll('[data-demo]')];
+  const menu = picker.querySelector('select');
+  const topics = [...menu.options];
   const advance = transport.querySelector('.advance');
   const frames = camera.querySelector('.frames');
   const clip = camera.querySelector('.clip');
@@ -59,17 +70,17 @@
     outgoing = null;
     if (!previous) return;
     if (reduced.matches) return previous.remove();
-    const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 230);
+    const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 280);
     fade.onfinish = fade.oncancel = () => previous.remove();
   }
   const timelines = demoTimelines(zh);
   const title = tour.querySelector('h2');
   const intro = tour.querySelector('header p');
-  const guide = tour.querySelector('.instructions a');
+  const guide = tour.querySelector('.guide-link');
   const stack = {
     title: title.textContent, intro: intro.cloneNode(true),
-    steps: [...steps].map(step => [step.lastChild.data, step.nextElementSibling.textContent]),
-    href: guide.getAttribute('href'), link: guide.textContent
+    steps: steps.map(step => [step.lastChild.data, step.nextElementSibling.textContent]),
+    href: guide.getAttribute('href')
   };
   let topic = 'drop-stack';
   let ready = false;
@@ -82,6 +93,7 @@
     [12.2, 72, 154], [13.7, 788, 354], [14.5, 766, 230], [15, 766, 230]
   ];
   let time = 0;
+  let displayedTime;
   let playing = !reduced.matches;
   let visible = false;
   let frame, last, width, height;
@@ -174,12 +186,19 @@
     if (!ready) return;
     if (topic === 'drop-stack') drawStack(t);
     else drawClip(t);
-    const starts = stops();
-    steps.forEach((button, i) => {
-      const active = String(t >= starts[i] && (i === starts.length - 1 || t < starts[i + 1]));
-      if (button.getAttribute('aria-pressed') !== active) button.setAttribute('aria-pressed', active);
-    });
-    if (scrubber.valueAsNumber !== Math.round(t * 10) / 10) scrubber.value = t;
+    const step = stops().findLastIndex(start => t >= start);
+    if (activeStep !== step) {
+      steps[activeStep].setAttribute('aria-pressed', 'false');
+      steps[step].setAttribute('aria-pressed', 'true');
+      activeStep = step;
+      list.style.paddingBottom = slack[step] ?? '';
+    }
+    const tenths = Math.round(t * 10);
+    if (tenths !== displayedTime) {
+      displayedTime = tenths;
+      scrubber.value = tenths / 10;
+      scrubber.style.setProperty('--played', tenths * 10 / duration + '%');
+    }
     const text = '0:' + String(Math.floor(t)).padStart(2, '0') + ' / 0:15';
     if (timer.value !== text) timer.value = text;
   }
@@ -217,11 +236,12 @@
     steps.forEach((step, i) => {
       step.lastChild.data = labels?.[i].textContent ?? stack.steps[i][0];
       step.nextElementSibling.textContent = labels?.[i].nextElementSibling.textContent ?? stack.steps[i][1];
-      step.setAttribute('aria-pressed', 'false');
+      step.setAttribute('aria-pressed', String(i === 0));
     });
+    activeStep = 0;
+    list.style.paddingBottom = slack[0] ?? '';
     const link = template?.querySelector('a');
     guide.href = link?.getAttribute('href') ?? stack.href;
-    guide.textContent = link?.textContent ?? stack.link;
   }
 
   function setReady(value, busy = !value) {
@@ -246,6 +266,7 @@
     outgoing = null;
     status.hidden = false;
     film.hidden = true;
+    list.style.paddingBottom = '';
     playing = false;
     setReady(false, false);
   }
@@ -275,24 +296,19 @@
     loaded();
   }
 
-  function choose(link, reset = true) {
+  function choose(option, reset = true) {
+    outgoing?.remove();
+    outgoing = null;
     if (ready && visible && !reduced.matches) {
       outgoing = film.cloneNode(true);
       outgoing.classList.add('outgoing');
       film.after(outgoing);
     }
     generation++;
-    topic = link.dataset.demo;
-    lists.forEach((list, i) => {
-      list.hidden = !list.contains(link);
-      categories[i].setAttribute('aria-pressed', String(!list.hidden));
-    });
-    topics.forEach(item => {
-      if (item === link) item.setAttribute('aria-current', 'true');
-      else item.removeAttribute('aria-current');
-    });
-    const next = topics[(topics.indexOf(link) + 1) % topics.length];
-    options.querySelector('.counter').textContent = String(topics.indexOf(link) + 1).padStart(2, '0') + ' / ' + topics.length;
+    topic = menu.value = option.value;
+    picker.querySelector('.topic-name').textContent = option.textContent;
+    const next = topics[(menu.selectedIndex + 1) % topics.length];
+    options.querySelector('.counter').textContent = String(menu.selectedIndex + 1).padStart(2, '0') + ' / ' + topics.length;
     nextDemo.textContent = (zh ? '下一段：' : 'Up next: ') + next.textContent + ' ›';
     advance.title = advance.getAttribute('aria-label') + ': ' + next.textContent;
     if (reset) {
@@ -314,10 +330,10 @@
     }
   }
 
-  function select(link) {
-    document.dispatchEvent(new CustomEvent('demoselect', { detail: link.dataset.demo }));
-    history.replaceState(null, '', link.hash);
-    choose(link);
+  function select(option) {
+    document.dispatchEvent(new CustomEvent('demoselect', { detail: option.value }));
+    history.replaceState(null, '', '#demo-' + option.value);
+    choose(option);
     syncLocation();
   }
 
@@ -330,7 +346,7 @@
         document.getElementById('demo-search').scrollIntoView();
       }
     }
-    return topics.find(link => link.hash === hash);
+    return topics.find(option => '#demo-' + option.value === hash);
   }
 
   function fromLocation() {
@@ -339,20 +355,10 @@
     else if (location.hash === '#tour') choose(topics[0]);
   }
 
-  categories.forEach((button, i) => {
-    button.onclick = () => select(lists[i].firstElementChild);
-  });
-  topics.forEach(link => {
-    link.onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      select(link);
-    };
-  });
+  menu.onchange = () => select(menu.selectedOptions[0]);
   nextDemo.onclick = () => { advance.focus({ preventScroll: true }); advance.click(); };
   advance.onclick = () => {
-    const i = topics.findIndex(link => link.dataset.demo === topic);
-    select(topics[(i + 1) % topics.length]);
+    select(topics[(menu.selectedIndex + 1) % topics.length]);
   };
   playback.onclick = () => {
     if (time === duration) {
@@ -386,7 +392,7 @@
   document.addEventListener('visibilitychange', () => setPlayback(playing));
   reduced.addEventListener('change', () => { if (reduced.matches) setPlayback(false); });
   document.addEventListener('themechange', () => {
-    if (topic !== 'drop-stack') choose(topics.find(link => link.dataset.demo === topic), false);
+    if (topic !== 'drop-stack') choose(menu.selectedOptions[0], false);
   });
   sprite.addEventListener('load', loadStack);
   sprite.addEventListener('error', () => { if (topic === 'drop-stack') failed(); });

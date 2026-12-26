@@ -49,11 +49,15 @@ def update_home(zh, release):
     version = release["version"]
     size = f'{release["size"] / 1_000_000:.2f} MB'
     home = path.read_text()
-    spec = (f'<p class="spec"><span><a href="changelog/#v{version}">v{version}</a> · {size}</span>'
-            f'<span>macOS 26+ · {"Apple 芯片" if zh else "Apple silicon"}</span>'
-            f'<a href="guide/#install">{"安装指南" if zh else "Install guide"} ›</a>'
-            f'<button class="copy-mac" hidden aria-live="polite">{"复制 Mac 下载链接" if zh else "Copy Mac link"}</button></p>')
-    home = re.sub(r'<p class="spec">.*?</p>', spec, home)
+    specs = iter([
+        f'<span>macOS 26+ · {"Apple 芯片" if zh else "Apple silicon"}</span><span>{size}</span>',
+        f'<span><a href="changelog/#v{version}">v{version}</a> · {size}</span>'
+        f'<span>macOS 26+ · {"Apple 芯片" if zh else "Apple silicon"}</span>',
+    ])
+    home, count = re.subn(r'(<p class="spec">).*?(?=<a href="guide/#install">)',
+                          lambda m: m[1] + next(specs), home)
+    if count != 2:
+        raise ValueError(f"Expected hero and download specifications in {path}")
     home = re.sub(r'https://github.com/Doithoo/Filetile/releases/(?:latest/download|download/v[\d.]+)/Filetile-arm64.dmg',
                   DMG.format(version), home)
     home = re.sub(r'  "softwareVersion": ".*?",', f'  "softwareVersion": "{version}",', home)
@@ -99,19 +103,32 @@ def guide(zh, assets, release):
             if not (DOCS / "images" / filename).is_file():
                 raise ValueError(f"Missing guide image {filename} in {source}")
         width, height = {
+            "origin.webp": (480, 344), "destination.webp": (480, 344),
             "stack.webp": (677, 288), "airdrop.webp": (600, 324),
             "gallery.webp": (1160, 680), "search.webp": (526, 268),
             "toolbar.webp": (880, 660), "appearance.webp": (770, 580),
         }.get(mode, (1680, 945))
-        return (f'<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
-                f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>')
+        markup = (
+            f'<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
+            f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>'
+        )
+        captions = {
+            "origin.webp": ("Select Brief.pdf on the left", "左侧来源 · 选中 Brief.pdf"),
+            "destination.webp": ("Drop below the list in Exports", "右侧目的地 · 拖到列表下方"),
+        }
+        if mode in captions:
+            return f'<figure>{markup}<figcaption>{captions[mode][zh]}</figcaption></figure>'
+        return markup
 
     chapters = {}
     for key, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
         if key in chapters:
             raise ValueError(f"Duplicate chapter {key}")
         body = re.sub(r'<p><img src="images/([^"]+)" alt="([^"]+)" /></p>', picture, body)
-        body = body.replace(SITE + ("zh/" if zh else "") + "changelog/", "../changelog/")
+        if key == "start":
+            body = re.sub(r"(<figure>.*?</figure>)\s*(<figure>.*?</figure>)",
+                          r'<div class="copy-panes">\1\2</div>', body, flags=re.S)
+        body = body.replace(SITE + ("zh/" if zh else ""), "../")
         body = body.replace("https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg",
                             DMG.format(release["version"]))
         chapters[key] = (title, body.strip())
@@ -152,13 +169,17 @@ def releases(chapters, zh):
             last = day
             versions.add(version)
             key = "v" + version
-            title = chapters[topic][0]
+            if not row["title_zh"] or not row["title_en"] or (topic and topic not in chapters):
+                raise ValueError(f"Check release title or related guide for {version}")
+            title = escape(row["title_zh" if zh else "title_en"])
+            related = (f'\n<a class="related" href="../guide/#{topic}">{chapters[topic][0]} '
+                       '<span aria-hidden="true">›</span></a>') if topic else ""
             body = escape(row["zh" if zh else "en"])
             label_in_index = f"{version} <small>{title}</small>"
             yield group, key, label_in_index, f"""<div class="version"><h2><a href="#{key}">{version}</a></h2>{latest}
 <time datetime="{day}">{label}</time></div>
-<p>{body}</p>
-<a class="related" href="../guide/#{topic}">{title} <span aria-hidden="true">›</span></a>"""
+<h3>{title}</h3>
+<p>{body}</p>{related}"""
 
 
 def render(zh, slug, entries):
@@ -172,7 +193,7 @@ def render(zh, slug, entries):
     if slug == "guide":
         title = tr("User guide", "使用指南")
         desc = tr("Learn to browse folders side by side, organize files and customize Filetile on your Mac.",
-                  "从第一次整理下载文件开始，学习多窗格浏览、批量操作和自定义 Filetile。")
+                  "从第一次跨窗格拷贝文件开始，学习多窗格浏览、批量操作和自定义 Filetile。")
         search = tr("Search the guide", "搜索使用指南")
         intro = tr("New to Filetile?", "初次使用？") + ' <a href="#install">' + tr("Install on your Mac", "安装 Filetile") + ' ›</a>'
     else:
@@ -237,10 +258,10 @@ def render(zh, slug, entries):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="{assets}site.css">
+<link rel="stylesheet" href="{assets}site.css?v=handoff">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
-<link rel="stylesheet" href="{assets}reading.css">
+<link rel="stylesheet" href="{assets}reading.css?v=handoff">
 <script src="{assets}navigation.js" defer></script>
 <script src="{assets}metrics.js" defer></script>
 <script src="{assets}reading.js" defer></script>
