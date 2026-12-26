@@ -235,7 +235,8 @@ def render(zh, slug, entries):
 <meta property="og:image:alt" content="{tr('Filetile for Mac: two folders in one window', 'Filetile：在一个 Mac 窗口中并排浏览两个文件夹')}">
 <meta property="og:locale" content="{tr('en_US', 'zh_CN')}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{assets}images/filetile.png?v=panes">
+<link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg">
 <link rel="stylesheet" href="{assets}site.css">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
