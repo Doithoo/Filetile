@@ -1,4 +1,4 @@
-<h1 align="center"><img src="https://doithoo.github.io/Filetile/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="https://doithoo.github.io/Filetile/images/filetile-dark.png"><img src="https://doithoo.github.io/Filetile/images/filetile.png?v=panes" width="54" height="54" align="absmiddle" alt=""></picture> Filetile</h1>
 
 <p align="center">
   A free, open-source multi-pane file manager for Mac.<br>

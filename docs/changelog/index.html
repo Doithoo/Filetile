@@ -15,13 +15,13 @@
 <meta property="og:url" content="https://doithoo.github.io/Filetile/changelog/">
 <meta property="og:title" content="What’s new — Filetile for Mac">
 <meta property="og:description" content="Explore Filetile for Mac release notes, improvements and fixes by version.">
-<meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-en.png">
+<meta property="og:image" content="https://doithoo.github.io/Filetile/images/social-en.png?v=panes">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Filetile for Mac: two folders in one window">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../images/filetile.png">
+<link rel="icon" href="../images/filetile.png?v=panes">
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="../appearance.js"></script>
@@ -34,7 +34,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <nav aria-label="Main">
     <div class="bar wrap">
-      <a href="../" class="brand"><img class="icon" src="../images/icon.webp" alt="" width="26" height="26">Filetile</a>
+      <a href="../" class="brand"><picture><source data-dark media="(prefers-color-scheme: dark)" srcset="../images/icon-dark.webp"><img class="icon" src="../images/icon.webp?v=panes" alt="" width="26" height="26"></picture>Filetile</a>
       <div id="links"><a href="../#features">Workspace</a>
       <a href="../#tour">Demos</a>
       <a href="../#tools">Features</a>
@@ -43,7 +43,7 @@
       <a href="../#compare">Compare</a></div>
       <div class="utilities">
         <a class="language" lang="zh-CN" href="../zh/changelog/"><svg class="i-globe" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>简体中文</a>
-        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.1/Filetile-arm64.dmg">Download</a>
+        <a class="small primary" href="https://github.com/Doithoo/Filetile/releases/download/v0.38.2/Filetile-arm64.dmg">Download</a>
         <button class="menu" hidden aria-controls="links" aria-expanded="false" aria-label="Menu"><svg class="i-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
     </div>
@@ -59,6 +59,7 @@
         <p role="status" hidden>No matches. Try another term.</p>
         <div class="topics">
 <h3>December 2026</h3>
+<a href="#v0.38.2">0.38.2 <small>Panes, tabs and windows</small></a>
 <a href="#v0.38.1">0.38.1 <small>Paths and folder views</small></a>
 <a href="#v0.38.0">0.38.0 <small>Share, open and copy paths</small></a>
 <a href="#v0.37.0">0.37.0 <small>Updates and help</small></a>
@@ -159,8 +160,14 @@
         <h1>What’s new</h1>
         <p>Choose Filetile → Check for Updates… <a href="../guide/#updates">How to update ›</a></p>
       </header>
+<section id="v0.38.2" tabindex="-1">
+<div class="version"><h2><a href="#v0.38.2">0.38.2</a></h2><span class="latest">Latest</span>
+<time datetime="2026-12-26">December 26, 2026</time></div>
+<p>Look for the blue file organizer in your Dock. Its three panes echo the way you browse folders side by side. The icon adapts to light, dark and tinted appearances in macOS.</p>
+<a class="related" href="../guide/#panes">Panes, tabs and windows <span aria-hidden="true">›</span></a>
+</section>
 <section id="v0.38.1" tabindex="-1">
-<div class="version"><h2><a href="#v0.38.1">0.38.1</a></h2><span class="latest">Latest</span>
+<div class="version"><h2><a href="#v0.38.1">0.38.1</a></h2>
 <time datetime="2026-12-25">December 25, 2026</time></div>
 <p>Removed the separate folder navigation dialog. Press ⌘F to search this Mac by name. If you know the path, click empty space in the pane header to paste it or use Tab to complete it.</p>
 <a class="related" href="../guide/#browse">Paths and folder views <span aria-hidden="true">›</span></a>
@@ -745,16 +752,16 @@
   <section id="install-help" aria-labelledby="install-title" tabindex="-1" hidden>
     <button class="dismiss" aria-label="Close">×</button>
     <h2 id="install-title">Thanks for downloading Filetile</h2>
-    <span class="build-info">v0.38.1 · 7.59 MB</span>
+    <span class="build-info">v0.38.2 · 6.77 MB</span>
     <ol>
       <li>Open <span>Filetile-arm64.dmg</span> on your Mac.</li>
       <li>Drag Filetile to Applications.</li>
       <li>Launch Filetile from Applications.</li>
     </ol>
     <p>Filetile isn’t notarized by Apple. If macOS can’t verify the developer on first launch, choose System Settings → Privacy & Security → Open Anyway only if you trust the download.</p>
-    <details><summary>SHA-256</summary><code id="digest">fbb4ba68acdf58c38d2d5345952ab775b9376706c669c02c70029a5af0e53d03</code></details>
+    <details><summary>SHA-256</summary><code id="digest">e859f3c92a0e0b75021c24d68f561c208f12603d1c1d1562e40ae7742f82be7b</code></details>
     <div><a href="../guide/#install">Install guide</a>
-      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.38.1/Filetile-arm64.dmg">Retry download</a>
+      <a download href="https://github.com/Doithoo/Filetile/releases/download/v0.38.2/Filetile-arm64.dmg">Retry download</a>
       <button data-copy aria-live="polite">Copy Mac link</button></div>
   </section>
 </body>

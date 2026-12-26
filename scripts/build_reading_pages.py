@@ -193,7 +193,8 @@ def render(zh, slug, entries):
     # The footer's back-to-top link belongs to the current page.
     footer = re.sub(r'href="(?=#(?!top")|guide/|changelog/)', 'href="../', footer)
     nav = nav.replace('href="#top"', 'href="../"').replace('href="#', 'href="../#').replace('../#main', '#main')
-    nav = nav.replace('src="' + tr("", "../") + 'images/', f'src="{assets}images/')
+    for attr in ("src", "srcset"):
+        nav = nav.replace(f'{attr}="{tr("", "../")}images/', f'{attr}="{assets}images/')
     other = tr("../zh/", "../../") + slug + "/"
     nav = re.sub(r'(class="language" lang="[^"]+" href=")[^"]+', r'\g<1>' + other, nav)
     for path in ("guide", "changelog"):
@@ -228,13 +229,13 @@ def render(zh, slug, entries):
 <meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png">
+<meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png?v=panes">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{tr('Filetile for Mac: two folders in one window', 'Filetile：在一个 Mac 窗口中并排浏览两个文件夹')}">
 <meta property="og:locale" content="{tr('en_US', 'zh_CN')}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{assets}images/filetile.png">
+<link rel="icon" href="{assets}images/filetile.png?v=panes">
 <link rel="stylesheet" href="{assets}site.css">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
