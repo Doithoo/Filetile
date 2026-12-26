@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
+<h1 align="center"><img src="https://doithoo.github.io/Filetile/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
 
 <p align="center">
   A free, open-source multi-pane file manager for Mac.<br>
@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg"><img src=".github/readme/en-download.svg" alt="Download Filetile for Mac (DMG)"></a>&nbsp;
-  <a href="https://doithoo.github.io/Filetile/#demo-drop-stack"><img src=".github/readme/en-demos.svg" alt="Watch Filetile demos"></a>
+  <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg"><img src="https://doithoo.github.io/Filetile/images/readme/en-download.svg" alt="Download Filetile for Mac (DMG)"></a>&nbsp;
+  <a href="https://doithoo.github.io/Filetile/#demo-drop-stack"><img src="https://doithoo.github.io/Filetile/images/readme/en-demos.svg" alt="Watch Filetile demos"></a>
 </p>
 
 <p align="center">
@@ -17,10 +17,12 @@
   <a href="README.zh-CN.md" lang="zh-CN">中文</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/en-dark-workspace.webp">
-  <img src=".github/readme/en-workspace.webp" alt="Filetile with Projects and Landscapes open side by side, two files in Drop Stack and a preview of Alpine.jpg on the right.">
-</picture>
+<a href="https://doithoo.github.io/Filetile/#features">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://doithoo.github.io/Filetile/images/readme/en-dark-workspace.webp">
+    <img src="https://doithoo.github.io/Filetile/images/readme/en-workspace.webp" alt="Filetile with Projects and Landscapes open side by side, two files in Drop Stack and a preview of Alpine.jpg on the right.">
+  </picture>
+</a>
 
 ## Try Drop Stack
 

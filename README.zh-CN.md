@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
+<h1 align="center"><img src="https://doithoo.github.io/Filetile/images/filetile.png" width="54" height="54" align="absmiddle" alt=""> Filetile</h1>
 
 <p align="center">
   文件格，免费开源的 Mac 多窗格文件管理器。<br>
@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg"><img src=".github/readme/zh-Hans-download.svg" alt="下载 Filetile Mac 版（DMG）"></a>&nbsp;
-  <a href="https://doithoo.github.io/Filetile/zh/#demo-drop-stack"><img src=".github/readme/zh-Hans-demos.svg" alt="观看 Filetile 演示"></a>
+  <a href="https://github.com/Doithoo/Filetile/releases/latest/download/Filetile-arm64.dmg"><img src="https://doithoo.github.io/Filetile/images/readme/zh-Hans-download.svg" alt="下载 Filetile Mac 版（DMG）"></a>&nbsp;
+  <a href="https://doithoo.github.io/Filetile/zh/#demo-drop-stack"><img src="https://doithoo.github.io/Filetile/images/readme/zh-Hans-demos.svg" alt="观看 Filetile 演示"></a>
 </p>
 
 <p align="center">
@@ -17,10 +17,12 @@
   <a href="README.md" lang="en">English</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/zh-Hans-dark-workspace.webp">
-  <img src=".github/readme/zh-Hans-workspace.webp" alt="Filetile 中文界面：项目和照片并排打开，左上角的暂存区已收集两个文件，右侧信息栏正在预览 Alpine.jpg。">
-</picture>
+<a href="https://doithoo.github.io/Filetile/zh/#features">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://doithoo.github.io/Filetile/images/readme/zh-Hans-dark-workspace.webp">
+    <img src="https://doithoo.github.io/Filetile/images/readme/zh-Hans-workspace.webp" alt="Filetile 中文界面：项目和照片并排打开，左上角的暂存区已收集两个文件，右侧信息栏正在预览 Alpine.jpg。">
+  </picture>
+</a>
 
 ## 试试暂存区
 

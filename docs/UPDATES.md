@@ -49,6 +49,12 @@ only. Update the stack detail crops, README images, guide illustrations
 and social previews together. Check the guide image dimensions in
 `scripts/build_reading_pages.py` when changing a crop.
 
+Keep the README buttons and previews in `docs/images/readme/`. Both READMEs
+use absolute Filetile Pages URLs to avoid GitHub Raw delivery errors.
+Publish new images to Pages before linking to them. Use a new filename
+when replacing cached artwork and verify both languages and appearances
+on GitHub.
+
 Each homepage demo lasts 15 seconds and uses one lossless WebP per language
 and appearance. Use sample files and addresses. Keep the picker, `#demo-…`
 anchors, feature links and localized step templates in both home pages in
