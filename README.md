@@ -24,18 +24,6 @@
   </picture>
 </a>
 
-## Try Drop Stack
-
-Your project brief and cover photo live in different folders. Here’s how to copy them into one delivery folder without moving the originals.
-
-1. **Open both folders.** If you have one pane, right-click empty space and choose **Split Vertically**. Expand the project folder on the left. On the right, select a photo and press <kbd>⌘4</kbd> to browse the folder in Gallery. Use <kbd>←</kbd> and <kbd>→</kbd> to pick a cover.
-2. **Collect your picks.** Drag `Brief.pdf` and `Alpine.jpg` into **Drop Stack** at the top of the sidebar. It remembers their locations without moving either file.
-3. **Copy them together.** Open the destination, select both entries in the stack and hold <kbd>⌥</kbd> as you drag them out. Check for **Copy** before releasing. Clearing the stack only clears the list.
-
-Sending them to an iPhone instead? Drag the two entries onto **AirDrop** below Recents, then choose the recipient in the macOS window.
-
-[Watch Drop Stack](https://doithoo.github.io/Filetile/#demo-drop-stack) · [Send with AirDrop](https://doithoo.github.io/Filetile/#demo-airdrop) · [How dragging works across drives](https://doithoo.github.io/Filetile/guide/#files)
-
 ## Install on your Mac
 
 **Apple silicon · macOS 26 or later.** The published build doesn’t run on Intel Macs. You can use Filetile alongside Finder.

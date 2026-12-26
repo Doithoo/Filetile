@@ -24,18 +24,6 @@
   </picture>
 </a>
 
-## 试试暂存区
-
-项目说明和封面照分散在两个文件夹里。用暂存区把它们一起拷贝到交付目录，原件仍留在各自的位置。
-
-1. **并排打开。** 如果只有一个窗格，右键点击空白处，选择「垂直分割（左右）」。在左边展开项目文件夹，在右边选中照片，按 <kbd>⌘4</kbd> 进入画廊，用 <kbd>←</kbd> 和 <kbd>→</kbd> 挑选封面。
-2. **边看边选。** 把 `Brief.pdf` 和 `Alpine.jpg` 分别拖进侧栏顶部的「暂存区」。这里只记下文件的位置，原件还在原处。
-3. **一次拷贝。** 打开目标文件夹，选中暂存区里的两项，按住 <kbd>⌥</kbd> 拖出，确认提示为「拷贝」后再松手。清空暂存区也不会删除文件。
-
-想直接发到 iPhone？把暂存区里的两项一起拖到「最近」下方的「隔空投送」，再在 macOS 窗口选择接收设备。
-
-[暂存区演示](https://doithoo.github.io/Filetile/zh/#demo-drop-stack) · [隔空投送演示](https://doithoo.github.io/Filetile/zh/#demo-airdrop) · [同一磁盘和跨磁盘拖放有什么区别？](https://doithoo.github.io/Filetile/zh/guide/#files)
-
 ## 安装与更新
 
 **Apple 芯片 · macOS 26 或更高版本**。目前不提供 Intel 版。Filetile 可以和访达一起使用。
