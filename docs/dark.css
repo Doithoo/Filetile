@@ -7,3 +7,7 @@ h1 span { --title-color: linear-gradient(120deg,#7ddaff,#5994ff); --glint: #c5f8
 :root { --shadow: 0 28px 58px -18px #0009, 0 6px 18px #0004, 0 0 0 1px #b6d7ff29 }
 .appearance::before { background-color: #323743 }
 .demo-options, .transport { color: #f4f7ff }
+.highlights {
+  --stock: #08090b; --control: #212226; --pressed: #43454b; --sub: #a6a8b0;
+  --lift: 0 18px 40px -12px #000a, 0 4px 12px #0005;
+}

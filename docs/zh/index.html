@@ -11,8 +11,8 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../images/favicon.svg">
-<link rel="stylesheet" href="../site.css?v=playground">
-<link rel="stylesheet" href="../dark.css?v=playground" media="(prefers-color-scheme: dark)" id="dark-style">
+<link rel="stylesheet" href="../site.css?v=prints">
+<link rel="stylesheet" href="../dark.css?v=prints" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="../appearance.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Filetile">
@@ -58,8 +58,8 @@
 </script>
 <script src="../navigation.js" defer></script>
 <script src="../metrics.js" defer></script>
-<link rel="stylesheet" href="../story.css?v=playground">
-<script src="../site.js?v=playground" defer></script>
+<link rel="stylesheet" href="../story.css?v=prints">
+<script src="../site.js?v=prints" defer></script>
 <script src="../tours.js" defer></script>
 <script src="../story.js" defer></script>
 </head>
@@ -423,178 +423,112 @@
       </button>
     </div>
     <section class="highlights" id="try" aria-labelledby="try-title">
-      <div class="wrap">
-        <header>
-          <h2 id="try-title">上手试试 Filetile。</h2>
-          <p>用示例文件体验六种操作，不会改动你的文件。</p>
-        </header>
-        <div class="stories">
-          <article class="look">
-            <span id="preview" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="preview-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5 4.8 12 4.8 22.5 12 22.5 12 19 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>
-              快速查看
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="preview-sample">
-              <p>选一张照片或一份笔记。<span class="key-hint">按<kbd>空格键</kbd>或</span>点按预览，放大查看。</p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>项目</div>
-                  <div class="finder">
-                    <details open>
-                      <summary><svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span class="folder"></span>Atlas</summary>
-                      <button data-preview="Alpine.jpg" aria-pressed="true" disabled><img src="../images/alpine.webp" width="24" height="21" loading="lazy" alt="">Alpine.jpg</button>
-                      <button data-preview="Bay.jpg" aria-pressed="false" disabled><img src="../images/bay.webp" width="24" height="21" loading="lazy" alt="">Bay.jpg</button>
-                      <button data-preview="Dunes.jpg" aria-pressed="false" disabled><img src="../images/dunes.webp" width="24" height="21" loading="lazy" alt="">Dunes.jpg</button>
-                      <button data-preview="Notes.md" aria-pressed="false" disabled><i></i>Notes.md</button>
-                    </details>
-                    <button class="inspector" disabled aria-label="放大预览">
-                      <img src="../images/alpine.webp" loading="lazy" width="480" height="420" alt="">
-                      <span class="paper" hidden><b>Atlas</b>选一张封面图。</span>
-                      <span class="filename">Alpine.jpg</span>
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7"/></svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
+      <div class="stories wrap">
+        <article class="look" id="preview">
+          <header>
+            <h2 id="try-title">从挑片，<br>到打包交付。</h2>
+            <p>挑一张旅行照做封面，顺手试试六个工具。<br>用的是样片，不会改动你的文件。</p>
+            <div class="print-actions">
+              <button class="inspector" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12S5 5 12 5s11 7 11 7-4 7-11 7S1 12 1 12Zm14.3 0a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0"/></svg>快速查看<kbd>空格键</kbd></button>
+              <button data-preview="Notes.md" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg>项目简报</button>
             </div>
-          </article>
-          <article class="smart">
-            <span id="smart" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="smart-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11V8a2 2 0 0 0-2-2H11L9 4H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7M2 9h18.5"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 3 3"/></svg>
-              智能文件夹
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="smart-sample">
-              <p>按类型或时间筛选「下载」里的文件。智能文件夹会记住条件，自动更新结果。</p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>下载</div>
-                  <div class="sample-search">
-                    <div class="criteria">
-                      <select aria-label="文件类型" disabled><option>PDF</option><option>JPG</option></select>
-                      <select aria-label="修改时间" disabled><option value="7">近 7 天</option><option value="30">近 30 天</option></select>
-                      <span class="query">2 个匹配项</span>
-                    </div>
-                    <ul aria-live="polite" aria-atomic="true">
-                      <li>Brief.pdf<span>1 天前</span></li>
-                      <li>Invoice.pdf<span>5 天前</span></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+          </header>
+          <div class="prints" role="group" aria-label="选择样片以放大预览">
+            <button data-preview="Alpine.jpg" aria-label="Alpine.jpg" disabled><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></button>
+            <button data-preview="Bay.jpg" aria-label="Bay.jpg" disabled><img src="../images/bay.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></button>
+            <button data-preview="Dunes.jpg" aria-label="Dunes.jpg" disabled><img src="../images/dunes.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></button>
+          </div>
+        </article>
+        <article class="smart" id="smart">
+          <div class="sample-search">
+            <div class="still">
+              <span class="folder" aria-hidden="true"></span>
+              <ul aria-live="polite" aria-atomic="true">
+                <li>Alpine.jpg<span>2 天前</span></li>
+                <li>Bay.jpg<span>9 天前</span></li>
+                <li>Dunes.jpg<span>20 天前</span></li>
+              </ul>
             </div>
-          </article>
-          <article class="move">
-            <span id="collect" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="collect-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17m-5-5 5 5-5 5m6 3H4m5-5-5 5 5 5"/></svg>
-              移动与拷贝
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="collect-sample">
-              <p>试试移动和拷贝，看看原图会留在哪里。<a href="guide/#files">了解拖放规则&nbsp;›</a></p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>Alpine.jpg</div>
-                  <div class="transfer" aria-hidden="true">
-                    <span class="folder"></span><svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span class="folder"></span><i></i><i></i>
-                  </div>
-                  <div class="move-demo" hidden>
-                    <div class="sim-actions">
-                      <button data-action="move">移动</button>
-                      <button data-action="copy">拷贝</button>
-                      <button data-action="undo" disabled>撤销</button>
-                    </div>
-                    <output>Alpine.jpg 在左边的文件夹里。</output>
-                  </div>
-                </div>
-              </div>
+            <h3>让文件自己归队。</h3>
+            <p>智能文件夹会记住条件。换个文件类型或日期，看看结果如何变化。</p>
+            <div class="criteria">
+              <select aria-label="文件类型" disabled><option>JPG</option><option>PDF</option></select>
+              <select aria-label="修改时间" disabled><option value="7">近 7 天</option><option value="30" selected>近 30 天</option></select>
+              <span class="query">3 个匹配项</span>
             </div>
-          </article>
-          <article class="rename">
-            <span id="batch" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="batch-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 9v6m4-6h6m-6 4h4"/></svg>
-              批量重命名
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="batch-sample">
-              <p>输入一组照片的名称，换个编号格式，逐个预览改名后的效果。</p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>重命名 3 张照片</div>
-                  <div class="pattern">
-                    <label>名称<input type="text" value="Atlas" maxlength="16" autocomplete="off" spellcheck="false" disabled></label>
-                    <label>编号<select disabled>
-                      <option value="1">1, 2, 3</option>
-                      <option value="2" selected>01, 02, 03</option>
-                      <option value="3">001, 002, 003</option>
-                    </select></label>
-                  </div>
-                  <ul aria-live="polite" aria-atomic="true">
-                    <li><img src="../images/alpine.webp" width="24" height="21" loading="lazy" alt="">IMG_4206.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_01.jpg</strong></li>
-                    <li><img src="../images/bay.webp" width="24" height="21" loading="lazy" alt="">IMG_4207.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_02.jpg</strong></li>
-                    <li><img src="../images/dunes.webp" width="24" height="21" loading="lazy" alt="">IMG_4208.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_03.jpg</strong></li>
-                  </ul>
-                </div>
-              </div>
+          </div>
+        </article>
+        <article class="move" id="collect">
+          <div class="transfer still" aria-hidden="true">
+            <span class="folder" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1m4 0h1m4 0h10m-5-5 5 5-5 5"/></svg><span class="folder" aria-hidden="true"></span>
+            <i><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></i><i><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></i>
+          </div>
+          <h3>原图要留一份吗？</h3>
+          <p>在两个窗格间移动或拷贝照片，看看原图留在哪里。 <a href="guide/#files">查看拖放规则&nbsp;›</a></p>
+          <div class="move-demo" hidden>
+            <div class="sim-actions">
+              <button data-action="move">移动</button>
+              <button data-action="copy">拷贝</button>
+              <button data-undo disabled>撤销</button>
             </div>
-          </article>
-          <article class="crop">
-            <span id="photos" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="photos-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14M10 14l4-4"/></svg>
-              裁剪图片
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="photos-sample">
-              <p>在方形、横向和宽屏之间切换，看看哪种构图更合适。Filetile 会另存副本，保留原图。</p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>Alpine.jpg</div>
-                  <div class="crop-demo">
-                    <div class="landscape" role="img" aria-label="山景照片与裁剪参考线"><span></span></div>
-                    <div class="ratios" role="group" aria-label="预览裁剪比例">
-                      <label><input type="radio" name="ratio" value="1:1">1:1</label>
-                      <label><input type="radio" name="ratio" value="4:3" checked>4:3</label>
-                      <label><input type="radio" name="ratio" value="16:9">16:9</label>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <output></output>
+          </div>
+        </article>
+        <article class="crop" id="photos">
+          <div class="caption">
+            <h3>给封面换个画幅。</h3>
+            <p>方形封面，还是宽屏横幅？切换比例，看看这张照片怎么裁更好。Filetile 会另存副本，保留原图。</p>
+            <div class="ratios" role="group" aria-label="预览裁剪比例">
+              <label><input type="radio" name="ratio" value="1:1"><i aria-hidden="true"></i>1:1</label>
+              <label><input type="radio" name="ratio" value="4:3" checked><i aria-hidden="true"></i>4:3</label>
+              <label><input type="radio" name="ratio" value="16:9"><i aria-hidden="true"></i>16:9</label>
             </div>
-          </article>
-          <article class="archive">
-            <span id="zip" class="sample-anchor"></span>
-            <h3><button type="button" aria-controls="zip-sample" disabled>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="4.5" rx="1.5"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9m-10.5 3.5h5"/></svg>
-              编辑压缩包
-              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button></h3>
-            <div class="sample-body" id="zip-sample">
-              <p><span class="key-hint">将照片拖到 Atlas.zip 上，或点按添加。</span><span class="tap-hint">点按添加，把照片放入 Atlas.zip。</span>放错了也能直接移除，无需解压。</p>
-              <div class="sample-stage">
-                <div class="sample-window">
-                  <div class="title"><i aria-hidden="true"></i>添加到压缩包</div>
-                  <div class="archive-art" aria-hidden="true">
-                    <div class="parcel"><i></i></div>
-                    <strong>Atlas.zip</strong>
-                  </div>
-                  <div class="zip-demo" hidden>
-                    <div class="sim-actions">
-                      <button draggable="true" data-add><img src="../images/alpine.webp" width="24" height="21" loading="lazy" alt=""><span>添加 Alpine.jpg</span></button>
-                      <button data-undo disabled>撤销</button>
-                    </div>
-                    <output>Atlas.zip · Brief.pdf</output>
-                  </div>
-                </div>
-              </div>
+          </div>
+          <div class="landscape" role="img" aria-label="照片与裁剪参考线">
+            <img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt="">
+            <span></span>
+          </div>
+        </article>
+        <article class="rename" id="batch">
+          <div class="caption">
+            <h3>一次改好整组名字。</h3>
+            <p>输入系列名，选好编号位数。批量重命名前，每张照片的新名字都能先看一遍。</p>
+            <div class="pattern">
+              <label>名称<input type="text" value="Atlas" maxlength="16" autocomplete="off" spellcheck="false" disabled></label>
+              <label>编号<select disabled>
+                <option value="1">1, 2, 3</option>
+                <option value="2" selected>01, 02, 03</option>
+                <option value="3">001, 002, 003</option>
+              </select></label>
             </div>
-          </article>
-        </div>
+          </div>
+          <ul aria-live="polite" aria-atomic="true">
+            <li><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""><span>IMG_4206.jpg</span><strong>Atlas_01.jpg</strong></li>
+            <li><img src="../images/bay.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""><span>IMG_4207.jpg</span><strong>Atlas_02.jpg</strong></li>
+            <li><img src="../images/dunes.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""><span>IMG_4208.jpg</span><strong>Atlas_03.jpg</strong></li>
+          </ul>
+        </article>
+        <article class="archive" id="zip">
+          <div class="caption">
+            <h3>打好包，也能改。</h3>
+            <p>漏了封面？把照片拖进 Atlas.zip，或点按添加。放错了也能直接移除，无需解压。</p>
+            <div class="zip-demo" hidden>
+              <div class="sim-actions">
+                <button data-add>添加照片</button>
+                <button data-undo disabled>撤销</button>
+              </div>
+              <output>Atlas.zip · Brief.pdf</output>
+            </div>
+          </div>
+          <div class="packing">
+            <button draggable="true" disabled aria-label="添加到压缩包"><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""><span>Alpine.jpg</span></button>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h1m4 0h1m4 0h10m-5-5 5 5-5 5"/></svg>
+            <div class="archive-art" aria-hidden="true">
+              <div class="parcel"><img src="../images/alpine.webp?v=prints" loading="lazy" width="1440" height="1072" alt=""></div>
+              <span>Atlas.zip</span>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
     <section class="tools wrap" id="tools" aria-labelledby="tool-title">
@@ -941,7 +875,16 @@
     <div class="title"><button aria-label="关闭"><svg class="i-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button><span id="preview-title"></span></div>
     <div class="pan"><img alt="" hidden></div>
     <button class="zoom" hidden aria-pressed="false">放大</button>
-    <div class="note" hidden><strong>Atlas</strong><p>选一张封面图。</p></div>
+    <div class="print-picker" hidden>
+      <button aria-label="上一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <output></output>
+      <button aria-label="下一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="note" hidden>
+      <strong>Atlas 旅行影集</strong>
+      <p>从雪山、海湾和沙丘中选一张做封面。</p>
+      <p>试试方形构图，再把选中的照片和项目说明一起放进 Atlas.zip。</p>
+    </div>
   </dialog>
   <section id="install-help" aria-labelledby="install-title" tabindex="-1" hidden>
     <button class="dismiss" aria-label="关闭">×</button>

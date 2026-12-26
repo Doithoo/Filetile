@@ -148,16 +148,18 @@ function setZoom(active) {
 zoom.onclick = () => setZoom(!pan.classList.contains('magnified'));
 photo.onclick = () => { if (!zoom.hidden) zoom.click(); };
 const note = dialog.querySelector('.note');
+const photoPicker = dialog.querySelector('.print-picker');
 function preview(title, url, large = false) {
   dialog.querySelector('#preview-title').textContent = title;
   photo.hidden = !url;
   note.hidden = !!url;
+  photoPicker.hidden = !url || large;
   photo.classList.toggle('large', large);
   if (url) {
     photo.src = url;
     photo.alt = title;
   }
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   zoom.hidden = !large;
   setZoom(false);
 }
@@ -171,89 +173,77 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog) dialog.close();
 });
 dialog.addEventListener('keydown', event => {
-  if (event.code === 'Space' && event.target !== zoom) {
+  if (event.code === 'Space' && event.target !== zoom && !photoPicker.contains(event.target)) {
     event.preventDefault();
     if (!event.repeat) dialog.close();
   }
 });
-// Keep the selected sample in the page and in links to the other language.
+// The prints are also the file picker for the move, crop and ZIP examples.
 const samples = document.querySelector('.stories');
 const examples = [...samples.querySelectorAll('article')];
-const sampleHash = item => '#' + item.querySelector('.sample-anchor').id;
-const sampleForHash = hash => examples.find(item => sampleHash(item) === hash);
-let selectedSample;
-
-function chooseSample(item) {
-  selectedSample = item;
-  for (const other of examples) {
-    const selected = item === other;
-    const heading = other.querySelector('h3 button');
-    heading.disabled = false;
-    heading.setAttribute('aria-expanded', String(selected));
-    if (selected) heading.setAttribute('aria-disabled', 'true');
-    else heading.removeAttribute('aria-disabled');
-    other.querySelector('.sample-body').hidden = !selected;
-  }
-}
-samples.classList.add('ready');
-chooseSample(sampleForHash(location.hash) ?? examples[0]);
-for (const item of examples) {
-  const heading = item.querySelector('h3 button');
-  heading.onclick = () => {
-    if (item === selectedSample) return;
-    chooseSample(item);
-    history.replaceState(history.state, '', sampleHash(item));
-    syncLocation();
-    // On narrow screens the previous example may have collapsed above this one.
-    if (getComputedStyle(item.querySelector('.sample-stage')).position !== 'absolute') {
-      item.scrollIntoView({block: 'nearest', behavior: 'instant'});
-    }
-  };
-}
-window.addEventListener('hashchange', () => {
-  const item = sampleForHash(location.hash);
-  if (!item) return;
-  chooseSample(item);
-  item.querySelector('.sample-anchor').scrollIntoView();
-  syncLocation();
-});
-
+const sampleFiles = [...samples.querySelectorAll('.prints button')];
 const inspector = samples.querySelector('.inspector');
-const image = inspector.querySelector('img');
-const filename = inspector.querySelector('.filename');
-const sampleFiles = [...samples.querySelectorAll('[data-preview]')];
-const enlarge = inspector.getAttribute('aria-label');
+const notes = samples.querySelector('[data-preview="Notes.md"]');
+const zhSamples = document.documentElement.lang.startsWith('zh');
+const transfer = samples.querySelector('.transfer');
+const move = samples.querySelector('.move-demo');
+const archive = samples.querySelector('.archive-art');
+const zip = samples.querySelector('.zip-demo');
+const printButton = samples.querySelector('.packing button');
+let selectedPhoto;
+
 function inspect(file) {
-  for (const button of sampleFiles) button.setAttribute('aria-pressed', String(button === file));
-  const thumb = file.querySelector('img');
-  image.hidden = !thumb;
-  if (thumb) image.src = thumb.src;
-  inspector.querySelector('.paper').hidden = !!thumb;
-  filename.textContent = file.dataset.preview;
-  inspector.setAttribute('aria-label', enlarge + ': ' + file.dataset.preview);
+  selectedPhoto = file;
+  for (const button of sampleFiles) {
+    button.setAttribute('aria-pressed', String(button === file));
+  }
+  const name = file.dataset.preview;
+  inspector.setAttribute('aria-label', (zhSamples ? '快速查看：' : 'Quick Look: ') + name);
+  for (const img of samples.querySelectorAll('.transfer img, .landscape img, .packing img')) {
+    img.src = file.querySelector('img').src;
+  }
+  printButton.querySelector('span').textContent = name;
+  printButton.setAttribute('aria-label', zhSamples ? '添加到压缩包：' + name : 'Add to archive: ' + name);
+  photoPicker.querySelector('output').textContent = (sampleFiles.indexOf(file) + 1) + ' / ' + sampleFiles.length;
+  showTransfer('undo');
+  pack(false, true);
 }
-inspector.disabled = false;
-inspector.onclick = () => preview(filename.textContent, image.hidden ? null : image.src);
+
+function openPhoto(file) {
+  if (selectedPhoto !== file) inspect(file);
+  preview(file.dataset.preview, file.querySelector('img').src);
+}
+function nextPhoto(step, current = selectedPhoto) {
+  return sampleFiles[(sampleFiles.indexOf(current) + step + sampleFiles.length) % sampleFiles.length];
+}
+function adjacentPhoto(event, current) {
+  const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+  if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  return nextPhoto(step, current);
+}
 for (const file of sampleFiles) {
   file.disabled = false;
-  file.onclick = () => inspect(file);
+  file.onclick = () => openPhoto(file);
   file.onkeydown = event => {
-    if (event.code === 'Space') {
-      event.preventDefault();
-      if (!event.repeat) {
-        inspect(file);
-        inspector.click();
-      }
-    } else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) {
-      event.preventDefault();
-      const step = ['ArrowUp','ArrowLeft'].includes(event.key) ? -1 : 1;
-      const next = sampleFiles[(sampleFiles.indexOf(file) + step + sampleFiles.length) % sampleFiles.length];
-      next.focus();
+    const next = adjacentPhoto(event, file);
+    if (next) {
       inspect(next);
+      next.focus({ preventScroll: true });
     }
   };
 }
-inspect(sampleFiles[0]);
+notes.disabled = inspector.disabled = false;
+notes.onclick = () => preview(notes.dataset.preview, null);
+inspector.onclick = () => openPhoto(selectedPhoto);
+const [previousPrint, nextPrint] = photoPicker.querySelectorAll('button');
+previousPrint.onclick = () => openPhoto(nextPhoto(-1));
+nextPrint.onclick = () => openPhoto(nextPhoto(1));
+dialog.addEventListener('keydown', event => {
+  if (photoPicker.hidden) return;
+  const next = adjacentPhoto(event);
+  if (next) openPhoto(next);
+});
 
 const pattern = document.querySelector('.pattern');
 const prefix = pattern.querySelector('input');
@@ -343,7 +333,14 @@ function readingSection() {
   return homeSections.findLast(el => el.getBoundingClientRect().top <= 110);
 }
 function sectionHash(section) {
-  if (section?.id === 'try') return sampleHash(selectedSample);
+  if (section?.id === 'try') {
+    // Two examples share a row on desktop. Prefer the one being used.
+    const row = examples.findLast(item => item.getBoundingClientRect().top <= innerHeight * .38);
+    if (!row) return '#try';
+    const current = samples.querySelector('article:focus-within') || examples.find(item => '#' + item.id === location.hash);
+    if (current && current.offsetTop === row.offsetTop) return '#' + current.id;
+    return '#' + (examples.find(item => item.offsetTop === row.offsetTop) || row).id;
+  }
   return section?.id === 'tour' ? activeDemo() : section ? '#' + section.id : '';
 }
 
@@ -371,7 +368,7 @@ document.addEventListener('click', event => {
   const state = {
     at: Date.now(), section: section?.id,
     offset: section ? (80 - section.getBoundingClientRect().top) / section.offsetHeight : 0,
-    demo: activeDemo(), sample: sampleHash(selectedSample),
+    demo: activeDemo(), cover: selectedPhoto.dataset.preview,
     speed: document.querySelector('.demo-options select').value,
     elapsed: document.querySelector('.transport input').valueAsNumber,
     paused: document.querySelector('[data-play]').dataset.action !== 'pause',
@@ -396,8 +393,7 @@ function restoreHome() {
   } catch { /* Private browsing */ }
   if (!state || Date.now() - state.at > 30 * 60 * 1000) return;
   const section = homeSections.find(el => el.id === state.section);
-  const saved = sampleForHash(state.sample);
-  if (saved && !sampleForHash(location.hash)) chooseSample(saved);
+  selectedPhoto = sampleFiles.find(file => file.dataset.preview === state.cover);
   if (state.layout >= 0) choices.children[state.layout]?.click();
   [...filters.children].find(el => el.dataset.filter === state.filter)?.click();
   const question = document.querySelectorAll('.faq details')[state.faq];
@@ -413,75 +409,73 @@ function restoreHome() {
 const homeState = restoreHome();
 
 // The six examples use only bundled samples. No file picker or file reads.
-function setupSamples() {
-  const zh = document.documentElement.lang.startsWith('zh');
+function setupSmartFolder() {
   const search = document.querySelector('.sample-search');
   const [type, period] = search.querySelectorAll('select');
   const files = [['Brief.pdf', 1], ['Invoice.pdf', 5], ['Notes.pdf', 16],
-    ['Alpine.jpg', 2], ['Cover.jpg', 9], ['Lake.jpg', 20]];
+    ['Alpine.jpg', 2], ['Bay.jpg', 9], ['Dunes.jpg', 20]];
   type.disabled = period.disabled = false;
   function matchFiles() {
     const hits = files.filter(([name, age]) => name.endsWith(type.value.toLowerCase()) && age <= Number(period.value));
-    search.querySelector('.query').textContent = zh ? hits.length + ' 个匹配项' : hits.length + (hits.length === 1 ? ' match' : ' matches');
+    search.querySelector('.query').textContent = zhSamples ? hits.length + ' 个匹配项' : hits.length + (hits.length === 1 ? ' match' : ' matches');
     search.querySelector('ul').replaceChildren(...hits.map(([name, age]) => {
       const li = document.createElement('li');
+      const match = sampleFiles.find(file => file.dataset.preview === name);
+      if (match) li.append(match.querySelector('img').cloneNode());
+      else li.classList.add('pdf');
       const date = document.createElement('span');
-      date.textContent = zh ? age + ' 天前' : age + (age === 1 ? ' day ago' : ' days ago');
+      date.textContent = zhSamples ? age + ' 天前' : age + (age === 1 ? ' day ago' : ' days ago');
       li.append(name, date);
       return li;
     }));
   }
   search.onchange = matchFiles;
   matchFiles();
-
-  const transfer = document.querySelector('.transfer');
-  const move = document.querySelector('.move-demo');
-  const status = move.querySelector('output');
-  const initial = status.textContent;
-  move.hidden = false;
-  for (const button of move.querySelectorAll('button')) {
-    button.onclick = () => {
-      const action = button.dataset.action;
-      transfer.dataset.result = action;
-      status.textContent = action === 'copy' ? (zh ? '两个文件夹里都有 Alpine.jpg。' : 'Both folders now contain Alpine.jpg.')
-        : action === 'move' ? (zh ? 'Alpine.jpg 只在右边的文件夹里。' : 'Alpine.jpg is now only in the right folder.') : initial;
-      move.querySelector('[data-action=undo]').disabled = action === 'undo';
-    };
-  }
-
-  const zip = document.querySelector('.zip-demo');
-  const archive = document.querySelector('.archive-art');
-  const add = zip.querySelector('[data-add]');
-  const undo = zip.querySelector('[data-undo]');
-  const caption = add.querySelector('span');
-  const label = caption.textContent;
-  zip.hidden = false;
-  let included = false;
-  function update(value, reset = false) {
-    included = value;
-    add.draggable = !included;
-    undo.disabled = reset;
-    caption.textContent = included ? (zh ? '移除 Alpine.jpg' : 'Remove Alpine.jpg') : label;
-    archive.classList.toggle('included', included);
-    zip.querySelector('output').textContent = included ? 'Atlas.zip · Brief.pdf + Alpine.jpg' : 'Atlas.zip · Brief.pdf';
-  }
-  add.onclick = () => update(!included);
-  undo.onclick = () => update(!included, true);
-  // Accept only our sample button, never files dragged from the computer.
-  add.ondragstart = event => event.dataTransfer.setData('application/x-filetile-sample', 'Alpine.jpg');
-  archive.ondragover = event => {
-    if (!event.dataTransfer.types.includes('application/x-filetile-sample')) return;
-    event.preventDefault();
-    archive.classList.add('over');
-  };
-  archive.ondragleave = add.ondragend = () => archive.classList.remove('over');
-  archive.ondrop = event => {
-    event.preventDefault();
-    archive.classList.remove('over');
-    if (event.dataTransfer.getData('application/x-filetile-sample') === 'Alpine.jpg') update(true);
-  };
 }
-setupSamples();
+setupSmartFolder();
+
+function showTransfer(action) {
+  const name = selectedPhoto.dataset.preview;
+  transfer.dataset.result = action;
+  move.querySelector('output').textContent = action === 'copy'
+    ? (zhSamples ? `两个文件夹里都有 ${name}。` : `Both folders contain ${name}.`)
+    : action === 'move' ? (zhSamples ? `${name} 只在右边的文件夹里。` : `${name} is in the right folder only.`) : '';
+  move.querySelector('[data-undo]').disabled = action === 'undo';
+}
+
+function pack(included, reset = false) {
+  const name = selectedPhoto.dataset.preview;
+  printButton.draggable = !included;
+  printButton.disabled = included;
+  zip.querySelector('[data-undo]').disabled = reset;
+  zip.querySelector('[data-add]').textContent = included ? (zhSamples ? '移除照片' : 'Remove photo') : (zhSamples ? '添加照片' : 'Add photo');
+  archive.classList.toggle('included', included);
+  zip.querySelector('output').textContent = 'Atlas.zip · Brief.pdf' + (included ? ' + ' + name : '');
+}
+
+move.hidden = zip.hidden = false;
+for (const button of move.querySelectorAll('button')) {
+  button.onclick = () => showTransfer(button.dataset.action || 'undo');
+}
+printButton.onclick = () => pack(true);
+zip.querySelector('[data-add]').onclick = () => pack(!archive.classList.contains('included'));
+zip.querySelector('[data-undo]').onclick = () => pack(!archive.classList.contains('included'), true);
+
+// Only the on-page print can be dropped here, never a file from the computer.
+const sampleType = 'application/x-filetile-sample';
+printButton.ondragstart = event => event.dataTransfer.setData(sampleType, selectedPhoto.dataset.preview);
+archive.ondragover = event => {
+  if (!event.dataTransfer.types.includes(sampleType)) return;
+  event.preventDefault();
+  archive.classList.add('over');
+};
+archive.ondragleave = printButton.ondragend = () => archive.classList.remove('over');
+archive.ondrop = event => {
+  event.preventDefault();
+  archive.classList.remove('over');
+  if (event.dataTransfer.getData(sampleType) === selectedPhoto.dataset.preview) pack(true);
+};
+inspect(selectedPhoto ?? sampleFiles[0]);
 
 // Drafts are editable on GitHub. Neither selecting a star nor opening a
 // draft counts as a review; only the submitted issue is used for ratings.

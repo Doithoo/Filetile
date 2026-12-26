@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 126 150">
+  <defs>
+    <linearGradient id="sheet" x2=".32" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".46" stop-color="#f8f9fc"/>
+      <stop offset="1" stop-color="#d6dce6"/>
+    </linearGradient>
+    <linearGradient id="steel" x1=".12" y1="0" x2=".82" y2=".93">
+      <stop stop-color="#9da5b6"/>
+      <stop offset=".26" stop-color="#fff"/>
+      <stop offset=".54" stop-color="#b2bdce"/>
+      <stop offset=".85" stop-color="#e6ecf4"/>
+      <stop offset="1" stop-color="#99a2b2"/>
+    </linearGradient>
+    <pattern id="teeth" width="16" height="7" patternUnits="userSpaceOnUse" x="55">
+      <path fill="#455065" d="M0 0h16v7H0z"/>
+      <path fill="url(#steel)" d="M0 .3h9v2.9H0zM7 3.8h9v2.9H7z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sheet)" stroke="#c9cfdb" d="M15 1h72q6 0 11 5l22 22q5 5 5 11v96q0 14-14 14H15q-14 0-14-14V15Q1 1 15 1Z"/>
+  <path fill="#394976" opacity=".13" d="M88 1v23q0 17 18 17h19q0-8-6-14L98 6Q93 1 88 1Z"/>
+  <path fill="url(#sheet)" d="M88 1v21q0 15 15 15h22q0-5-6-11L99 6Q94 1 88 1Z"/>
+  <path fill="#7c8696" d="M51 1h24v148H51z"/>
+  <path fill="url(#teeth)" d="M55 1h16v148H55z"/>
+  <rect x="47" y="41" width="32" height="30" rx="9" fill="url(#steel)" stroke="#6b7588"/>
+  <rect x="58" y="47" width="10" height="20" rx="5" fill="#435068"/>
+  <path fill="url(#steel)" fill-rule="evenodd" stroke="#788499" d="M57 53h12q3 0 4 4l4 37q1 7-6 7H55q-7 0-6-7l4-37q1-4 4-4Zm0 29v11h12V82Z"/>
+  <rect x="60" y="45" width="6" height="18" rx="3" fill="url(#steel)"/>
+</svg>
