@@ -229,14 +229,14 @@ def render(zh, slug, entries):
 <meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{page_title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png?v=panes">
+<meta property="og:image" content="{SITE}images/social-{tr("en", "zh-Hans")}.png?v=blue-folder">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{tr('Filetile for Mac: two folders in one window', 'Filetile：在一个 Mac 窗口中并排浏览两个文件夹')}">
 <meta property="og:locale" content="{tr('en_US', 'zh_CN')}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png">
-<link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png?v=blue-folder">
+<link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg?v=blue-folder">
 <link rel="stylesheet" href="{assets}site.css">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
