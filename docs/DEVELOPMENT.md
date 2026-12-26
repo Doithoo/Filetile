@@ -103,7 +103,7 @@ Xcode 的 Debug 构建与已安装应用使用相同 Bundle ID；运行时会读
 | --- | --- |
 | `Filetile/` | Swift 源码、应用配置和原生图标目录 |
 | `Filetile.xcodeproj/` | Xcode 项目、共享工作区与依赖锁文件 |
-| `Resources/` | Filetile 图标的 WebP 原稿及来源说明 |
+| `Resources/` | Filetile 图标的 WebP 预览及导出说明，原稿位于 `Filetile/Filetile.icon` |
 | `Tests/` | Swift 回归测试与更新测试应用 |
 | `scripts/` | 当前构建、测试、签名与发布工具 |
 | `docs/` | 开发、发布说明；`releases/` 保留历次版本记录 |
