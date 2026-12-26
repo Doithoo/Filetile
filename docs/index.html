@@ -11,8 +11,8 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="images/favicon.svg">
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
+<link rel="stylesheet" href="site.css?v=playground">
+<link rel="stylesheet" href="dark.css?v=playground" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="appearance.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Filetile">
@@ -58,8 +58,8 @@
 </script>
 <script src="navigation.js" defer></script>
 <script src="metrics.js" defer></script>
-<link rel="stylesheet" href="story.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="story.css?v=playground">
+<script src="site.js?v=playground" defer></script>
 <script src="tours.js" defer></script>
 <script src="story.js" defer></script>
 </head>
@@ -422,92 +422,176 @@
         </svg>
       </button>
     </div>
-    <section class="highlights" id="try">
+    <section class="highlights" id="try" aria-labelledby="try-title">
       <div class="wrap">
-        <h2>Now try it yourself.</h2>
+        <header>
+          <h2 id="try-title">Take Filetile for a spin.</h2>
+          <p>Try six everyday tasks in your browser. Your own files stay untouched.</p>
+        </header>
         <div class="stories">
-          <article class="look" id="preview">
-            <div>
-              <h3>Is this the right cover?</h3>
-              <p>Expand the folder without leaving the project list. Select a photo and press Space to see it up close. Press again to return to the same spot.</p>
-              <p class="hint" hidden>Try it here. Click Alpine.jpg or Notes.md to preview it.</p>
-            </div>
-            <div class="finder">
-              <div class="title"><i></i>Projects</div>
-              <details open><summary><svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="folder"></span>Atlas</summary><noscript>Alpine.jpg · Notes.md</noscript><button hidden data-preview="Alpine.jpg" aria-label="Preview Alpine.jpg"><img src="images/alpine.webp" loading="lazy" alt="" width="24" height="21">Alpine.jpg<span><svg class="i-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12Q12-5 23 12Q12 29 1 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></span></button>
-              <button hidden data-preview="Notes.md" aria-label="Preview Notes.md"><i></i>Notes.md<span><svg class="i-eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12Q12-5 23 12Q12 29 1 12Z"/><circle cx="12" cy="12" r="3.5"/></svg></span></button></details>
-              <details><summary><svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="folder"></span>Editorial</summary><div class="file"><i></i>Brief.pdf</div><div class="file"><i></i>Outline.txt</div></details>
-              <details><summary><svg class="i-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span class="folder"></span>Identity</summary><div class="file"><i></i>Logo.svg</div></details>
-            </div>
-          </article>
-          <article class="smart" id="smart">
-            <h3>Need that PDF again?</h3>
-            <p>Save a Smart Folder for PDFs modified in Downloads in the last seven days. Each time you open it, Spotlight finds the latest matches.</p>
-            <div class="query"><svg class="i-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Recent PDFs</div>
-            <div class="criteria"><span>PDF</span><span>Last 7 days</span><span>Downloads</span></div>
-            <div class="sample-search" hidden>
-              <div class="criteria">
-                <select aria-label="File type"><option>PDF</option><option>JPG</option></select>
-                <select aria-label="Modified"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
-                <span>Downloads</span>
-              </div>
-              <ul aria-live="polite" aria-atomic="true"></ul>
-            </div>
-          </article>
-          <article class="move" id="collect">
-            <h3>Where will the original go?</h3>
-            <p>Drag between folders on the same volume to move a file. Drag to another volume to copy it. To keep the original either way, hold Option as you drop.</p>
-            <a class="text-link" href="guide/#files">Copy, move and undo ›</a>
-            <div class="transfer" aria-hidden="true"><span class="folder"></span><svg class="i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span class="folder"></span><i></i></div>
-            <div class="move-demo" hidden>
-              <div class="sim-actions">
-                <button data-action="move">Move</button>
-                <button data-action="copy">Copy</button>
-                <button data-action="undo" disabled>Undo</button>
-              </div>
-              <output>Alpine.jpg is in the left folder.</output>
-            </div>
-          </article>
-          <article class="rename" id="batch">
-            <div>
-              <h3>A whole shoot, renamed.</h3>
-              <p>Combine dates, folder names and counters. Preview every name before applying the change, then undo the whole batch with ⌘Z.</p>
-              <div class="pattern" hidden>
-                <label>Try a name<input type="text" value="Atlas" maxlength="16" autocomplete="off" spellcheck="false"></label>
-                <label>Numbering<select>
-                  <option value="1">1, 2, 3</option>
-                  <option value="2" selected>01, 02, 03</option>
-                  <option value="3">001, 002, 003</option>
-                </select></label>
-              </div>
-            </div>
-            <ul aria-live="polite" aria-atomic="true"><li>IMG_4206.jpg <svg class="i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_01.jpg</strong></li><li>IMG_4207.jpg <svg class="i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_02.jpg</strong></li><li>IMG_4208.jpg <svg class="i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_03.jpg</strong></li></ul>
-          </article>
-          <article class="crop" id="photos">
-            <h3>Frame the perfect crop.</h3>
-            <p>Choose an aspect ratio or set exact dimensions. Save a copy beside the original, or convert a batch to PNG, JPEG or WebP.</p>
-            <div class="crop-demo">
-              <div class="landscape" role="img" aria-label="Alpine landscape with a crop grid"><span></span></div>
-              <div class="ratios" role="group" aria-label="Preview a crop ratio">
-                <label><input type="radio" name="ratio" value="1:1">1:1</label>
-                <label><input type="radio" name="ratio" value="4:3" checked>4:3</label>
-                <label><input type="radio" name="ratio" value="16:9">16:9</label>
+          <article class="look">
+            <span id="preview" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="preview-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5 4.8 12 4.8 22.5 12 22.5 12 19 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+              Quick Look
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="preview-sample">
+              <p>Pick a photo or a note. Click the preview<span class="key-hint"> or press <kbd>Space</kbd></span> to take a closer look.</p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Projects</div>
+                  <div class="finder">
+                    <details open>
+                      <summary><svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span class="folder"></span>Atlas</summary>
+                      <button data-preview="Alpine.jpg" aria-pressed="true" disabled><img src="images/alpine.webp" width="24" height="21" loading="lazy" alt="">Alpine.jpg</button>
+                      <button data-preview="Bay.jpg" aria-pressed="false" disabled><img src="images/bay.webp" width="24" height="21" loading="lazy" alt="">Bay.jpg</button>
+                      <button data-preview="Dunes.jpg" aria-pressed="false" disabled><img src="images/dunes.webp" width="24" height="21" loading="lazy" alt="">Dunes.jpg</button>
+                      <button data-preview="Notes.md" aria-pressed="false" disabled><i></i>Notes.md</button>
+                    </details>
+                    <button class="inspector" disabled aria-label="Enlarge preview">
+                      <img src="images/alpine.webp" loading="lazy" width="480" height="420" alt="">
+                      <span class="paper" hidden><b>Atlas</b>Choose the cover image.</span>
+                      <span class="filename">Alpine.jpg</span>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7"/></svg>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </article>
-          <article class="archive" id="zip">
-            <h3>Forgot a file? Drop it in.</h3>
-            <p>Drop files onto an existing ZIP, 7z or TAR archive. Remove individual entries later, or undo the last addition. Your originals stay put.</p>
-            <div class="archive-art" aria-hidden="true">
-              <div class="parcel"><i></i></div>
-              <strong>Atlas.zip</strong>
-            </div>
-            <div class="zip-demo" hidden>
-              <div class="sim-actions">
-                <button draggable="true" data-add>Add Alpine.jpg</button>
-                <button data-undo disabled>Undo</button>
+          <article class="smart">
+            <span id="smart" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="smart-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11V8a2 2 0 0 0-2-2H11L9 4H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7M2 9h18.5"/><circle cx="16.5" cy="15.5" r="3.5"/><path d="m19 18 3 3"/></svg>
+              Smart Folders
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="smart-sample">
+              <p>Filter Downloads by file type or date. A Smart Folder keeps the rules and updates the results.</p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Downloads</div>
+                  <div class="sample-search">
+                    <div class="criteria">
+                      <select aria-label="File type" disabled><option>PDF</option><option>JPG</option></select>
+                      <select aria-label="Modified" disabled><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+                      <span class="query">2 matches</span>
+                    </div>
+                    <ul aria-live="polite" aria-atomic="true">
+                      <li>Brief.pdf<span>1 day ago</span></li>
+                      <li>Invoice.pdf<span>5 days ago</span></li>
+                    </ul>
+                  </div>
+                </div>
               </div>
-              <output>Drag the photo button onto Atlas.zip or tap it.</output>
+            </div>
+          </article>
+          <article class="move">
+            <span id="collect" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="collect-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17m-5-5 5 5-5 5m6 3H4m5-5-5 5 5 5"/></svg>
+              Move and copy
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="collect-sample">
+              <p>Move or copy a photo and see what happens to the original. <a href="guide/#files">How dragging works&nbsp;›</a></p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Alpine.jpg</div>
+                  <div class="transfer" aria-hidden="true">
+                    <span class="folder"></span><svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span class="folder"></span><i></i><i></i>
+                  </div>
+                  <div class="move-demo" hidden>
+                    <div class="sim-actions">
+                      <button data-action="move">Move</button>
+                      <button data-action="copy">Copy</button>
+                      <button data-action="undo" disabled>Undo</button>
+                    </div>
+                    <output>Alpine.jpg is in the left folder.</output>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="rename">
+            <span id="batch" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="batch-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M7 9v6m4-6h6m-6 4h4"/></svg>
+              Batch rename
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="batch-sample">
+              <p>Type a name and pick a numbering style. See all three filenames change as you type.</p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Rename 3 photos</div>
+                  <div class="pattern">
+                    <label>Name<input type="text" value="Atlas" maxlength="16" autocomplete="off" spellcheck="false" disabled></label>
+                    <label>Numbering<select disabled>
+                      <option value="1">1, 2, 3</option>
+                      <option value="2" selected>01, 02, 03</option>
+                      <option value="3">001, 002, 003</option>
+                    </select></label>
+                  </div>
+                  <ul aria-live="polite" aria-atomic="true">
+                    <li><img src="images/alpine.webp" width="24" height="21" loading="lazy" alt="">IMG_4206.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_01.jpg</strong></li>
+                    <li><img src="images/bay.webp" width="24" height="21" loading="lazy" alt="">IMG_4207.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_02.jpg</strong></li>
+                    <li><img src="images/dunes.webp" width="24" height="21" loading="lazy" alt="">IMG_4208.jpg <svg class="i-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong>Atlas_03.jpg</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="crop">
+            <span id="photos" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="photos-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14M10 14l4-4"/></svg>
+              Crop photos
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="photos-sample">
+              <p>Try three crops on the same photo. Filetile saves a copy and keeps the original.</p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Alpine.jpg</div>
+                  <div class="crop-demo">
+                    <div class="landscape" role="img" aria-label="Alpine landscape with a crop grid"><span></span></div>
+                    <div class="ratios" role="group" aria-label="Preview a crop ratio">
+                      <label><input type="radio" name="ratio" value="1:1">1:1</label>
+                      <label><input type="radio" name="ratio" value="4:3" checked>4:3</label>
+                      <label><input type="radio" name="ratio" value="16:9">16:9</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="archive">
+            <span id="zip" class="sample-anchor"></span>
+            <h3><button type="button" aria-controls="zip-sample" disabled>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="4.5" rx="1.5"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9m-10.5 3.5h5"/></svg>
+              Edit archives
+              <svg class="i-chevron" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button></h3>
+            <div class="sample-body" id="zip-sample">
+              <p><span class="key-hint">Drag the photo onto Atlas.zip or click Add.</span><span class="tap-hint">Tap Add to put a photo in Atlas.zip.</span> Remove it again without unpacking the archive.</p>
+              <div class="sample-stage">
+                <div class="sample-window">
+                  <div class="title"><i aria-hidden="true"></i>Add to archive</div>
+                  <div class="archive-art" aria-hidden="true">
+                    <div class="parcel"><i></i></div>
+                    <strong>Atlas.zip</strong>
+                  </div>
+                  <div class="zip-demo" hidden>
+                    <div class="sim-actions">
+                      <button draggable="true" data-add><img src="images/alpine.webp" width="24" height="21" loading="lazy" alt=""><span>Add Alpine.jpg</span></button>
+                      <button data-undo disabled>Undo</button>
+                    </div>
+                    <output>Atlas.zip · Brief.pdf</output>
+                  </div>
+                </div>
+              </div>
             </div>
           </article>
         </div>

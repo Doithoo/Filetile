@@ -176,11 +176,84 @@ dialog.addEventListener('keydown', event => {
     if (!event.repeat) dialog.close();
   }
 });
-document.querySelector('.hint').hidden = false;
-for (const file of document.querySelectorAll('[data-preview]')) {
-  file.hidden = false;
-  file.onclick = () => preview(file.dataset.preview, file.querySelector('img')?.src);
+// Keep the selected sample in the page and in links to the other language.
+const samples = document.querySelector('.stories');
+const examples = [...samples.querySelectorAll('article')];
+const sampleHash = item => '#' + item.querySelector('.sample-anchor').id;
+const sampleForHash = hash => examples.find(item => sampleHash(item) === hash);
+let selectedSample;
+
+function chooseSample(item) {
+  selectedSample = item;
+  for (const other of examples) {
+    const selected = item === other;
+    const heading = other.querySelector('h3 button');
+    heading.disabled = false;
+    heading.setAttribute('aria-expanded', String(selected));
+    if (selected) heading.setAttribute('aria-disabled', 'true');
+    else heading.removeAttribute('aria-disabled');
+    other.querySelector('.sample-body').hidden = !selected;
+  }
 }
+samples.classList.add('ready');
+chooseSample(sampleForHash(location.hash) ?? examples[0]);
+for (const item of examples) {
+  const heading = item.querySelector('h3 button');
+  heading.onclick = () => {
+    if (item === selectedSample) return;
+    chooseSample(item);
+    history.replaceState(history.state, '', sampleHash(item));
+    syncLocation();
+    // On narrow screens the previous example may have collapsed above this one.
+    if (getComputedStyle(item.querySelector('.sample-stage')).position !== 'absolute') {
+      item.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
+  };
+}
+window.addEventListener('hashchange', () => {
+  const item = sampleForHash(location.hash);
+  if (!item) return;
+  chooseSample(item);
+  item.querySelector('.sample-anchor').scrollIntoView();
+  syncLocation();
+});
+
+const inspector = samples.querySelector('.inspector');
+const image = inspector.querySelector('img');
+const filename = inspector.querySelector('.filename');
+const sampleFiles = [...samples.querySelectorAll('[data-preview]')];
+const enlarge = inspector.getAttribute('aria-label');
+function inspect(file) {
+  for (const button of sampleFiles) button.setAttribute('aria-pressed', String(button === file));
+  const thumb = file.querySelector('img');
+  image.hidden = !thumb;
+  if (thumb) image.src = thumb.src;
+  inspector.querySelector('.paper').hidden = !!thumb;
+  filename.textContent = file.dataset.preview;
+  inspector.setAttribute('aria-label', enlarge + ': ' + file.dataset.preview);
+}
+inspector.disabled = false;
+inspector.onclick = () => preview(filename.textContent, image.hidden ? null : image.src);
+for (const file of sampleFiles) {
+  file.disabled = false;
+  file.onclick = () => inspect(file);
+  file.onkeydown = event => {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) {
+        inspect(file);
+        inspector.click();
+      }
+    } else if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)) {
+      event.preventDefault();
+      const step = ['ArrowUp','ArrowLeft'].includes(event.key) ? -1 : 1;
+      const next = sampleFiles[(sampleFiles.indexOf(file) + step + sampleFiles.length) % sampleFiles.length];
+      next.focus();
+      inspect(next);
+    }
+  };
+}
+inspect(sampleFiles[0]);
 
 const pattern = document.querySelector('.pattern');
 const prefix = pattern.querySelector('input');
@@ -193,7 +266,7 @@ function showNames() {
     name.textContent = (base ? base + '_' : '') + counter + '.jpg';
   });
 }
-pattern.hidden = false;
+prefix.disabled = digits.disabled = false;
 prefix.addEventListener('input', showNames);
 digits.addEventListener('change', showNames);
 showNames();
@@ -270,6 +343,7 @@ function readingSection() {
   return homeSections.findLast(el => el.getBoundingClientRect().top <= 110);
 }
 function sectionHash(section) {
+  if (section?.id === 'try') return sampleHash(selectedSample);
   return section?.id === 'tour' ? activeDemo() : section ? '#' + section.id : '';
 }
 
@@ -297,7 +371,7 @@ document.addEventListener('click', event => {
   const state = {
     at: Date.now(), section: section?.id,
     offset: section ? (80 - section.getBoundingClientRect().top) / section.offsetHeight : 0,
-    demo: activeDemo(),
+    demo: activeDemo(), sample: sampleHash(selectedSample),
     speed: document.querySelector('.demo-options select').value,
     elapsed: document.querySelector('.transport input').valueAsNumber,
     paused: document.querySelector('[data-play]').dataset.action !== 'pause',
@@ -322,6 +396,8 @@ function restoreHome() {
   } catch { /* Private browsing */ }
   if (!state || Date.now() - state.at > 30 * 60 * 1000) return;
   const section = homeSections.find(el => el.id === state.section);
+  const saved = sampleForHash(state.sample);
+  if (saved && !sampleForHash(location.hash)) chooseSample(saved);
   if (state.layout >= 0) choices.children[state.layout]?.click();
   [...filters.children].find(el => el.dataset.filter === state.filter)?.click();
   const question = document.querySelectorAll('.faq details')[state.faq];
@@ -343,11 +419,10 @@ function setupSamples() {
   const [type, period] = search.querySelectorAll('select');
   const files = [['Brief.pdf', 1], ['Invoice.pdf', 5], ['Notes.pdf', 16],
     ['Alpine.jpg', 2], ['Cover.jpg', 9], ['Lake.jpg', 20]];
-  search.hidden = false;
-  document.querySelector('.smart > .criteria').hidden = true;
+  type.disabled = period.disabled = false;
   function matchFiles() {
     const hits = files.filter(([name, age]) => name.endsWith(type.value.toLowerCase()) && age <= Number(period.value));
-    document.querySelector('.query').lastChild.data = zh ? hits.length + ' 个匹配项' : hits.length + (hits.length === 1 ? ' match' : ' matches');
+    search.querySelector('.query').textContent = zh ? hits.length + ' 个匹配项' : hits.length + (hits.length === 1 ? ' match' : ' matches');
     search.querySelector('ul').replaceChildren(...hits.map(([name, age]) => {
       const li = document.createElement('li');
       const date = document.createElement('span');
@@ -364,7 +439,6 @@ function setupSamples() {
   const status = move.querySelector('output');
   const initial = status.textContent;
   move.hidden = false;
-  transfer.append(document.createElement('i'));
   for (const button of move.querySelectorAll('button')) {
     button.onclick = () => {
       const action = button.dataset.action;
@@ -379,14 +453,15 @@ function setupSamples() {
   const archive = document.querySelector('.archive-art');
   const add = zip.querySelector('[data-add]');
   const undo = zip.querySelector('[data-undo]');
-  const label = add.textContent;
+  const caption = add.querySelector('span');
+  const label = caption.textContent;
   zip.hidden = false;
   let included = false;
   function update(value, reset = false) {
     included = value;
     add.draggable = !included;
     undo.disabled = reset;
-    add.textContent = included ? (zh ? '移除 Alpine.jpg' : 'Remove Alpine.jpg') : label;
+    caption.textContent = included ? (zh ? '移除 Alpine.jpg' : 'Remove Alpine.jpg') : label;
     archive.classList.toggle('included', included);
     zip.querySelector('output').textContent = included ? 'Atlas.zip · Brief.pdf + Alpine.jpg' : 'Atlas.zip · Brief.pdf';
   }

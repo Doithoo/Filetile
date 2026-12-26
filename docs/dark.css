@@ -3,9 +3,6 @@ h1 span { --title-color: linear-gradient(120deg,#7ddaff,#5994ff); --glint: #c5f8
 .daybreak::before { background-image: url(images/midnight.webp) }
 .daybreak::after { background-image: url(images/midnight-fold.webp) }
 .spec { color: #e0e8fa }
-.look { background: linear-gradient(120deg,#14326a,#5c7dc4); color: white }
-.look p,.rename p { color: #e7ecff }
-.rename { background: linear-gradient(120deg,#191b29,#323057); color: white }
 .text-link { color: var(--blue) }
 :root { --shadow: 0 28px 58px -18px #0009, 0 6px 18px #0004, 0 0 0 1px #b6d7ff29 }
 .appearance::before { background-color: #323743 }

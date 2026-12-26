@@ -173,96 +173,18 @@ figcaption p { max-width: 630px; margin: 19px auto 0; color: var(--sub); font-si
 }
 
 .highlights, .end { background: var(--soft); padding: clamp(65px,7vw,110px) 0 }
-.stories { margin-top: 42px; display: grid; gap: 22px; grid-template-columns: 1fr 1fr }
-article { overflow: hidden; border-radius: 32px; background: var(--page); padding: clamp(26px,4vw,60px); display: flex; flex-direction: column }
 h3 { font-size: clamp(1.65rem, 2.45vw, 2.125rem); letter-spacing: -.04em }
-article p, .faq p { color: var(--sub); margin-top: 14px; font-size: 17px; text-wrap: pretty }
-.look,.rename { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 9% }
-.look { background: linear-gradient(125deg,#e9f6ff,#c4e2ff 48%,#abbcfe); color: #0d2446; min-height: 408px }
-.look p { color: #27416a }
-.look .hint { font-size: 15px; font-weight: 550; margin-top: 25px }
-.finder, .query, .rename ul { background: var(--glass); border-radius: 17px; padding: 9px; box-shadow: var(--shadow); color: var(--ink) }
 .title { line-height: 42px; position: relative; text-align: center; font-weight: 600 }
 .title i { position: absolute; top: 14px; left: 9px; width: 11px; height: 11px; border-radius: 50%; background: #ff6059; box-shadow: 18px 0 #ffbd44, 36px 0 #28ca42 }
 summary { cursor: pointer; list-style: none }
 summary::-webkit-details-marker { display: none }
-.finder summary, .finder button, .file { display: flex; gap: 9px; align-items: center; border-radius: 7px; padding: 9px 12px; font-size: 16px; width: 100% }
-.finder button,.file { padding-left: 55px; padding-right: 20px }
-.finder button span { margin-left: auto }
-.finder button:hover, .finder button:focus-visible { color: #fff; background: #0071e3 }
-.finder summary:hover { color: var(--blue) }
-.finder details:nth-child(even) summary, .finder button:first-of-type:not(:hover,:focus-visible) { background: #92939b1a }
 .i-chevron { width: 15px }
 details[open] > summary .i-chevron { transform: rotate(90deg) }
-.folder { display: inline-block; position: relative; width: 25px; height: 18px; margin-top: 3px; background: linear-gradient(#79dbff,#43a6ed); border-radius: 3px; box-shadow: 0 1px 2px #072d5550, inset 0 1px #fff9 }
-.folder::before { content: ""; position: absolute; top: -3px; left: 0; width: 46%; height: 4px; background: #44b8ee; border-radius: 3px 4px 0 0 }
-.file i, .finder button i { width: 16px; height: 20px; background: repeating-linear-gradient(#fff 0 4px,#ccc 4px 5px); margin: 0 4px; border: 1px solid #aaa; border-radius: 3px }
-.smart { background: #151623; color: white; position: relative; isolation: isolate }
-.smart::before { content:""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(ellipse at 30% 110%, #6353cc 0, transparent 62%), radial-gradient(ellipse at 95% 120%, #095da9 0, transparent 60%) }
-.smart p { color: #dee0f4; margin-bottom: 28px }
-.query { display: flex; align-items: center; gap: 10px; padding: 15px 19px; font-weight: 520; margin-top: auto; background: #ffffff2b; box-shadow: inset 0 0 0 1px #ffffff50,0 10px 24px #12062b50; color: white }
-.criteria { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px }
-.criteria span { background: #ffffff26; font-size: 14px; border-radius: 10px; padding: 4px 11px }
-.transfer { height: 120px; margin: auto auto 0; display: flex; align-items: center; justify-content: space-around; width: min(100%,390px); position: relative; gap: 14px }
-.transfer .folder { width: 29%; height: auto; aspect-ratio: 1.32; border-radius: 10%; box-shadow: inset 0 3px 2px #ffffff80, 0 12px 18px -8px #1b68c052; background: linear-gradient(#82dbff, #2794ed) }
-.transfer .folder::before { top: -14%; height: 18%; border-radius: 10px 16px 0 0 }
-.transfer svg { width: 32px; height: 32px; stroke: var(--sub) }
-.transfer i { width: 13%; aspect-ratio: .83; position: absolute; top: 25%; left: 11%; border-radius: 10%; transform: rotate(-10deg); background: white url(images/alpine.webp) center / 86% auto no-repeat; box-shadow: 0 6px 12px #19518340 }
-.move .text-link { margin-bottom: 32px }
-.rename { background: linear-gradient(120deg,#fff,#ecebfe); color: #191b20 }
-.rename p { color: #505766 }
 .text-link, .faq p a { color: var(--blue) }
 .text-link { margin-top: 20px; width: fit-content; font-weight: 550; gap: 3px; color: #06c }
 .text-link:hover, .faq p a:hover { text-decoration: underline }
-.rename ul { list-style: none; padding: 15px 22px }
-.rename li { font-size: clamp(14px,1.3vw,18px); display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-variant-numeric: tabular-nums }
-.rename li+li,.faq details { border-top: 1px solid var(--line) }
-.rename strong { color: var(--blue); font-weight: 590 }
-
-.pattern { display: flex; gap: 12px; margin-top: 24px; font-size: 13px; font-weight: 500 }
-.pattern label:first-child { min-width: 0 }
-.pattern label:last-child { flex: none }
-.pattern input,.pattern select {
-  display: block; margin-top: 5px; padding: 0 10px; border: 1px solid var(--line);
-  font-family: inherit; font-size: 15px; height: 40px;
-  background: var(--glass); color: var(--ink); border-radius: 9px;
-}
-.pattern input { width: 100%; max-width: 164px }
-.pattern select { min-width: 122px }
-.rename > * { min-width: 0 }
-.rename li { gap: 6px }
-.rename strong { text-align: right; overflow-wrap: anywhere }
-.crop-demo, .archive-art { margin: auto auto 0; padding-top: 32px; width: 100% }
-.landscape {
-  display: grid; place-items: center; width: min(100%, 334px); margin-inline: auto;
-  aspect-ratio: 1.6; border-radius: 13px; overflow: hidden;
-  background: url(images/alpine.webp) center / cover;
-}
-.landscape span {
-  width: 80%; aspect-ratio: 4/3; border: 2px solid white;
-  box-shadow: 0 0 0 200px #0c182491;
-  background: linear-gradient(90deg,transparent calc(100% - 1px),#fff9 0) 0 0 / 33.333% 100%,
-              linear-gradient(transparent calc(100% - 1px),#fff9 0) 0 0 / 100% 33.333%;
-}
-.crop-demo:has([value="1:1"]:checked) span { width: 60%; aspect-ratio: 1 }
-.crop-demo:has([value="16:9"]:checked) span { width: 92%; aspect-ratio: 16/9 }
-.ratios { display: flex; justify-content: center; margin-top: 14px; gap: 6px }
-.ratios label { position: relative; padding: 8px 18px; font-size: 14px; font-weight: 500; border-radius: 20px }
-.ratios input { position: absolute; margin: 0; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
-.ratios label:has(:checked) { background: var(--soft); color: var(--blue); box-shadow: inset 0 0 0 1px var(--line) }
-.ratios label:has(:focus-visible) { outline: 3px solid #1488ff }
-.archive { background: linear-gradient(145deg,#122137,#1a436c 65%,#347ec0); color: white }
-.archive p { color: #dfecff }
-.archive-art { height: 290px; display: grid; align-content: center; justify-items: center; gap: 22px }
-.archive-art strong { font-weight: 500; font-size: 18px }
-.parcel {
-  width: 121px; aspect-ratio: .79; border-radius: 11px 30px 11px 11px; position: relative;
-  background: linear-gradient(135deg,white,#e1edfe); box-shadow: 0 20px 35px -9px #081b3a88;
-}
-.parcel::before { content: ""; position: absolute; inset: 0 40% 0; background: repeating-linear-gradient(110deg,#6c7990 0 1px,#8190a7 1px 3px) }
-.parcel::after { content: ""; position: absolute; inset: 0 45% 0; background: repeating-conic-gradient(#dce7f3 0 25%,#3f5269 0 50%) 0 0 / 100% 10px }
-.parcel i { position: absolute; z-index: 1; width: 26px; height: 43px; left: calc(50% - 13px); top: 20%; background: linear-gradient(120deg,#8898ab,white 38%,#96a9ba); border-radius: 6px 6px 9px 9px; box-shadow: inset 0 1px 2px white, 0 3px 6px #0d253578 }
-.parcel i::after { content: ""; position: absolute; inset: 24px 5px 6px; background: #4b5e72; border-radius: 4px }
+.faq p { color: var(--sub); margin-top: 14px; font-size: 17px; text-wrap: pretty }
+.faq details { border-top: 1px solid var(--line) }
 
 .tools { padding-block: clamp(65px,7vw,110px); border-bottom: 1px solid var(--line) }
 .tool-head, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 14px }
@@ -342,8 +264,6 @@ body:has(dialog[open]) { overflow: hidden }
   .daybreak { top: 90px; height: 705px }
   #links { margin: 0; gap: 16px }
   .utilities { gap: 14px }
-  .look, .rename { gap: 5% }
-  .stories { gap: 16px }
 }
 @media (max-width: 760px) {
   .bar { height: auto; min-height: 52px; flex-wrap: wrap }
@@ -371,15 +291,7 @@ body:has(dialog[open]) { overflow: hidden }
   .switch { gap: 1px; padding: 4px; margin-top: 28px }
   .switch button { padding: 9px 12px; font-size: 14px; gap: 5px }
   figcaption { padding: 28px 0 64px }
-  figcaption p,article p,.faq p { font-size: 16px; line-height: 1.5 }
-  .stories { display: flex; flex-direction: column; margin-top: 30px }
-  article, .look, .rename { display: flex; flex-direction: column; border-radius: 24px; padding: 32px 24px; gap: 0; align-items: stretch }
-  .look, .rename { gap: 30px }
-  .rename ul { padding: 10px 15px }
-  .pattern { gap: 8px }
-  .rename > * { width: 100% }
-  .pattern input,.pattern select { font-size: 16px; padding-inline: 6px }
-  .archive-art { height: 260px }
+  figcaption p,.faq p { font-size: 16px; line-height: 1.5 }
   .tool-head { margin-bottom: 22px }
   .filters { gap: 4px }
   .filters button { font-size: 13px; padding: 10px 9px }
@@ -419,9 +331,6 @@ body:has(dialog[open]) { overflow: hidden }
   .actions { gap: 8px; min-width: min(100%, 272px) }
   .actions .button { padding-inline: 8px }
   .switch button { padding-inline: 8px; font-size: 13px }
-  .criteria span { font-size: 12px }
-  .rename li { font-size: 12px }
-  .pattern select { min-width: 112px }
 }
 @media (max-width: 360px) {
   .intro br, .actions .platform { display: none }
@@ -517,7 +426,7 @@ body:has(dialog[open]) { overflow: hidden }
       to { mask-position: 0 0; translate: 0 0 }
     }
     :is(figcaption p, .walk header p, .comparison header p, .instructions, .cinema,
-        .stories article, .benefits li, .choice, .catalog section > div, .faq details, .end .icon) {
+        .stories, .benefits li, .choice, .catalog section > div, .faq details, .end .icon) {
       animation: settle-section ease-out both;
       animation-timeline: view();
       animation-range: cover 0% cover 23%;
@@ -526,7 +435,7 @@ body:has(dialog[open]) { overflow: hidden }
     @keyframes settle-section {
       from { opacity: .28; translate: 0 30px }
     }
-    .cinema, .stories article {
+    .cinema, .stories {
       animation-name: settle-panel;
       animation-range-end: cover 28%;
     }
@@ -534,7 +443,7 @@ body:has(dialog[open]) { overflow: hidden }
       from { opacity: .45; translate: 0 36px; scale: .975 }
     }
     @media (min-width: 761px) {
-      .stories :is(.move,.archive), .benefits li:nth-child(even), .catalog section > div:nth-child(even) {
+      .benefits li:nth-child(even), .catalog section > div:nth-child(even) {
         animation-range: cover 4% cover 29%;
       }
     }
@@ -626,7 +535,7 @@ nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); bo
 }
 
 
-#compare-title span, .smart h3 span, .archive h3 span { display: inline-block }
+#compare-title span { display: inline-block }
 @media (max-width: 520px) { #compare-title span { display: block } }
 #install-help summary::before { content: "›"; display: inline-block; margin-right: 6px }
 #install-help details[open] summary::before { transform: rotate(90deg) }
@@ -641,7 +550,7 @@ nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); bo
   }
   .appearance::before { transition: transform .25s cubic-bezier(.2,.75,.25,1), background-color .2s }
   .appearance span { transition: color .18s }
-  .theming, .theming :is(.end,.highlights,.comparison,.stories article,.reading,.credit,.appearance) {
+  .theming, .theming :is(.end,.highlights,.comparison,.sample-window,.reading,.credit,.appearance) {
     transition: background-color .2s, color .2s, border-color .2s;
   }
   :is(.directory a,.text-link,.demo-link,.watch,.spec a) {
