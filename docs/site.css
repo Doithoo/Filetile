@@ -207,23 +207,22 @@ body:has(dialog[open]) { overflow: hidden }
 :lang(zh-CN):is(p) { line-height: 1.65 }
 @media (max-width: 900px) {
   .daybreak { top: 90px; height: 705px }
-  #links { margin: 0; gap: 16px }
   .utilities { gap: 14px }
-}
-@media (max-width: 760px) {
   .bar { height: auto; min-height: 52px; flex-wrap: wrap }
   .language { gap: 4px }
   .small { padding: 6px 12px; position: relative }
   .small::after { content: ""; position: absolute; inset: -7px 0 }
   .menu { display: grid; place-items: center; height: 44px; width: 28px }
   .menu[aria-expanded=false] .i-close,.menu[aria-expanded=true] .i-menu { display: none }
-  #links { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; font-size: 13px; gap: 5px; padding-bottom: 10px }
+  #links { order: 3; flex-basis: 100%; flex-wrap: wrap; justify-content: space-between; font-size: 13px; gap: 5px; margin: 0; padding-bottom: 10px }
   nav:has(.menu[hidden]) { position: relative }
   .bar:has(.menu[aria-expanded=false]:not([hidden])) #links { display: none }
   .bar:has(.menu[aria-expanded=true]) #links { flex-direction: column; align-items: stretch; font-size: 16px; padding: 6px 0 16px }
   #links a { padding: 8px 0 }
   .utilities .github, .small span:first-child { display: none }
   #links .github, .small span + span { display: block }
+}
+@media (max-width: 760px) {
   .actions:has(.try-mobile:not([hidden])) > :nth-child(-n+2) { display: none }
   .hero .wrap { width: 90%; padding-top: 38px }
   .hero .icon { width: 66px; height: 66px }
@@ -443,7 +442,7 @@ body:has(dialog[open]) { overflow: hidden }
 nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); box-shadow: 0 4px 18px #10204008 }
 #links { position: relative }
 #links [aria-current] { color: var(--blue) }
-@media (min-width: 761px) {
+@media (min-width: 901px) {
   #links::before {
     content: ""; position: absolute; bottom: 3px; left: 0; width: var(--width); height: 2px;
     transform: translateX(var(--left)); background: var(--blue); border-radius: 2px; opacity: 0;

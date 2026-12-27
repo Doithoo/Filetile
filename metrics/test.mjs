@@ -29,14 +29,18 @@ assert.deepEqual(Object.fromEntries(db.prepare('SELECT event, SUM(n) AS n FROM c
                            'demo-drop-stack':1, 'from-direct':1, 'home-zh':1});
 let englishTopics;
 const strips = readdirSync(new URL('../docs/images/demos/', import.meta.url)).filter(name => name.endsWith('.webp'));
+const icons = readFileSync(new URL('../docs/images/demo-icons.svg', import.meta.url), 'utf8');
+const symbols = [...icons.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1]);
 for (const page of ['index.html', 'zh/index.html']) {
   const html = readFileSync(new URL('../docs/' + page, import.meta.url), 'utf8');
-  const library = html.match(/<dialog id="demo-library"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  const library = html.match(/<div id="demo-library"[^>]*>([\s\S]*?)<\/div>/)[1];
   const topics = [...library.matchAll(/<button value="([^"]+)"/g)].map(match => match[1]);
   if (englishTopics) assert.deepEqual(topics, englishTopics, 'Both demo libraries must follow the same order');
   else englishTopics = topics;
   assert.equal(new Set(topics).size, topics.length);
-  assert.equal(Number(library.match(/id="library-title">[^<]*?(\d+)/)[1]), topics.length, page);
+  const references = [...library.matchAll(/demo-icons\.svg#([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(references, topics, page);
+  assert.deepEqual([...symbols].sort(), [...topics].sort(), 'Every demo needs a chapter icon');
   const anchors = [...html.matchAll(/class="tour-anchor" id="demo-([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(anchors.sort(), [...topics].sort(), page);
   const duration = html.match(/type="range" min="0" max="(\d+)"/)[1];

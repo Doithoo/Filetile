@@ -269,7 +269,7 @@ def render(zh, slug, entries):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="{assets}site.css?v=studio">
+<link rel="stylesheet" href="{assets}site.css?v=chapters">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
 <link rel="stylesheet" href="{assets}reading.css?v=studio">

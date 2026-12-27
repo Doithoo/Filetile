@@ -58,10 +58,11 @@ when replacing cached artwork and verify both languages and appearances
 on GitHub.
 
 Each homepage demo lasts 15 seconds and uses one lossless WebP per language
-and appearance. Use sample files and addresses. Keep the demo library, `#demo-…`
-anchors, feature links and localized step templates in both home pages in
-sync. Link each walkthrough to the corresponding guide chapter. Test all
-topics in both languages and appearances. Keep new topic names in
+and appearance. Use sample files and addresses. Keep the inline chapter strip,
+`images/demo-icons.svg`, `#demo-…` anchors, feature links and localized step
+templates in sync across both home pages. Link each walkthrough to the
+corresponding guide chapter. Test all topics in both languages and
+appearances. Keep new topic names in
 `metrics/worker.mjs` in sync and run `node metrics/test.mjs` before publishing.
 
 For the demos under `docs/images/demos/`, stack 1160 × 680 frames vertically

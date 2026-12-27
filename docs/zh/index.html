@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="../site.css?v=studio">
+<link rel="stylesheet" href="../site.css?v=chapters">
 <link rel="stylesheet" href="../dark.css?v=prints" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="../appearance.js"></script>
 <meta property="og:type" content="website">
@@ -58,10 +58,10 @@
 </script>
 <script src="../navigation.js?v=studio" defer></script>
 <script src="../metrics.js" defer></script>
-<link rel="stylesheet" href="../story.css?v=studio">
+<link rel="stylesheet" href="../story.css?v=chapters">
 <script src="../site.js?v=studio" defer></script>
 <script src="../tours.js" defer></script>
-<script src="../story.js?v=studio" defer></script>
+<script src="../story.js?v=chapters" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">跳到正文</a>
@@ -147,17 +147,33 @@
       <span class="tour-anchor" id="demo-servers"></span>
       <span class="tour-anchor" id="demo-encrypt"></span>
       <span class="tour-anchor" id="demo-vault"></span>
+      <div class="demo-nav" hidden>
+        <button aria-controls="demo-library" aria-label="浏览前面的演示"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4-6 6 6 6"/></svg></button>
+        <div id="demo-library" role="toolbar" aria-label="选择功能演示">
+          <button value="drop-stack" aria-current="true"><svg aria-hidden="true"><use href="../images/demo-icons.svg#drop-stack"/></svg>暂存区</button>
+          <button value="panes"><svg aria-hidden="true"><use href="../images/demo-icons.svg#panes"/></svg>多窗格</button>
+          <button value="search"><svg aria-hidden="true"><use href="../images/demo-icons.svg#search"/></svg>全局搜索</button>
+          <button value="files"><svg aria-hidden="true"><use href="../images/demo-icons.svg#files"/></svg>拷贝与撤销</button>
+          <button value="preview"><svg aria-hidden="true"><use href="../images/demo-icons.svg#preview"/></svg>预览与信息</button>
+          <button value="gallery"><svg aria-hidden="true"><use href="../images/demo-icons.svg#gallery"/></svg>画廊选片</button>
+          <button value="smart-folders"><svg aria-hidden="true"><use href="../images/demo-icons.svg#smart-folders"/></svg>智能文件夹</button>
+          <button value="tags"><svg aria-hidden="true"><use href="../images/demo-icons.svg#tags"/></svg>自定义标签</button>
+          <button value="cleanup"><svg aria-hidden="true"><use href="../images/demo-icons.svg#cleanup"/></svg>重复文件</button>
+          <button value="rename"><svg aria-hidden="true"><use href="../images/demo-icons.svg#rename"/></svg>批量重命名</button>
+          <button value="images"><svg aria-hidden="true"><use href="../images/demo-icons.svg#images"/></svg>裁剪与缩放</button>
+          <button value="archives"><svg aria-hidden="true"><use href="../images/demo-icons.svg#archives"/></svg>编辑压缩包</button>
+          <button value="projects"><svg aria-hidden="true"><use href="../images/demo-icons.svg#projects"/></svg>项目模板</button>
+          <button value="toolbar"><svg aria-hidden="true"><use href="../images/demo-icons.svg#toolbar"/></svg>工具栏分组</button>
+          <button value="sync"><svg aria-hidden="true"><use href="../images/demo-icons.svg#sync"/></svg>比较与同步</button>
+          <button value="airdrop"><svg aria-hidden="true"><use href="../images/demo-icons.svg#airdrop"/></svg>隔空投送</button>
+          <button value="servers"><svg aria-hidden="true"><use href="../images/demo-icons.svg#servers"/></svg>连接服务器</button>
+          <button value="encrypt"><svg aria-hidden="true"><use href="../images/demo-icons.svg#encrypt"/></svg>加密副本</button>
+          <button value="vault"><svg aria-hidden="true"><use href="../images/demo-icons.svg#vault"/></svg>保险库</button>
+        </div>
+        <button aria-controls="demo-library" aria-label="浏览后面的演示"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+      </div>
       <div class="sequence">
         <div class="story-copy">
-          <div class="tour-picker" hidden>
-            <span class="topic-name"></span>
-            <button aria-haspopup="dialog" aria-controls="demo-library">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="1" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="1" width="5.5" height="5.5" rx="1.5"/>
-                <rect x="1" y="9.5" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.5"/>
-              </svg>全部演示
-            </button>
-          </div>
           <header aria-live="polite">
             <h2 id="demo-title">两处挑选，一次交付。</h2>
             <p>项目说明和封面照放在不同的文件夹里。用暂存区，一趟就能把它们带走。</p>
@@ -195,6 +211,7 @@
           </div>
           <div class="demo-options" hidden>
             <span class="counter"></span>
+            <span class="topic-name"></span>
             <button class="share-demo" aria-live="polite"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-5 0L6 13a4 4 0 0 0 5.7 5.7l3-3M15 14l3-3a4 4 0 0 0-5.7-5.7l-3 3"/></svg><span>复制链接</span></button>
             <select aria-label="播放速度"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
             <button class="expand-demo" aria-label="放大演示" data-close="退出放大">
@@ -218,45 +235,6 @@
           </div>
         </div>
       </div>
-      <dialog id="demo-library" aria-labelledby="library-title">
-        <div class="library-bar">
-          <h3 id="library-title">全部 19 段演示</h3>
-          <button aria-label="关闭"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
-        </div>
-        <div class="demo-groups">
-          <div role="group" aria-label="浏览与传输">
-            <h4>浏览与传输</h4>
-            <button value="drop-stack" aria-current="true">暂存区</button>
-            <button value="panes">多窗格</button>
-            <button value="search">全局搜索</button>
-            <button value="files">拷贝与撤销</button>
-          </div>
-          <div role="group" aria-label="查找与整理">
-            <h4>查找与整理</h4>
-            <button value="preview">预览与信息</button>
-            <button value="gallery">画廊选片</button>
-            <button value="smart-folders">智能文件夹</button>
-            <button value="tags">自定义标签</button>
-            <button value="cleanup">查找重复文件</button>
-          </div>
-          <div role="group" aria-label="文件工具">
-            <h4>文件工具</h4>
-            <button value="rename">批量重命名</button>
-            <button value="images">裁剪与缩放</button>
-            <button value="archives">编辑压缩包</button>
-            <button value="projects">项目模板</button>
-            <button value="toolbar">工具栏分组</button>
-          </div>
-          <div role="group" aria-label="存储与共享">
-            <h4>存储与共享</h4>
-            <button value="sync">比较与同步</button>
-            <button value="airdrop">隔空投送</button>
-            <button value="servers">连接服务器</button>
-            <button value="encrypt">加密副本</button>
-            <button value="vault">保险库</button>
-          </div>
-        </div>
-      </dialog>
       <p class="tour-status" role="status" hidden>演示加载失败，请参考文字步骤或选择其他演示。</p>
       <template data-topic="gallery">
         <h2>选封面时，项目就在旁边。</h2>

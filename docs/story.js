@@ -27,11 +27,13 @@
   descriptions.forEach(p => measureSteps.observe(p));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = Number(scrubber.max);
-  const picker = tour.querySelector('.tour-picker');
-  const browse = picker.querySelector('button');
   const library = tour.querySelector('#demo-library');
+  const earlier = library.previousElementSibling;
+  const later = library.nextElementSibling;
   const topics = [...library.querySelectorAll('button[value]')];
   let current = topics[0];
+  let tabStop = current;
+  topics.forEach(button => { button.tabIndex = button === current ? 0 : -1; });
   const advance = transport.querySelector('.advance');
   const frames = camera.querySelector('.frames');
   const clip = camera.querySelector('.clip');
@@ -221,7 +223,7 @@
     nextDemo.hidden = action !== 'replay';
     playback.dataset.action = action;
     playback.setAttribute('aria-label', playback.dataset[action]);
-    if (ready && visible && playing && !document.hidden && !library.open) frame = requestAnimationFrame(tick);
+    if (ready && visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
   }
 
   function resizeFilm() {
@@ -311,7 +313,7 @@
     current = option;
     current.setAttribute('aria-current', 'true');
     topic = current.value;
-    picker.querySelector('.topic-name').textContent = option.textContent;
+    options.querySelector('.topic-name').textContent = option.textContent;
     const index = topics.indexOf(current);
     const next = topics[(index + 1) % topics.length];
     options.querySelector('.counter').textContent = String(index + 1).padStart(2, '0') + ' / ' + topics.length;
@@ -322,6 +324,7 @@
       time = 0;
       playing = !reduced.matches;
       showText();
+      revealTopic(current);
     }
     film.hidden = false;
     status.hidden = true;
@@ -362,20 +365,51 @@
     else if (location.hash === '#tour') choose(topics[0]);
   }
 
-  browse.onclick = () => {
-    library.showModal();
-    setPlayback(playing);
-    current.focus();
-  };
-  library.onclose = () => {
-    browse.focus({ preventScroll: true });
-    setPlayback(playing);
+  // Only scroll the chapter strip. Following a link or advancing the player
+  // should never pull the rest of the page toward the selected button.
+  function scrollChapters(left, animate = true) {
+    const nearby = Math.abs(left - library.scrollLeft) <= library.clientWidth + 1;
+    library.scrollTo({ left, behavior: animate && nearby && !reduced.matches ? 'smooth' : 'instant' });
+  }
+  function revealTopic(button, animate = visible) {
+    const left = button.offsetLeft;
+    const end = left + button.offsetWidth - library.clientWidth;
+    if (left < library.scrollLeft - 1) scrollChapters(left, animate);
+    else if (end > library.scrollLeft + 1) scrollChapters(end, animate);
+    updateChapters();
+  }
+  function updateChapters() {
+    const { scrollLeft, scrollWidth, clientWidth } = library;
+    earlier.disabled = scrollLeft <= 1;
+    later.disabled = scrollLeft + clientWidth >= scrollWidth - 1;
+    // Keep a single Tab stop, even when browsing away from the playing demo.
+    const size = scrollWidth / topics.length;
+    const first = Math.round(scrollLeft / size);
+    const last = first + Math.round(clientWidth / size) - 1;
+    const target = library.contains(document.activeElement) ? document.activeElement : current;
+    const index = Math.max(first, Math.min(last, topics.indexOf(target)));
+    if (topics[index] !== tabStop) {
+      tabStop.tabIndex = -1;
+      tabStop = topics[index];
+      tabStop.tabIndex = 0;
+    }
+  }
+  earlier.onclick = () => scrollChapters(library.scrollLeft - library.clientWidth);
+  later.onclick = () => scrollChapters(library.scrollLeft + library.clientWidth);
+  library.addEventListener('scroll', updateChapters, { passive: true });
+  library.onkeydown = event => {
+    const index = topics.indexOf(event.target);
+    const next = { Home: 0, End: topics.length - 1, ArrowLeft: index - 1, ArrowRight: index + 1 }[event.key];
+    if (next === undefined || event.altKey || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    const button = topics[next];
+    if (!button) return;
+    button.focus({ preventScroll: true });
+    revealTopic(button, false);
   };
   library.onclick = event => {
     const button = event.target.closest('button');
-    if (!button && event.target !== library) return;
-    library.close();
-    if (button?.value && (button !== current || film.hidden)) select(button);
+    if (button && (button !== current || film.hidden)) select(button);
   };
   nextDemo.onclick = () => { advance.focus({ preventScroll: true }); advance.click(); };
   playback.onclick = () => {
@@ -414,7 +448,8 @@
   });
   sprite.addEventListener('load', loadStack);
   sprite.addEventListener('error', () => { if (topic === 'drop-stack') failed(); });
-  picker.hidden = false;
+  library.parentElement.hidden = false;
+  new ResizeObserver(() => revealTopic(current, false)).observe(library);
   document.querySelectorAll('.demo-link').forEach(link => { link.hidden = false; });
   // A second visit to the same anchor won't emit hashchange.
   document.querySelectorAll('.demo-link, a[href="#tour"]').forEach(link => {
