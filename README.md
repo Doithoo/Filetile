@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://doithoo.github.io/Filetile/">Website</a> ·
   <a href="https://doithoo.github.io/Filetile/guide/">Guide</a> ·
+  <a href="#privacy-and-data-collection">Privacy</a> ·
   <a href="https://doithoo.github.io/Filetile/changelog/">Updates</a> ·
   <a href="README.zh-CN.md" lang="zh-CN">中文</a>
 </p>
@@ -53,14 +54,19 @@ Replay **Help → Quick Start** or press <kbd>⌘K</kbd> to find an action by na
 
 [All 19 demos](https://doithoo.github.io/Filetile/#tour) · [Group toolbar buttons](https://doithoo.github.io/Filetile/#demo-toolbar) · [Keyboard shortcuts](https://doithoo.github.io/Filetile/guide/#shortcuts)
 
+## Privacy and data collection
+
+You can organize local files offline without an account. Recent file history stays on your Mac. Update checks contact GitHub. Cloud folders and network shares use the provider or server you choose.
+
+**Anonymous app usage counts are off by default.** Filetile sends counts to the developer’s Products Insights service only if you opt in. These counts help improve features and reliability. Turn them off anytime in **Settings → Privacy & Access → Share anonymous usage counts**.
+
+- **What’s counted** — Activity, return visits, the app version and macOS major version, feature use, operation results, crashes and hangs. For example, Filetile counts how often a batch rename succeeds or fails.
+- **What’s excluded** — File contents, file names, paths, folder history, server addresses, device IDs, logs and crash reports.
+- **Website** — The site separately counts page views, broad traffic sources, demo selections and clicks on download and feedback links. These counts are on by default. Turn off **Site counts** in the footer for this browser.
+
+[Details and retention](docs/GUIDE.md#reviews-and-anonymous-counts) · [App events](Filetile/UsageCounts.swift) · [App reporting code](Filetile/Insights.swift) · [Website counting code](docs/metrics.js)
+
 ## Common questions
-
-<details>
-<summary>Do I need an account or a network connection?</summary>
-
-No account is required. Local file operations work offline, and recent file history stays on your Mac. Update checks contact GitHub. Cloud folders and network shares use the provider or server you choose.
-
-</details>
 
 <details>
 <summary>Does Filetile need Full Disk Access?</summary>

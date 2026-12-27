@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://doithoo.github.io/Filetile/zh/">官网</a> ·
   <a href="https://doithoo.github.io/Filetile/zh/guide/">指南</a> ·
+  <a href="#隐私与数据收集">隐私</a> ·
   <a href="https://doithoo.github.io/Filetile/zh/changelog/">更新</a> ·
   <a href="README.md" lang="en">English</a>
 </p>
@@ -53,14 +54,19 @@
 
 [全部 19 段演示](https://doithoo.github.io/Filetile/zh/#tour) · [组合工具栏按钮](https://doithoo.github.io/Filetile/zh/#demo-toolbar) · [快捷键速查](https://doithoo.github.io/Filetile/zh/guide/#shortcuts)
 
+## 隐私与数据收集
+
+Filetile 无需注册，可离线整理本地文件。最近访问记录保存在你的 Mac 上。检查更新会连接 GitHub，云盘和网络共享的传输由你选择的服务商或服务器处理。
+
+**应用内的匿名使用统计默认关闭。** 只有你同意后，Filetile 才会向开发者的 Products Insights 发送统计，帮助改进功能和稳定性。你可以随时在「设置 → 隐私与权限 → 分享匿名使用统计」中关闭。
+
+- **统计内容**　活跃与回访、应用版本和 macOS 大版本、功能使用与操作结果，以及崩溃和卡顿次数。例如，批量重命名时会分别统计成功和失败次数。
+- **统计不包含**　文件内容、文件名、路径、浏览记录、服务器地址、设备标识、日志或崩溃报告。
+- **官网统计**　官网单独统计页面浏览、来源类别、演示选择及下载和反馈链接的点击次数，默认开启。可在官网页脚关闭「网站统计」，只影响当前浏览器。
+
+[统计细节与保留期限](docs/GUIDE.zh-CN.md#评价与匿名统计) · [统计项目](Filetile/UsageCounts.swift) · [应用统计源码](Filetile/Insights.swift) · [官网统计源码](docs/metrics.js)
+
 ## 常见问题
-
-<details>
-<summary>需要注册账号或联网吗？</summary>
-
-无需注册。整理本地文件可以离线完成，最近访问记录保留在你的 Mac 上。检查更新时会连接 GitHub；使用云盘或网络共享时，由你选择的服务商或服务器处理传输。
-
-</details>
 
 <details>
 <summary>一定要开启完全磁盘访问权限吗？</summary>
