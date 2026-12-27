@@ -47,7 +47,9 @@ When refreshing workspace images, keep the sidebar, Drop Stack and status
 bar visible in all layouts, languages and color schemes. Use demo files
 only. Update the stack detail crops, README images, guide illustrations
 and social previews together. Check the guide image dimensions in
-`scripts/build_reading_pages.py` when changing a crop.
+`scripts/build_reading_pages.py` when changing a crop. For the three homepage
+layouts export lossless WebP pairs at 1152 × 648 and 2304 × 1296 (`-2x`).
+Check both the responsive preview and the full-size image in the zoom viewer.
 
 Keep the README buttons and previews in `docs/images/readme/`. Both READMEs
 use absolute Filetile Pages URLs to avoid GitHub Raw delivery errors.
@@ -56,7 +58,7 @@ when replacing cached artwork and verify both languages and appearances
 on GitHub.
 
 Each homepage demo lasts 15 seconds and uses one lossless WebP per language
-and appearance. Use sample files and addresses. Keep the picker, `#demo-…`
+and appearance. Use sample files and addresses. Keep the demo library, `#demo-…`
 anchors, feature links and localized step templates in both home pages in
 sync. Link each walkthrough to the corresponding guide chapter. Test all
 topics in both languages and appearances. Keep new topic names in

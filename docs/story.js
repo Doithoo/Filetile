@@ -28,8 +28,10 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = Number(scrubber.max);
   const picker = tour.querySelector('.tour-picker');
-  const menu = picker.querySelector('select');
-  const topics = [...menu.options];
+  const browse = picker.querySelector('button');
+  const library = tour.querySelector('#demo-library');
+  const topics = [...library.querySelectorAll('button[value]')];
+  let current = topics[0];
   const advance = transport.querySelector('.advance');
   const frames = camera.querySelector('.frames');
   const clip = camera.querySelector('.clip');
@@ -219,7 +221,7 @@
     nextDemo.hidden = action !== 'replay';
     playback.dataset.action = action;
     playback.setAttribute('aria-label', playback.dataset[action]);
-    if (ready && visible && playing && !document.hidden) frame = requestAnimationFrame(tick);
+    if (ready && visible && playing && !document.hidden && !library.open) frame = requestAnimationFrame(tick);
   }
 
   function resizeFilm() {
@@ -305,12 +307,17 @@
       film.after(outgoing);
     }
     generation++;
-    topic = menu.value = option.value;
+    current.removeAttribute('aria-current');
+    current = option;
+    current.setAttribute('aria-current', 'true');
+    topic = current.value;
     picker.querySelector('.topic-name').textContent = option.textContent;
-    const next = topics[(menu.selectedIndex + 1) % topics.length];
-    options.querySelector('.counter').textContent = String(menu.selectedIndex + 1).padStart(2, '0') + ' / ' + topics.length;
+    const index = topics.indexOf(current);
+    const next = topics[(index + 1) % topics.length];
+    options.querySelector('.counter').textContent = String(index + 1).padStart(2, '0') + ' / ' + topics.length;
     nextDemo.textContent = (zh ? '下一段：' : 'Up next: ') + next.textContent + ' ›';
     advance.title = advance.getAttribute('aria-label') + ': ' + next.textContent;
+    advance.onclick = () => select(next);
     if (reset) {
       time = 0;
       playing = !reduced.matches;
@@ -355,11 +362,22 @@
     else if (location.hash === '#tour') choose(topics[0]);
   }
 
-  menu.onchange = () => select(menu.selectedOptions[0]);
-  nextDemo.onclick = () => { advance.focus({ preventScroll: true }); advance.click(); };
-  advance.onclick = () => {
-    select(topics[(menu.selectedIndex + 1) % topics.length]);
+  browse.onclick = () => {
+    library.showModal();
+    setPlayback(playing);
+    current.focus();
   };
+  library.onclose = () => {
+    browse.focus({ preventScroll: true });
+    setPlayback(playing);
+  };
+  library.onclick = event => {
+    const button = event.target.closest('button');
+    if (!button && event.target !== library) return;
+    library.close();
+    if (button?.value && (button !== current || film.hidden)) select(button);
+  };
+  nextDemo.onclick = () => { advance.focus({ preventScroll: true }); advance.click(); };
   playback.onclick = () => {
     if (time === duration) {
       time = 0;
@@ -392,7 +410,7 @@
   document.addEventListener('visibilitychange', () => setPlayback(playing));
   reduced.addEventListener('change', () => { if (reduced.matches) setPlayback(false); });
   document.addEventListener('themechange', () => {
-    if (topic !== 'drop-stack') choose(menu.selectedOptions[0], false);
+    if (topic !== 'drop-stack') choose(current, false);
   });
   sprite.addEventListener('load', loadStack);
   sprite.addEventListener('error', () => { if (topic === 'drop-stack') failed(); });

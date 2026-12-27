@@ -1,17 +1,61 @@
 .walk { position: relative; min-height: calc(100svh - 68px); padding-block: 28px; display: grid; align-items: center }
 .tour-anchor { position: absolute; top: 0 }
-.tour-picker {
-  display: inline-flex; flex-wrap: wrap; align-items: center; position: relative; min-height: 38px;
-  font-size: 13px; color: var(--sub); font-weight: 500;
-}
-.tour-picker select { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; opacity: 0; cursor: pointer }
-.tour-picker:focus-within { outline: 3px solid #1488ff; outline-offset: 3px; border-radius: 6px }
-.tour-picker:hover { color: var(--blue) }
+.tour-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 38px }
 .topic-name { color: var(--blue); font-size: 14px; font-weight: 600 }
-.tour-picker span + span::before { content: ""; border-left: 1px solid var(--line); margin-inline: 11px }
-.tour-picker span + span::after {
-  content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 2px 3px 8px;
-  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+.tour-picker button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 20px;
+  background: var(--soft); font-size: 13px; font-weight: 500; color: var(--sub);
+}
+.tour-picker button:hover, .library-bar button:hover { color: var(--blue) }
+#demo-library { width: min(920px, 92vw); max-height: 86dvh; overscroll-behavior: contain; border-radius: 24px }
+#demo-library::backdrop { background: #11182c59; backdrop-filter: blur(8px) }
+.library-bar {
+  display: flex; align-items: center; justify-content: space-between; padding: 24px 30px 16px;
+  position: sticky; top: 0; z-index: 1; background: var(--page);
+}
+.library-bar h3 { font-size: 22px; letter-spacing: -.03em }
+.library-bar button { width: 34px; height: 34px; border-radius: 50%; background: var(--soft); color: var(--sub) }
+.demo-groups {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 10px;
+  padding: 6px 20px 28px; counter-reset: demo;
+}
+.demo-groups h4 { color: var(--sub); font-size: 13px; font-weight: 550; margin: 0 10px 8px }
+.demo-groups button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px;
+  padding: 7px 10px; text-align: left; font-size: 15px; line-height: 1.35; letter-spacing: -.015em;
+  border-radius: 10px; scroll-margin-block: 84px 16px;
+}
+.demo-groups button::before {
+  counter-increment: demo; content: counter(demo, decimal-leading-zero);
+  color: var(--sub); font-variant-numeric: tabular-nums; font-size: 12px;
+}
+.demo-groups button:hover { background: var(--soft) }
+.demo-groups button[aria-current] {
+  color: var(--blue); font-weight: 550; background: color-mix(in srgb, var(--blue) 10%, var(--page));
+}
+.demo-groups button[aria-current]::before { color: inherit }
+.demo-groups button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px }
+@media (max-width: 920px) {
+  #demo-library { width: min(520px, 92vw) }
+  .demo-groups { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 520px) {
+  #demo-library { max-height: calc(100dvh - 32px) }
+  .library-bar { padding: 16px 18px }
+  .library-bar h3 { font-size: 19px }
+  .library-bar button { width: 40px; height: 40px }
+  .demo-groups { padding: 2px 10px 20px; column-gap: 4px }
+  .demo-groups h4 { margin: 0 8px 6px }
+  .demo-groups button { font-size: 14px; padding-inline: 8px; min-height: 44px }
+  .demo-groups button::before { display: none }
+  .tour-picker button { padding-block: 10px }
+}
+@media (max-width: 520px) and (max-height: 680px) {
+  .library-bar { padding-block: 10px }
+  .demo-groups { padding-bottom: 10px; row-gap: 12px }
+}
+@media (forced-colors: active) {
+  .demo-groups button[aria-current] { text-decoration: underline }
 }
 .demo-link + .demo-link { margin-inline-start: 14px }
 .tour-status { color: var(--sub); font-size: 15px; text-align: center }
@@ -19,7 +63,7 @@
 .demo-link:hover { text-decoration: underline }
 .demo-link::before { content: ""; width: 12px; height: 12px; border: 1px solid; border-radius: 50% }
 .demo-link::after { content: ""; position: absolute; left: 5px; border: 3px solid transparent; border-right: 0; border-left: 5px solid }
-.comparison header p { margin-top: 16px; font-size: 18px; color: var(--sub); text-wrap: balance }
+.principles header p { margin-top: 16px; font-size: 18px; color: var(--sub); text-wrap: balance }
 .sequence { display: grid; grid-template-columns: 31% minmax(0,1fr); column-gap: 5%; min-width: 0 }
 .story-copy { grid-area: 1/1; align-self: end }
 .walk header h2 { font-size: clamp(30px,2.85vw,36px); line-height: 1.16; margin: 10px 0 14px; max-width: 100% }
@@ -92,22 +136,15 @@
   .transport input::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--blue) }
   .transport input::-moz-range-track { background: transparent }
 }
-.comparison { background: var(--soft); padding: clamp(56px,7vw,102px) 0 }
-.comparison header { max-width: 680px; margin: 0 auto; text-align: center }
+.principles { background: var(--soft); padding: clamp(56px,7vw,102px) 0 }
+.principles header { max-width: 680px; margin: 0 auto; text-align: center }
 .benefits {
   list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(24px, 3vw, 46px); margin: clamp(40px, 5vw, 64px) auto;
+  gap: clamp(24px, 3vw, 46px); margin: clamp(40px, 5vw, 64px) auto 0;
 }
 .benefits svg { color: var(--blue) }
 .benefits h3 { font-size: 20px; margin: 16px 0 9px; line-height: 1.25; letter-spacing: -.025em }
 .benefits p { font-size: 15px; color: var(--sub); text-wrap: pretty }
-.choice { display: grid; grid-template-columns: 25% 1fr; gap: 4%; padding: 23px 0; border-top: 1px solid var(--line) }
-.choice:last-child { padding-bottom: 0 }
-.choice h3 { font-size: 19px; letter-spacing: -.025em; line-height: 1.4 }
-.choice h3 span { color: var(--sub); font-size: .72em }
-.choice h3 a:hover { color: var(--blue) }
-.choice p { font-size: 16px; color: var(--sub); text-wrap: pretty; max-width: 720px }
-.choice .text-link { margin-top: 12px; font-size: 15px }
 @media (max-width: 930px) {
   .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px }
   .walk { min-height: 0; padding-block: 30px 56px }
@@ -123,10 +160,7 @@
   .benefits li { padding-left: 46px; position: relative }
   .benefits svg { position: absolute; left: 0; top: 0; width: 28px; height: 28px }
   .benefits h3 { font-size: 18px; margin: 0 0 5px }
-  .choice { grid-template-columns: 1fr; gap: 10px; padding-block: 24px }
-  .choice p { font-size: 16px }
-  .comparison header { margin-bottom: 28px }
-  .comparison header p { font-size: 16px }
+  .principles header p { font-size: 16px }
   .walk header h2 { margin-block: 6px 10px }
   .walk header p { font-size: 15px }
   .instructions button { min-height: 26px; align-items: center }

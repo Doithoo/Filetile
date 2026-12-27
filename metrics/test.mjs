@@ -31,12 +31,14 @@ let englishTopics;
 const strips = readdirSync(new URL('../docs/images/demos/', import.meta.url)).filter(name => name.endsWith('.webp'));
 for (const page of ['index.html', 'zh/index.html']) {
   const html = readFileSync(new URL('../docs/' + page, import.meta.url), 'utf8');
-  const picker = html.match(/<label class="tour-picker"[^>]*>([\s\S]*?)<\/label>/)[1];
-  const topics = [...picker.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
-  if (englishTopics) assert.deepEqual(topics, englishTopics, 'Both pickers must follow the same order');
+  const library = html.match(/<dialog id="demo-library"[^>]*>([\s\S]*?)<\/dialog>/)[1];
+  const topics = [...library.matchAll(/<button value="([^"]+)"/g)].map(match => match[1]);
+  if (englishTopics) assert.deepEqual(topics, englishTopics, 'Both demo libraries must follow the same order');
   else englishTopics = topics;
   assert.equal(new Set(topics).size, topics.length);
-  assert.equal(Number(picker.match(/<span>[^<]*?(\d+)/)[1]), topics.length, page);
+  assert.equal(Number(library.match(/id="library-title">[^<]*?(\d+)/)[1]), topics.length, page);
+  const anchors = [...html.matchAll(/class="tour-anchor" id="demo-([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(anchors.sort(), [...topics].sort(), page);
   const duration = html.match(/type="range" min="0" max="(\d+)"/)[1];
   assert.equal(html.match(/data-watch="[^"]*?(\d+)/)[1], duration, page);
   // Drop Stack uses the initial player markup and a separate sprite.

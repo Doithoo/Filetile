@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="x-default" href="https://doithoo.github.io/Filetile/">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="site.css?v=handoff">
+<link rel="stylesheet" href="site.css?v=studio">
 <link rel="stylesheet" href="dark.css?v=prints" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="appearance.js"></script>
 <meta property="og:type" content="website">
@@ -52,16 +52,16 @@
     "en",
     "zh-Hans"
   ],
-  "screenshot": "https://doithoo.github.io/Filetile/images/en-two.webp",
+  "screenshot": "https://doithoo.github.io/Filetile/images/en-two-2x.webp",
   "image": "https://doithoo.github.io/Filetile/images/icon.webp?v=blue-folder"
 }
 </script>
-<script src="navigation.js" defer></script>
+<script src="navigation.js?v=studio" defer></script>
 <script src="metrics.js" defer></script>
-<link rel="stylesheet" href="story.css?v=handoff">
-<script src="site.js?v=handoff" defer></script>
+<link rel="stylesheet" href="story.css?v=studio">
+<script src="site.js?v=studio" defer></script>
 <script src="tours.js" defer></script>
-<script src="story.js?v=handoff" defer></script>
+<script src="story.js?v=studio" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -106,10 +106,10 @@
           <div class="workspace-reel">
             <div class="workspace-stage">
               <div class="showcase">
-                <a class="screen" href="images/en-two.webp" aria-label="Enlarge workspace preview">
+                <a class="screen" href="images/en-two-2x.webp" aria-label="Enlarge workspace preview">
                   <picture>
-                    <source data-dark media="(prefers-color-scheme: dark)" srcset="images/en-dark-two.webp">
-                    <img src="images/en-two.webp" width="1680" height="945" fetchpriority="high" alt="Filetile with Brief.pdf and Alpine.jpg in Drop Stack, projects and photos side by side, and a preview of Alpine.jpg in the Info Panel">
+                    <source data-dark media="(prefers-color-scheme: dark)" srcset="images/en-dark-two.webp?v=studio 1152w, images/en-dark-two-2x.webp 2304w" sizes="(max-width: 760px) 90vw, min(88vw, 1080px)">
+                    <img src="images/en-two.webp?v=studio" srcset="images/en-two.webp?v=studio 1152w, images/en-two-2x.webp 2304w" sizes="(max-width: 760px) 90vw, min(88vw, 1080px)" width="1152" height="648" fetchpriority="high" alt="Filetile with Brief.pdf and Alpine.jpg in Drop Stack, projects and photos side by side, and a preview of Alpine.jpg in the Info Panel">
                   </picture>
                   <span><svg class="i-expand" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></span>
                 </a>
@@ -149,39 +149,15 @@
       <span class="tour-anchor" id="demo-vault"></span>
       <div class="sequence">
         <div class="story-copy">
-          <label class="tour-picker" hidden>
-            <span class="topic-name" aria-hidden="true"></span>
-            <span>All 19 demos</span>
-            <select aria-label="Choose a demo">
-              <optgroup label="Workspace">
-                <option value="drop-stack">Drop Stack</option>
-                <option value="panes">Panes &amp; tabs</option>
-                <option value="search">Search This Mac</option>
-                <option value="files">Copy &amp; undo</option>
-              </optgroup>
-              <optgroup label="Organize">
-                <option value="preview">Preview &amp; info</option>
-                <option value="gallery">Gallery</option>
-                <option value="smart-folders">Smart Folders</option>
-                <option value="tags">Custom tags</option>
-                <option value="cleanup">Find duplicates</option>
-              </optgroup>
-              <optgroup label="File tools">
-                <option value="rename">Batch rename</option>
-                <option value="images">Crop &amp; resize</option>
-                <option value="archives">Edit a ZIP</option>
-                <option value="projects">Project templates</option>
-                <option value="toolbar">Toolbar groups</option>
-              </optgroup>
-              <optgroup label="Storage & sharing">
-                <option value="sync">Compare &amp; sync</option>
-                <option value="airdrop">AirDrop</option>
-                <option value="servers">Connect to a server</option>
-                <option value="encrypt">Encrypted copy</option>
-                <option value="vault">Private vault</option>
-              </optgroup>
-            </select>
-          </label>
+          <div class="tour-picker" hidden>
+            <span class="topic-name"></span>
+            <button aria-haspopup="dialog" aria-controls="demo-library">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="1" y="1" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="1" width="5.5" height="5.5" rx="1.5"/>
+                <rect x="1" y="9.5" width="5.5" height="5.5" rx="1.5"/><rect x="9.5" y="9.5" width="5.5" height="5.5" rx="1.5"/>
+              </svg>All demos
+            </button>
+          </div>
           <header aria-live="polite">
             <h2 id="demo-title">Two folders. One handoff.</h2>
             <p>A brief in one folder, a cover photo in another. Use Drop Stack to bring them together in a single trip.</p>
@@ -242,6 +218,45 @@
           </div>
         </div>
       </div>
+      <dialog id="demo-library" aria-labelledby="library-title">
+        <div class="library-bar">
+          <h3 id="library-title">All 19 demos</h3>
+          <button aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+        </div>
+        <div class="demo-groups">
+          <div role="group" aria-label="Workspace">
+            <h4>Workspace</h4>
+            <button value="drop-stack" aria-current="true">Drop Stack</button>
+            <button value="panes">Panes &amp; tabs</button>
+            <button value="search">Search This Mac</button>
+            <button value="files">Copy &amp; undo</button>
+          </div>
+          <div role="group" aria-label="Organize">
+            <h4>Organize</h4>
+            <button value="preview">Preview &amp; info</button>
+            <button value="gallery">Gallery</button>
+            <button value="smart-folders">Smart Folders</button>
+            <button value="tags">Custom tags</button>
+            <button value="cleanup">Find duplicates</button>
+          </div>
+          <div role="group" aria-label="File tools">
+            <h4>File tools</h4>
+            <button value="rename">Batch rename</button>
+            <button value="images">Crop &amp; resize</button>
+            <button value="archives">Edit a ZIP</button>
+            <button value="projects">Project templates</button>
+            <button value="toolbar">Toolbar groups</button>
+          </div>
+          <div role="group" aria-label="Storage &amp; sharing">
+            <h4>Storage &amp; sharing</h4>
+            <button value="sync">Compare &amp; sync</button>
+            <button value="airdrop">AirDrop</button>
+            <button value="servers">Servers</button>
+            <button value="encrypt">Encrypted copy</button>
+            <button value="vault">Private vault</button>
+          </div>
+        </div>
+      </dialog>
       <p class="tour-status" role="status" hidden>The demo couldn’t load. Follow the steps or select another demo.</p>
       <template data-topic="gallery">
         <h2>Pick a cover, side by side.</h2>
@@ -708,10 +723,10 @@
       </div>
       <button hidden class="all-tools" aria-controls="catalog" aria-expanded="false" data-less="Show fewer features ↑">See all 24 features ↓</button>
     </section>
-    <section class="comparison" id="compare" aria-labelledby="compare-title">
+    <section class="principles" id="why-filetile" aria-labelledby="why-title">
       <div class="wrap">
         <header>
-          <h2 id="compare-title">More tools. Less clutter.</h2>
+          <h2 id="why-title">More tools. Less clutter.</h2>
           <p>Pick a photo, crop the cover, and pack the project for delivery. Do it all in one native Mac window, without a subscription or an account.</p>
         </header>
         <ul class="benefits">
@@ -736,26 +751,6 @@
             <p>Read the <a href="https://github.com/Doithoo/Filetile">code on GitHub</a>, build it yourself or adapt it under the MIT license.</p>
           </li>
         </ul>
-        <div class="choice" id="vs-finder">
-          <h3><a href="https://support.apple.com/guide/mac-help/mchlp1032/mac" target="_blank" rel="noopener noreferrer">Finder <span aria-hidden="true">↗</span></a></h3>
-          <div><p>Use the same Space bar preview you know from Finder. In Filetile, expand a subfolder in one pane and drag a file straight to the destination beside it. Both folders stay in sight.</p>
-            <a class="text-link" href="guide/#panes">Set up two panes ›</a></div>
-        </div>
-        <div class="choice" id="vs-qspace">
-          <h3><a href="https://qspace.awehunt.com/en-us/index.html" target="_blank" rel="noopener noreferrer">QSpace Pro <span aria-hidden="true">↗</span></a></h3>
-          <div><p>If you use QSpace Pro for panes and tabs, Filetile offers both for free. Split a pane in either direction and keep separate tabs in each. For SFTP, Filetile opens an external client.</p>
-            <a class="text-link" href="guide/#servers">Check connection options ›</a></div>
-        </div>
-        <div class="choice" id="vs-ferry">
-          <h3><a href="https://ferry.indus3.org/" target="_blank" rel="noopener noreferrer">Ferry <span aria-hidden="true">↗</span></a></h3>
-          <div><p>If you use Ferry’s file basket, try Drop Stack in Filetile’s sidebar. Gather the brief and photos from separate folders, then Option-drag them together to a third pane to copy them.</p>
-            <a class="text-link" href="guide/#drop-stack">Try Drop Stack ›</a></div>
-        </div>
-        <div class="choice" id="vs-folia">
-          <h3><a href="https://foliafiles.com/" target="_blank" rel="noopener noreferrer">Folia Files <span aria-hidden="true">↗</span></a></h3>
-          <div><p>Folia Files lets you save layouts as scenes. Filetile automatically restores your folders, tabs and pane sizes, so you can pick up tomorrow without saving a layout first.</p>
-            <a class="text-link" href="guide/#toolbar">Set up your workspace ›</a></div>
-        </div>
       </div>
     </section>
     <section class="feedback wrap" id="feedback" aria-labelledby="feedback-title">
@@ -842,38 +837,12 @@
     </section>
   </main>
   <footer class="wrap" id="footer">
-    <div class="directory">
-      <div><strong>Product</strong>
-        <a href="#features">Workspace</a>
-        <a href="#tour">Watch demos</a>
-        <a href="#try">Try it yourself</a>
-        <a href="#tools">All features</a>
-      </div>
-      <div><strong>Compare</strong>
-        <a href="#vs-finder">Filetile vs. Finder</a>
-        <a href="#vs-qspace">Filetile vs. QSpace Pro</a>
-        <a href="#vs-ferry">Filetile vs. Ferry</a>
-        <a href="#vs-folia">Filetile vs. Folia Files</a>
-      </div>
-      <div><strong>Alternatives</strong>
-        <a href="guide/#drop-stack">A file shelf</a>
-        <a href="#batch">Batch renamers</a>
-        <a href="#photos">Image resizers</a>
-        <a href="guide/#archives">Archive utilities</a>
-      </div>
-      <div><strong>Support</strong>
-        <a href="guide/">User guide</a>
-        <a href="changelog/">What’s new</a>
-        <a href="#faq">FAQ</a>
-        <a href="#feedback">Reviews &amp; feedback</a>
-        <button id="site-counts" role="switch" aria-checked="false" hidden>Site counts</button>
-      </div>
-    </div>
     <a class="back-top" href="#top" aria-label="Back to top" title="Back to top">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
     </a>
     <div class="credit">
       <span>Filetile by <a href="https://github.com/Doithoo">Doithoo</a> · <a href="https://github.com/Doithoo/Filetile/blob/main/LICENSE">MIT</a></span>
+      <button id="site-counts" role="switch" aria-checked="false" hidden>Site counts</button>
       <div class="appearance" role="radiogroup" aria-label="Appearance" hidden>
         <label><input type="radio" name="appearance" value="light"><span>Light</span></label>
         <label><input type="radio" name="appearance" value="dark"><span>Dark</span></label>

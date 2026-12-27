@@ -84,6 +84,8 @@ const screenLink = document.querySelector('.screen');
 const shot = screenLink.querySelector('img');
 const nightShot = screenLink.querySelector('source');
 const darkURL = url => url.replace(/-(two|three|four)\.webp$/, '-dark-$1.webp');
+const fullSize = url => url.replace('.webp', '-2x.webp');
+const workspaceSources = url => url + '?v=studio 1152w, ' + fullSize(url) + ' 2304w';
 const choices = document.querySelector('.switch');
 const reel = document.querySelector('.workspace-reel');
 const stage = reel.querySelector('.workspace-stage');
@@ -95,7 +97,8 @@ async function showLayout(button) {
   if (button.getAttribute('aria-pressed') === 'true') return;
   const next = new Image();
   const url = button.dataset.image;
-  next.src = document.documentElement.dataset.theme === 'dark' ? darkURL(url) : url;
+  next.sizes = shot.sizes;
+  next.srcset = workspaceSources(document.documentElement.dataset.theme === 'dark' ? darkURL(url) : url);
   try {
     await next.decode();
   } catch {
@@ -113,10 +116,12 @@ async function showLayout(button) {
     const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], 300);
     fade.onfinish = fade.oncancel = () => previous.remove();
   }
-  nightShot.srcset = darkURL(url);
-  screenLink.href = shot.src = url;
+  nightShot.srcset = workspaceSources(darkURL(url));
+  shot.srcset = workspaceSources(url);
+  shot.src = url + '?v=studio';
   shot.alt = button.dataset.alt;
   for (const choice of choices.children) choice.setAttribute('aria-pressed', String(choice === button));
+  updatePreviewLink();
 }
 
 // The extra scroll distance exists only when the whole stage fits on screen.
@@ -151,7 +156,7 @@ for (const button of choices.children) {
   };
 }
 
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('dialog[aria-labelledby="preview-title"]');
 const photo = dialog.querySelector('img');
 const pan = dialog.querySelector('.pan');
 const zoom = dialog.querySelector('.zoom');
@@ -181,10 +186,16 @@ function preview(title, url, large = false) {
   zoom.hidden = !large;
   setZoom(false);
 }
+function updatePreviewLink() {
+  const url = choices.querySelector('[aria-pressed=true]').dataset.image;
+  screenLink.href = fullSize(document.documentElement.dataset.theme === 'dark' ? darkURL(url) : url);
+}
+document.addEventListener('themechange', updatePreviewLink);
+updatePreviewLink();
 screenLink.onclick = event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  preview(shot.alt, shot.currentSrc, true);
+  preview(shot.alt, screenLink.href, true);
 };
 dialog.querySelector('button').onclick = () => dialog.close();
 dialog.addEventListener('click', event => {
@@ -351,7 +362,7 @@ for (const item of document.querySelectorAll('.faq details')) {
 const homeSections = [...document.querySelectorAll('#features, main > section, #footer')];
 const homeLanguage = document.querySelector('.language');
 const homeKey = 'filetile.return';
-const activeDemo = () => '#demo-' + document.querySelector('.tour-picker select').value;
+const activeDemo = () => '#demo-' + document.querySelector('#demo-library [aria-current]').value;
 function readingSection() {
   return homeSections.findLast(el => el.getBoundingClientRect().top <= 110);
 }

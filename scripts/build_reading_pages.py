@@ -99,18 +99,31 @@ def guide(zh, assets, release):
         image, alt = match.groups()
         language, mode = image.rsplit("-", 1)
         dark = f"{language}-dark-{mode}"
-        for filename in (image, dark):
-            if not (DOCS / "images" / filename).is_file():
+
+        def sources(filename, *, fallback=False):
+            path = DOCS / "images" / filename
+            if not path.is_file():
                 raise ValueError(f"Missing guide image {filename} in {source}")
+            url = f"{assets}images/{filename}"
+            if mode not in {"two.webp", "three.webp", "four.webp"}:
+                attr = "src" if fallback else "srcset"
+                return f'{attr}="{url}"'
+            retina = path.with_stem(path.stem + "-2x")
+            if not retina.is_file():
+                raise ValueError(f"Missing high-resolution image {retina.name}")
+            src = f'src="{url}?v=studio" ' if fallback else ""
+            return (f'{src}srcset="{url}?v=studio 1152w, {assets}images/{retina.name} 2304w" '
+                    'sizes="min(90vw, 700px)"')
+
         width, height = {
             "origin.webp": (480, 344), "destination.webp": (480, 344),
             "stack.webp": (677, 288), "airdrop.webp": (600, 324),
             "gallery.webp": (1160, 680), "search.webp": (526, 268),
             "toolbar.webp": (880, 660), "appearance.webp": (770, 580),
-        }.get(mode, (1680, 945))
+        }.get(mode, (1152, 648))
         markup = (
-            f'<picture><source data-dark media="(prefers-color-scheme: dark)" srcset="{assets}images/{dark}">'
-            f'<img src="{assets}images/{image}" width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>'
+            f'<picture><source data-dark media="(prefers-color-scheme: dark)" {sources(dark)}>'
+            f'<img {sources(image, fallback=True)} width="{width}" height="{height}" alt="{alt}" loading="lazy"></picture>'
         )
         captions = {
             "origin.webp": ("Select Brief.pdf on the left", "左侧来源 · 选中 Brief.pdf"),
@@ -211,8 +224,6 @@ def render(zh, slug, entries):
     start = home.index('  <section id="install-help"')
     panel = home[start:home.index("  </section>", start) + len("  </section>")]
     panel = panel.replace('href="guide/', 'href="../guide/')
-    # The footer's back-to-top link belongs to the current page.
-    footer = re.sub(r'href="(?=#(?!top")|guide/|changelog/)', 'href="../', footer)
     nav = nav.replace('href="#top"', 'href="../"').replace('href="#', 'href="../#').replace('../#main', '#main')
     for attr in ("src", "srcset"):
         nav = nav.replace(f'{attr}="{tr("", "../")}images/', f'{attr}="{assets}images/')
@@ -258,11 +269,11 @@ def render(zh, slug, entries):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="{assets}images/favicon.png?v=blue-folder">
 <link rel="icon" type="image/svg+xml" sizes="any" href="{assets}images/favicon.svg?v=blue-folder">
-<link rel="stylesheet" href="{assets}site.css?v=handoff">
+<link rel="stylesheet" href="{assets}site.css?v=studio">
 <link rel="stylesheet" href="{assets}dark.css" media="(prefers-color-scheme: dark)" id="dark-style">
 <script src="{assets}appearance.js"></script>
-<link rel="stylesheet" href="{assets}reading.css?v=handoff">
-<script src="{assets}navigation.js" defer></script>
+<link rel="stylesheet" href="{assets}reading.css?v=studio">
+<script src="{assets}navigation.js?v=studio" defer></script>
 <script src="{assets}metrics.js" defer></script>
 <script src="{assets}reading.js" defer></script>
 </head>

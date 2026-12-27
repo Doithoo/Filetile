@@ -32,24 +32,6 @@ nav {
   -webkit-backdrop-filter: saturate(170%) blur(22px);
   backdrop-filter: saturate(170%) blur(22px);
 }
-nav::after {
-  content: "";
-  position: absolute; inset: auto 0 -1px; height: 2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, #0071e3, #37b9ef 55%, #596bfa);
-  transform-origin: left;
-  transform: scaleX(var(--scroll-progress, 0));
-}
-@supports (animation-timeline: scroll(root block)) {
-  nav::after {
-    animation: reading-progress linear both;
-    animation-timeline: scroll(root block);
-  }
-  @keyframes reading-progress {
-    from { transform: scaleX(0) }
-    to { transform: scaleX(1) }
-  }
-}
 .bar, .brand, #links, .utilities, .language, .button, .text-link {
   display: flex; align-items: center;
 }
@@ -180,16 +162,10 @@ details[open] > summary .i-chevron { transform: rotate(90deg) }
 .end { text-align: center; background: linear-gradient(transparent 25%,#63acff2b),var(--soft) }
 .end h2 { margin: 28px 0 }
 .end a { margin-inline: auto }
-footer.wrap { display: block; color: var(--sub); font-size: 13px; padding: 48px 0 34px }
-.directory {
-  display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between;
-  max-width: 920px; margin-inline: auto; gap: 24px;
-}
-.directory strong { display: block; color: var(--ink); margin-bottom: 10px }
-.directory a { display: block; width: fit-content; padding: 5px 0 }
+footer.wrap { display: block; color: var(--sub); font-size: 13px; padding: 22px 0 30px }
 .back-top {
   display: grid; place-items: center; position: relative; width: 36px; height: 36px;
-  margin: 20px auto -18px; border-radius: 50%; background: var(--soft);
+  margin: 0 auto -18px; border-radius: 50%; background: var(--soft);
   box-shadow: 0 0 0 10px var(--page); color: var(--ink);
 }
 .back-top::after { content: ""; position: absolute; inset: -4px }
@@ -273,8 +249,6 @@ body:has(dialog[open]) { overflow: hidden }
   .catalog section { gap: 28px; padding-top: 30px }
   .catalog section:has(~ section:not([hidden])) { padding-bottom: 30px }
   .faq h2 { margin-bottom: 24px }
-  .directory { grid-template-columns: repeat(2, minmax(0, max-content)); max-width: 460px; gap: 24px 12px }
-  .directory a { padding-block: 7px }
   .credit { flex-wrap: wrap; gap: 16px }
   .appearance span { min-width: 4.5em; padding-block: 9px }
   .appearance input { inset-block: -7px; height: calc(100% + 14px) }
@@ -286,6 +260,7 @@ body:has(dialog[open]) { overflow: hidden }
 @media (max-width: 580px) {
   .credit { justify-content: center; gap: 18px 24px; padding-top: 38px }
   .credit > span { flex-basis: 100%; text-align: center }
+  .credit .appearance { order: -1 }
   .daybreak { top: 305px; height: clamp(395px, 99vw, 470px) }
   .daybreak::before, .daybreak::after { inset-inline: -8% }
   .actions .button { padding-inline: 14px }
@@ -387,7 +362,7 @@ body:has(dialog[open]) { overflow: hidden }
 /* Let the headline fill in first, then settle the content below it. */
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports (animation-timeline: view()) and (animation-range: cover 0% cover 30%) {
-    :is(.hero, .walk, .highlights, .tools, .comparison, .faq, .end) h2 {
+    :is(.hero, .walk, .highlights, .tools, .principles, .faq, .end) h2 {
       width: fit-content;
       mask-image: linear-gradient(105deg, #000 43%, #0005 57%);
       mask-size: 220% 100%;
@@ -395,14 +370,14 @@ body:has(dialog[open]) { overflow: hidden }
       animation-timeline: view();
       animation-range: cover 0% cover 36%;
     }
-    :is(.hero, .comparison, .end) h2 { margin-inline: auto }
+    :is(.hero, .principles, .end) h2 { margin-inline: auto }
     .end h2 { animation-range-end: cover min(30%, 290px) }
     @keyframes read-heading {
       from { mask-position: 100% 0; translate: 0 11px }
       to { mask-position: 0 0; translate: 0 0 }
     }
-    :is(figcaption p, .walk header p, .comparison header p, .instructions, .cinema,
-        .stories article:not(.look), .benefits li, .choice, .catalog section > div, .faq details, .end .icon) {
+    :is(figcaption p, .walk header p, .principles header p, .instructions, .cinema,
+        .stories article:not(.look), .benefits li, .catalog section > div, .faq details, .end .icon) {
       animation: settle-section ease-out both;
       animation-timeline: view();
       animation-range: cover 0% cover 23%;
@@ -428,19 +403,10 @@ body:has(dialog[open]) { overflow: hidden }
   .workspace-stage { position: sticky; top: 68px }
   .showcase { width: min(91%, 1080px, (100svh - 150px) * 16 / 9) }
   .switch { margin-top: 18px }
-  @supports (animation-timeline: scroll(root block)) and (animation-range: 0px 30svh) {
-    .screen {
-      animation: settle-window ease-out both;
-      animation-timeline: scroll(root block);
-      animation-range: 24px 360px;
-    }
-    @keyframes settle-window { from { transform: scale(1.04); transform-origin: top } to { transform-origin: top } }
-  }
 }
 @media (forced-colors: active) {
   .appearance input:checked + span { outline: 2px solid Highlight; outline-offset: -2px }
   .daybreak, .hero::after, .hero .wrap::before { display: none }
-  nav::after { background: Highlight; forced-color-adjust: none }
   h1 span { -webkit-text-fill-color: currentColor }
   .button,.switch button[aria-pressed=true],.filters button[aria-pressed=true],.ratios label:has(:checked) { border: 1px solid }
 }
@@ -489,12 +455,12 @@ nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); bo
   nav, #links a, .language { transition: background-color .22s, color .2s, box-shadow .2s }
 }
 .pan { max-height: 68dvh; overflow: auto; overscroll-behavior: contain }
-.pan .large { cursor: zoom-in; max-height: 68dvh }
-.pan.magnified .large { cursor: zoom-out; max-height: none; max-width: none; width: max(132vw, 1160px) }
+.pan .large { cursor: zoom-in; aspect-ratio: 16/9; width: min(94vw, 68dvh * 16 / 9) }
+.pan.magnified .large { cursor: zoom-out; max-height: none; max-width: none; width: clamp(1440px, 132vw, 2304px) }
 .zoom, .all-tools { margin: 4px auto; display: block; min-height: 44px; color: var(--blue); font-size: 14px }
 .all-tools { margin: 28px auto 0; font-weight: 500 }
 .filters:has([data-filter=all][aria-pressed=false]) ~ .all-tools { display: none }
-:lang(zh-CN):is(.intro,.spec,.walk header p,article p,.choice p,.benefits p) { text-wrap: pretty; line-break: strict }
+:lang(zh-CN):is(.intro,.spec,.walk header p,article p,.benefits p) { text-wrap: pretty; line-break: strict }
 /* Without JS leave the full index readable. Filtering always shows the whole category. */
 .filters:not([hidden]):has([data-filter=all][aria-pressed=true]) + .catalog:not(.expanded) {
   display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 38px 6%; padding-top: 28px;
@@ -504,8 +470,8 @@ nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); bo
   @media (max-width: 580px) { grid-template-columns: 1fr; gap: 26px }
 }
 
-#compare-title span { display: inline-block }
-@media (max-width: 520px) { #compare-title span { display: block } }
+#why-title span { display: inline-block }
+@media (max-width: 520px) { #why-title span { display: block } }
 #install-help summary::before { content: "›"; display: inline-block; margin-right: 6px }
 #install-help details[open] summary::before { transform: rotate(90deg) }
 @media (prefers-reduced-motion: no-preference) {
@@ -519,14 +485,14 @@ nav.scrolled { background: color-mix(in srgb, var(--glass) 72%, var(--page)); bo
   }
   .appearance::before { transition: transform .25s cubic-bezier(.2,.75,.25,1), background-color .2s }
   .appearance span { transition: color .18s }
-  .theming, .theming :is(.end,.highlights,.comparison,.reading,.credit,.appearance) {
+  .theming, .theming :is(.end,.highlights,.principles,.reading,.credit,.appearance) {
     transition: background-color .2s, color .2s, border-color .2s;
   }
-  :is(.directory a,.text-link,.demo-link,.spec a) {
+  :is(.text-link,.demo-link,.spec a) {
     background: linear-gradient(currentColor,currentColor) left 90% / 0 1px no-repeat;
     transition: background-size .22s, color .2s;
   }
-  :is(.directory a,.text-link,.demo-link,.spec a):is(:hover,:focus-visible) {
+  :is(.text-link,.demo-link,.spec a):is(:hover,:focus-visible) {
     text-decoration: none; background-size: 100% 1px;
   }
   :is(.primary,.sim-actions button,.transport button,.back-top) {
