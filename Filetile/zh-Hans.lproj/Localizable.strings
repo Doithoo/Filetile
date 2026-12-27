@@ -999,7 +999,6 @@
 "{0} bytes" = "{0} 字节";
 "Review Filetile…" = "评价 Filetile…";
 "Share anonymous usage counts" = "分享匿名使用统计";
-"Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time." = "默认关闭。开启后，通过 Cloudflare 统计首次开启、每日使用及第 7、30 天的回访次数。不发送文件名、路径或设备标识。可随时关闭。";
 "More Actions" = "更多操作";
 "Filter" = "筛选";
 "Search by Criteria…" = "按条件搜索…";
@@ -1152,3 +1151,6 @@
 "Drag files or folders onto AirDrop below Recents, or select them and click AirDrop. Choose the recipient in the system window. Originals stay in place. With nothing selected, click AirDrop to see nearby devices in Finder. To restore the shortcut, open Settings → Window & Toolbar. You can also select files in Drop Stack and drag them together. Cancelling keeps the stack intact." = "将文件或文件夹拖到「最近」下方的「隔空投送」，或先选中项目再点「隔空投送」。在系统窗口中选择接收设备，原件会留在原处。未选中项目时，点击「隔空投送」可在访达中查看附近设备。隐藏入口后，可在「设置 → 窗口与工具栏」中恢复。也可以在暂存区多选后一起拖入。取消投送会保留暂存区里的项目。";
 "Open Cloud in the sidebar to browse your documents and app folders. Hover over iCloud Drive and click the status icon. The time is the last check of the root folder, not a record of every file syncing. Check individual files in Finder. Right-click Cloud to restore hidden drives." = "展开侧边栏的「云盘」，可浏览自己的文稿和应用文件夹。将指针移到「iCloud 云盘」，点击右侧图标查看同步状态。显示的时间是上次检查根目录的时间，不代表所有文件都已同步。单个文件的状态请在访达中查看。右键点击「云盘」可以恢复隐藏的入口。";
 "Press ⌘, to open Settings, then ⌘F to search in English or Chinese. Adjust a setting directly in the results. In Appearance, preview list text and row height together. Grid icon size affects Icon View only. Restore Default Sizes leaves colors and other preferences in place." = "按 ⌘, 打开设置，再按 ⌘F 即可用中文或英文搜索，直接在结果里调整。前往「外观」预览列表文字大小和行高。网格图标大小只影响图标视图。点击「恢复默认大小」会保留配色和其他偏好。";
+"Off by default. Share activity, returns, app and macOS versions, feature use, operation and update results, and crash and hang counts with the developer via Cloudflare. No names, paths, addresses, logs or device IDs. Change this anytime in Settings → Privacy & Access." = "默认关闭。开启后，经 Cloudflare 向开发者发送活跃、回访、应用版本、macOS 大版本、功能使用、操作和更新结果、崩溃与卡顿次数。不发送文件名、路径、地址、日志或设备标识。可随时在「设置 → 隐私与权限」更改。";
+"Do Not Share" = "不参与";
+"Allow Sharing" = "同意参与";

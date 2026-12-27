@@ -24,6 +24,10 @@ struct WorkspaceRoot: View {
         let app = workspace.app
         ContentView(app: app)
             .focusedSceneValue(\.filetileWorkspace, app)
+            .task(id: GettingStarted.shared.window != nil || GettingStarted.shared.welcomePending) {
+                do { try await Task.sleep(for: .milliseconds(550)) } catch { return }
+                UsageCounts.shared.ask()
+            }
             .onAppear {
                 TagStore.shared.startDeletionRetries()
                 app.openWindow = { url in

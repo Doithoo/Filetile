@@ -13,6 +13,7 @@ final class SystemQuickLook: NSResponder, QLPreviewPanelDataSource, QLPreviewPan
 
     func show(_ urls: [URL], owner: AnyObject, window: NSWindow) {
         guard !urls.isEmpty else { return }
+        UsageCounts.shared.use(.preview)
         if sourceWindow !== window {
             detachSourceWindow()
             sourceWindow = window

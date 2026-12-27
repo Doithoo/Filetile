@@ -192,6 +192,7 @@ extension AppModel {
     func findDuplicates() {
         guard requireFolder() else { return }
         let root = active.currentURL
+        UsageCounts.shared.use(.cleanup)
         startReport(Report(kind: .duplicates(root), title: L10n.tr("Find Duplicates"), summary: L10n.tr("Scanning…"), sections: [])) {
             FolderAnalysis.duplicates(root)
         }

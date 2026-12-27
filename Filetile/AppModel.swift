@@ -567,6 +567,7 @@ final class AppModel {
     func splitPane(_ pane: PaneModel, axis: PaneSplitAxis) {
         guard canSplitPane, let source = visibleGroups.first(where: { $0.current === pane }) else { return }
         GettingStarted.shared.learned(.split)
+        UsageCounts.shared.use(.panes)
         if focusedPaneID != nil, groups.count == 2, let other = groups.first(where: { $0 !== source }) {
             // Older single-pane windows saved a hidden sibling. Reuse it in
             // the requested direction without discarding any of its tabs.
@@ -853,7 +854,9 @@ final class AppModel {
         let id = UUID()
         _ = await TransferScheduler.shared.acquire(id)
         defer { TransferScheduler.shared.release(id); refresh() }
-        if let error = await Self.performRename(moves) { alert = L10n.tr("Rename failed: \(error)") }
+        let failure = await Self.performRename(moves)
+        UsageCounts.shared.use(.rename, success: failure == nil)
+        if let error = failure { alert = L10n.tr("Rename failed: \(error)") }
         else { rememberRename(moves) }
     }
 

@@ -222,7 +222,10 @@ final class SavedSearchStore {
     func item(_ id: UUID) -> SavedSearch? { items.first { $0.id == id } }
 
     func save(_ search: SavedSearch) {
-        if let i = items.firstIndex(where: { $0.id == search.id }) { items[i] = search } else { items.append(search) }
+        if let i = items.firstIndex(where: { $0.id == search.id }) { items[i] = search } else {
+            items.append(search)
+            UsageCounts.shared.use(.folders)
+        }
         persist()
         AppModel.smartFolderChanged(search.id, rule: search)
     }

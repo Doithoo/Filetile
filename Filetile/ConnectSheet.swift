@@ -114,10 +114,10 @@ struct ConnectSheet: View {
         let pane = app.active
         mount.start(endpoint, guest: guest && endpoint.kind != .nfs) { outcome in
             switch outcome {
-            case .mounted(let path): remember(endpoint.url); pane.navigate(to: path); dismiss()
-            case .alreadyMounted: remember(endpoint.url); notice = L10n.tr("This share is already mounted. Open it from Devices in the sidebar.")
+            case .mounted(let path): UsageCounts.shared.use(.server, success: true); remember(endpoint.url); pane.navigate(to: path); dismiss()
+            case .alreadyMounted: UsageCounts.shared.use(.server, success: true); remember(endpoint.url); notice = L10n.tr("This share is already mounted. Open it from Devices in the sidebar.")
             case .cancelled: notice = nil
-            case .failed(let message): notice = message
+            case .failed(let message): UsageCounts.shared.use(.server, success: false); notice = message
             }
         }
     }

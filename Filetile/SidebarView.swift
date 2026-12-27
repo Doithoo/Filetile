@@ -602,7 +602,9 @@ struct SidebarView: View {
         .contentShape(Rectangle())
         .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: dropTargeted)
         .dropDestination(for: URL.self) { urls, _ in
+            let before = app.dropStack.count
             for u in urls where !app.dropStack.contains(u) { app.dropStack.append(u) }
+            if app.dropStack.count > before { UsageCounts.shared.use(.stack) }
             return true
         } isTargeted: { dropTargeted = $0 }
     }

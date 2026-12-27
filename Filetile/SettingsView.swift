@@ -294,7 +294,7 @@ struct SettingsView: View {
         case .counts:
             VStack(alignment: .leading, spacing: 8) {
                 settingSwitch(item, Binding(get: { usageCounts }, set: { UsageCounts.shared.setEnabled($0) }))
-                hint(L10n.tr("Off by default. If enabled, Filetile counts your first opt-in, daily activity and returns on days 7 and 30 via Cloudflare. No file names, paths or device IDs are sent. Turn this off at any time."))
+                hint(UsageCounts.explanation)
             }
         case .version: versionRow
         case .automatic:

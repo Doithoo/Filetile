@@ -185,7 +185,7 @@ extension Regression {
         for day in [0, 2, 7, 7, 8, 30, 31] {
             reopened.recordActivation(now: now.addingTimeInterval(Double(day * 86400)))
         }
-        try check(requests.map { $0.url?.lastPathComponent } == ["first","active","return7","active","return30","active"]
+        try check(requests.map { $0.url?.lastPathComponent.split(separator: "-")[2] } == ["first","active","return7","active","return30","active"]
                   && requests.allSatisfy { $0.httpMethod == "POST" && $0.url?.scheme == "https"
                       && $0.url?.query == nil && $0.httpBody == nil },
                   "daily requests contain only fixed events and survive app restarts")

@@ -75,6 +75,14 @@ final class UpdateChecker: NSObject, SPUUpdaterDelegate {
         state = .downloading
     }
 
+    func updater(_ updater: SPUUpdater, didDownloadUpdate item: SUAppcastItem) {
+        UsageCounts.shared.use(.update, success: true)
+    }
+
+    func updater(_ updater: SPUUpdater, failedToDownloadUpdate item: SUAppcastItem, error: Error) {
+        if (error as? URLError)?.code != .cancelled { UsageCounts.shared.use(.update, success: false) }
+    }
+
     func updater(_ updater: SPUUpdater, willInstallUpdate item: SUAppcastItem) {
         AppModel.saveAllWorkspaces()
         state = .installing
