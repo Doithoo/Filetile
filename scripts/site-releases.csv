@@ -1,4 +1,5 @@
 version,date,topic,zh,en,title_zh,title_en
+0.38.4,2026-12-27,updates,新增一次性匿名统计选择，默认关闭。可随时在「设置 → 隐私与权限」更改。,"Choose once whether to share usage and stability counts. Sharing is off by default. Change your choice in Settings → Privacy & Access.",自主选择匿名统计,Optional usage counts
 0.38.3,2026-12-26,,蓝色文件夹现在铺满整个图标，去掉了四周的白边。正面的三块窗格更大了，即使缩小程序坞也容易辨认。,The blue folder now fills the Filetile icon edge to edge. The larger three-pane mark makes Filetile easier to spot even in a small Dock.,图标铺满边缘,Edge-to-edge icon
 0.38.2,2026-12-26,,Filetile 换上了蓝色档案盒图标，正面的三块窗格呼应了并排浏览文件夹的方式。图标会随 macOS 的浅色、深色和着色外观变化。,"Look for the blue file organizer in your Dock. Its three panes echo the way you browse folders side by side. The icon adapts to light, dark and tinted appearances in macOS.",全新文件夹图标,New folder icon
 0.38.1,2026-12-25,browse,已移除独立的文件夹导航弹窗。按 ⌘F 可在这台 Mac 上按名称搜索。已知路径时，点击窗格标题栏空白处粘贴路径，或按 Tab 补全。,"Removed the separate folder navigation dialog. Press ⌘F to search this Mac by name. If you know the path, click empty space in the pane header to paste it or use Tab to complete it.",精简路径导航,Simpler navigation
