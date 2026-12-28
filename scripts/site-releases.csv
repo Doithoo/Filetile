@@ -1,4 +1,5 @@
 version,date,topic,zh,en,title_zh,title_en
+0.38.5,2026-12-28,files,在列表视图中新建文件夹后，默认名称会自动全选，可直接输入。即使两个窗格打开同一目录，也只在操作的窗格中编辑。,"In List View, create a folder and start typing its name right away. If two panes show the same folder, only the pane you used enters rename mode.",新建文件夹后直接命名,Name new folders immediately
 0.38.4,2026-12-27,updates,新增一次性匿名统计选择，默认关闭。可随时在「设置 → 隐私与权限」更改。,"Choose once whether to share usage and stability counts. Sharing is off by default. Change your choice in Settings → Privacy & Access.",自主选择匿名统计,Optional usage counts
 0.38.3,2026-12-26,,蓝色文件夹现在铺满整个图标，去掉了四周的白边。正面的三块窗格更大了，即使缩小程序坞也容易辨认。,The blue folder now fills the Filetile icon edge to edge. The larger three-pane mark makes Filetile easier to spot even in a small Dock.,图标铺满边缘,Edge-to-edge icon
 0.38.2,2026-12-26,,Filetile 换上了蓝色档案盒图标，正面的三块窗格呼应了并排浏览文件夹的方式。图标会随 macOS 的浅色、深色和着色外观变化。,"Look for the blue file organizer in your Dock. Its three panes echo the way you browse folders side by side. The icon adapts to light, dark and tinted appearances in macOS.",全新文件夹图标,New folder icon

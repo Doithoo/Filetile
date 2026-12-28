@@ -104,6 +104,8 @@ The panel shows the current folder when nothing is selected. Select a file to se
 
 Right-click an item to copy, cut or choose **Move to…** for a specific destination. If another pane can accept transfers, look under **More Actions** for the folder chooser. To paste or create a file or folder, open the destination folder and right-click empty space. Recents, tags and recursive searches can combine many locations, so you can’t paste directly into those views.
 
+**Name a new folder.** In List View, right-click empty space and choose **New Folder**, or press <kbd>⇧⌘N</kbd>. The default name is selected in that pane. Type a name and press <kbd>Return</kbd> to save it, or press <kbd>Esc</kbd> to keep the default name.
+
 ### What happens when you drag?
 
 - Drag within a volume to **move**. Drag across volumes, such as from your Mac to an external drive, to **copy**. Mixed or unknown source volumes also default to copying.
