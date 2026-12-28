@@ -138,9 +138,10 @@ struct FileTableView: NSViewRepresentable {
             // Reloading while a name is being edited would end the edit, so it waits until the edit is over.
             if c.renaming {
                 c.needsReload = true
-            } else if pane.tagFilter == nil, !settingsChanged, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+            } else if treeChanged, pane.tagFilter == nil, !settingsChanged, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
                       let change = Coordinator.blockChange(from: oldItems, to: items) {
-                // A folder was opened or closed in place: its rows slide in or out instead of the list jumping.
+                // Only animate disclosure changes. Animating a newly created sibling can
+                // detach its name field just as it becomes the first responder.
                 c.animate(change)
             } else {
                 table.reloadData()

@@ -699,7 +699,8 @@ final class AppModel {
             n += 1
         }
         do {
-            let folderURL = destination.appending(path: name)
+            // Selection and inline rename must match the directory URL returned by the listing.
+            let folderURL = destination.appending(path: name, directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: folderURL, withIntermediateDirectories: false)
             let steps = Self.createdSteps(folderURL)
             pushUndo(L10n.tr("New Folder"), paths: [folderURL], undo: steps.undo, redo: steps.redo)
